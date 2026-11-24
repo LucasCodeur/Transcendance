@@ -43,8 +43,8 @@
 				clientErrors = z.flattenError(parsed.error).fieldErrors;
 				cancel();
 			}
-			socket.emit("send_friend_request", parsed.data);
-			cancel();
+			// socket.emit("send_friend_request", parsed.data);
+			// cancel();
 			return ;
 		}}
 	>

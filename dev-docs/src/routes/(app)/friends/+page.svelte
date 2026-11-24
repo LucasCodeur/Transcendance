@@ -20,14 +20,6 @@
 
 	let friendData = $derived(data);
 
-	// socket.on("send_friend_request_success", async(successData) => {
-	// 	console.log("socket event handled in page.svelte");
-	// 	// console.log("received error from websocket Server");
-	// 	// console.log("successData:");
-	// 	// console.log(successData);
-	// 	friendData.sent.push(successData.newFriend);
-	// })
-	//
 </script>
 
 

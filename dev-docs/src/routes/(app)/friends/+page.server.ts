@@ -2,6 +2,7 @@ import { friendRequestScheme, friendAcceptDenyScheme, removeFriendScheme } from 
 import { fail } from "@sveltejs/kit";
 import { z } from 'zod';
 import { db } from '#lib/server/db/client.ts'
+import { handleFriendRequest } from "../../../../websocket/friends";
 
 interface FriendData {
 	me: undefined | string,
@@ -55,6 +56,8 @@ export const actions = {
 		if (!locals.user)
 			return fail(400, {errors:"not logged in!"});
 		const form = Object.fromEntries(await request.formData());
+		return handleFriendRequest(form, null, null, "form", locals.user);
+		/*
 		const parsed = friendRequestScheme.safeParse(form);
 		if (!parsed.success)
 			return fail(400, {errors:z.flattenError(parsed.error).fieldErrors});
@@ -114,6 +117,7 @@ export const actions = {
 		} catch (e) {
 			return fail(500, {errors: "server error, could not process request, try again later"});
 		}
+		*/
 	},
 
 	accept_deny: async({request, locals}) => {
