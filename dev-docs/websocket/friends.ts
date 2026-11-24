@@ -9,6 +9,8 @@ import { success, z } from "zod";
 export async function handleFriendRequest(data, client, io, media, authoredUser) {
 	console.log("from websocket, should handle sending a friend request");
 	console.log(`media = ${media}`);
+	console.log("authoredUsed:");
+	console.log(authoredUser);
 	const parsed = friendRequestScheme.safeParse(data);
 	if (!parsed.success) {
 		const errObj = {errors:z.flattenError(parsed.error).fieldErrors};
@@ -26,6 +28,7 @@ export async function handleFriendRequest(data, client, io, media, authoredUser)
 			return choseReturnMethodError(media, errObj, 400, client);
 		}
 		else if (users.length > 1) {
+			console.log("more than one user");
 			const errObj = {errors: 
 				{friendName: 'more than one user matches, it means all is fucked up gg!'}
 			};
@@ -39,7 +42,7 @@ export async function handleFriendRequest(data, client, io, media, authoredUser)
 			};
 			return choseReturnMethodError(media, errObj, 400, client);
 		}
-		if (client.user.id === users[0].id) {
+		if (authoredUser.id === users[0].id) {
 			const errObj = {errors: 
 				{friendName: 'You can not add yourself as a friend'}
 			};
@@ -47,7 +50,7 @@ export async function handleFriendRequest(data, client, io, media, authoredUser)
 		}
 
 		// create a pending request from locals.user.id to users[0].id
-		await db.orm.public.User.where({id: client.user.id}).update({
+		await db.orm.public.User.where({id: authoredUser.id}).update({
 			friends: (u) => u.connect([{id: users[0].id}])
 		});
 
@@ -72,24 +75,25 @@ export async function handleFriendRequest(data, client, io, media, authoredUser)
 			friendName: "friend request sent !",
 			newFriend: users[0].displayName,
 		};
+		console.log("will send success back to client");
 		if (media === "websocket") {
-			console.log("will send success back to client");
 			client.emit("send_friend_request_success", successObj);
 
 			for (let [id, socket] of io.of("/").sockets) {
 				if (socket.user.displayName === users[0].displayName) {
 					console.log("also send back to other end");
 					socket.emit("pending_friend_request_success", {
-						newFriend: client.user.displayName,
+						newFriend: authoredUser.displayName,
 					})
 				}
 			}
 			return ;
 		}
 		else {
-			return successObj;
+			return {success:successObj};
 		}
 	} catch (e) {
+		console.log(e.message);
 		const errObj = {errors: "server error, could not process request, try again later"};
 		return choseReturnMethodError(media, errObj, 500, client);
 	}
