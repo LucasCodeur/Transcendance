@@ -15,11 +15,9 @@
 
 </script>
 
-<div class="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border p-4">
-	<div class="flex shrink-0 items-center justify-between">
-		<h2 class="font-semibold">Tree preview</h2>
-
-		<Button href="/tree/{ treeHeader.id }">
+<div class="relative flex h-full min-h-0 flex-col overflow-hidden rounded-lg border">
+	<div class="absolute right-0 z-40 flex w-full shrink-0 justify-end p-2">
+		<Button href="/tree/{ treeHeader.id }" size="sm" variant="ghost">
 			Go to tree
 		</Button>
 	</div>

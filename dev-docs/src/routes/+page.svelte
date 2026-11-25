@@ -22,7 +22,7 @@
 	<title>Genealogy</title>
 </svelte:head>
 
-<section class="mx-auto flex w-[100vw] h-[100%] flex-col items-center gap-6 text-center">
+<section class="mx-auto flex w-[100vw] h-[100%] mt-6 flex-col items-center gap-6 text-center">
 	<h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Build your family tree, together.</h1>
 	<p class="text=muted-foreground">
 		Record your ancestors, invite your relatives and discover where your branches  meet.
