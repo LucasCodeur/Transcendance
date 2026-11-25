@@ -15,8 +15,8 @@
 
 </script>
 
-<div class="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border">
-	<div class="flex shrink-0 items-center justify-between border-b p-4">
+<div class="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border p-4">
+	<div class="flex shrink-0 items-center justify-between">
 		<h2 class="font-semibold">Tree preview</h2>
 
 		<Button href="/tree/{ treeHeader.id }">
@@ -24,7 +24,7 @@
 		</Button>
 	</div>
 
-	<div class="min-h-0 flex-1 overflow-auto p-4">
+	<div class="min-h-0 flex-1 overflow-hidden">
 		<TreeVisualization interactive={ false } treeId={ treeHeader.id }/>
 	</div>
 </div>

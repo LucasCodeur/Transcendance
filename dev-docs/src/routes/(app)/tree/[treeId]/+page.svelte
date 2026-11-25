@@ -7,6 +7,6 @@
 	
 </script>
 
-<h1>Hey</h1>
-
-<TreeVisualization interactive={ true } treeId={ data.treeId }/>
+<div class="flex min-h-0 min-w-0 flex-1 overflow-hidden">
+  <TreeVisualization interactive={true} treeId={data.treeId} />
+</div>

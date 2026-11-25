@@ -21,11 +21,11 @@
 </script>
 
 <div class="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border">
-	<div class="flex shrink-0 items-center justify-between border-b p-4">
+	<div class="flex shrink-0 items-center justify-between p-4">
 		<h2 class="font-semibold">Tree selection</h2>
 	</div>
 
-	<div class="divide-y rounded-md border">
+	<div class="divide-y rounded-md">
 	{#each treeHeaders as { id, name } (id)}
 		<div class="flex items-center justify-between gap-3 px-3 py-3">
 		<div class="min-w-0">
