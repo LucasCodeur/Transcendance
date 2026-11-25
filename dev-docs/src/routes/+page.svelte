@@ -1,8 +1,14 @@
 <script lang="ts">
-import { Button } from '#lib/components/ui/button/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import type { PageProps } from './$types';
+	import TreePreview from '#lib/components/tree/TreePreview.svelte';
+	import TreeSelect from '#lib/components/tree/TreeSelect.svelte';
 
 	let { data }: PageProps = $props();
+
+	// let { treeIdToPrev }: string = $state(data.user.defaultTree);
+	let { treeIdToPrev }: string = $state("12345");
+
 </script>
 
 <svelte:head>
@@ -17,6 +23,14 @@ import { Button } from '#lib/components/ui/button/index.ts';
 	{#if data.user}
 		<p>Welcome back, <span class="font-medium">{data.user.displayName}</span>.</p>
 		<Button href="/account">Go to your account</Button>
+		<div class="mt-4 flex h-[calc(100vh-20rem)] w-[90vw] gap-4 text-left">
+			<div class="w-[70%] min-w-0">
+				<TreePreview treeIdToPrev=treeIdToPrev />
+			</div>
+		<div class="w-[30%] min-w-0">
+				<TreeSelect bind:treeIdToPrev trees={ data.trees }/>
+			</div>
+		</div>
 	{:else}
 		<div class="flex flex-wrap justify-center gap-2">
 			<Button href="/register">Get started</Button>
