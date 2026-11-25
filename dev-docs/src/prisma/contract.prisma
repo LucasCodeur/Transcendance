@@ -6,7 +6,6 @@ model User {
   avatarId      String?           @unique
   avatar        Media?            @relation("UserAvatar", fields: [avatarId], references: [id], onDelete: SetNull)
   passwordHash  String?
-  emailVerified Boolean           @default(false)
   totpSecret    String?
   friends		User[] @relation("friend")
   messages		Message[]

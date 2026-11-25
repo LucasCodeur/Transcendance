@@ -6,7 +6,6 @@ export type User = {
 	displayName: string;
 	avatarId: string | null;
 	passwordHash: string | null;
-	emailVerified: boolean;
 	totpSecret: string | null;
 	totpLastStep: number | null;
 	createdAt: Date;
@@ -28,7 +27,6 @@ export function toUser(row: UserRow): User {
 		displayName: row.displayName,
 		avatarId: row.avatarId,
 		passwordHash: row.passwordHash,
-		emailVerified: row.emailVerified,
 		totpSecret: row.totpSecret,
 		totpLastStep: row.totpLastStep,
 		createdAt: new Date(row.createdAt),

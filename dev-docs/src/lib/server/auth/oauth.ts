@@ -35,7 +35,7 @@ export async function loginWithOAuth(provider: OAuthProvider, profile: OAuthProf
 
         try {
             user = await createUserWithOauthAccount(
-                {email: profile.email, displayName: profile.displayName, passwordHash: null, emailVerified: true },
+                {email: profile.email, displayName: profile.displayName, passwordHash: null },
                 provider,
                 profile.providerUserId
             );

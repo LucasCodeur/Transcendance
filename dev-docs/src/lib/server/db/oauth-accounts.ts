@@ -35,12 +35,12 @@ export async function findUserOAuthAccounts(userId: string): Promise<OAuthAccoun
 }
 
 export async function createUserWithOauthAccount(
-		data: NewUser & { emailVerified: boolean },
+		data: NewUser,
 		provider: OAuthProvider,
 		providerUserId: string
 ): Promise<User> {
 	return db.transaction(async (tx) => {
-		const user = await tx.orm.public.User.create({ email: data.email, displayName: data.displayName, passwordHash: data.passwordHash, emailVerified: data.emailVerified });
+		const user = await tx.orm.public.User.create({ email: data.email, displayName: data.displayName, passwordHash: data.passwordHash });
 		await tx.orm.public.OAuthAccount.create({ provider, providerUserId, userId: user.id });
 
 		return toUser(user);

@@ -667,13 +667,6 @@
                   "kind": "scalar"
                 }
               },
-              "emailVerified": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/bool@1",
-                  "kind": "scalar"
-                }
-              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -872,9 +865,6 @@
                 },
                 "email": {
                   "column": "email"
-                },
-                "emailVerified": {
-                  "column": "emailVerified"
                 },
                 "id": {
                   "column": "id"
@@ -1529,15 +1519,6 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "emailVerified": {
-                  "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
-                  "default": {
-                    "kind": "literal",
-                    "value": false
-                  },
-                  "nullable": false
-                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1732,7 +1713,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3ab876b570367ba534b5da46b29b6ee8396c2f3baff9bf13c4542522f52408ef"
+    "storageHash": "72e7df9fd3eb90942eec2f610fa890f68ee3678b9716714549667a430fd0f41d"
   },
   "execution": {
     "executionHash": "1023baa37ef03e436c83d510c4c3a7a9a4873868693d5f35ab1a83228aa7138b",
