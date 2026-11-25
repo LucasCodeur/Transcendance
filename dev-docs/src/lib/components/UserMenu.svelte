@@ -26,9 +26,8 @@
 		class="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 	>
 		<Avatar.Root aria-hidden="true">
-			{#if user.avatarId}
-				<Avatar.Image src={mediaUrl(user.avatarId)} alt="" />
-			{/if}
+			<!-- Keep Image mounted: an empty src resets the root status so the fallback shows again. -->
+			<Avatar.Image src={user.avatarId ? mediaUrl(user.avatarId) : undefined} alt="" />
 			<Avatar.Fallback>{initials}</Avatar.Fallback>
 		</Avatar.Root>
 		<span class="sr-only">Open user menu</span>

@@ -112,21 +112,13 @@
 	<Card.Content class="flex flex-col gap-6">
 		<div class="flex items-center gap-4">
 			<Avatar.Root class="size-16">
-				{#if avatarSrc}
-					<Avatar.Image src={avatarSrc} alt="" />
-				{/if}
+				<!-- Keep Image mounted: an empty src resets the root status so the fallback shows again. -->
+				<Avatar.Image src={avatarSrc ?? undefined} alt="" />
 				<Avatar.Fallback class="text-lg">{initials}</Avatar.Fallback>
 			</Avatar.Root>
 			<div class="flex min-w-0 flex-col gap-1">
 				<p class="truncate font-medium">{data.user.displayName}</p>
-				<div class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-					<span class="truncate">{data.user.email}</span>
-					{#if data.user.emailVerified}
-						<Badge variant="secondary">Verified</Badge>
-					{:else}
-						<Badge variant="outline">Not verified</Badge>
-					{/if}
-				</div>
+				<p class="truncate text-sm text-muted-foreground">{data.user.email}</p>
 			</div>
 		</div>
 		<div class="flex flex-col gap-3">
