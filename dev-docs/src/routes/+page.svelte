@@ -4,10 +4,17 @@
 	import TreePreview from '#lib/components/tree/TreePreview.svelte';
 	import TreeSelect from '#lib/components/tree/TreeSelect.svelte';
 
+	type TreeHeader = {
+		id: string,
+		name: string,
+	}
+
 	let { data }: PageProps = $props();
 
-	// let { treeIdToPrev }: string = $state(data.user.defaultTree);
-	let { treeIdToPrev }: string = $state("12345");
+	$inspect(data);
+
+	let selectedTreeHeader: TreeHeader = $derived(data.treeHeaders.find((tree) => tree.id === selectedTreeId));
+	let selectedTreeId: string = $state("git3plck9pzbna4of7jr255d"); // by default data.user.defaultTreeId
 
 </script>
 
@@ -25,10 +32,10 @@
 		<Button href="/account">Go to your account</Button>
 		<div class="mt-4 flex h-[calc(100vh-20rem)] w-[90vw] gap-4 text-left">
 			<div class="w-[70%] min-w-0">
-				<TreePreview treeIdToPrev=treeIdToPrev />
+				<TreePreview treeHeader={ selectedTreeHeader }/>
 			</div>
 		<div class="w-[30%] min-w-0">
-				<TreeSelect bind:treeIdToPrev trees={ data.trees }/>
+				<TreeSelect bind:selectedTreeId treeHeaders={ data.treeHeaders }/>
 			</div>
 		</div>
 	{:else}

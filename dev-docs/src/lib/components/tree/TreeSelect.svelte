@@ -1,21 +1,21 @@
 <script lang="ts">
 	import { Button } from '#lib/components/ui/button/index.ts';
 
-	type Tree = {
+	type TreeHeader = {
 		id: string,
 		name: string,
 	}
 
 	type Props = {
-		treeIdToPrev: string,
-		trees: Tree[],
+		selectedTreeId: string,
+		treeHeaders: TreeHeader[],
 	}
 	
-	let { treeIdToPrev = $bindable(), trees }: Props = $props();
+	let { selectedTreeId = $bindable(), treeHeaders }: Props = $props();
 
-	function selectTree( treeId: string )
+	function selectTreeId( treeId: string )
 	{
-		treeIdToPrev = treeId;
+		selectedTreeId = treeId;
 	}
 
 </script>
@@ -25,10 +25,23 @@
 		<h2 class="font-semibold">Tree selection</h2>
 	</div>
 
-	<div class="min-h-0 flex-1 overflow-auto p-4">
-	{#each trees as { id, name }}
-		<p>{id} - {name}</p>
-		<Button size="xs" variant="ghost">Select -></Button>
+	<div class="divide-y rounded-md border">
+	{#each treeHeaders as { id, name } (id)}
+		<div class="flex items-center justify-between gap-3 px-3 py-3">
+		<div class="min-w-0">
+			<p class="truncate text-sm font-medium">{name}</p>
+			<p class="text-xs text-muted-foreground">{id}</p>
+		</div>
+	
+			<Button
+			size="sm"
+			variant="ghost"
+			onclick={() => selectTreeId(id)}> Select -> </Button>
+		</div>
+	{:else}
+		<p class="p-4 text-center text-sm text-muted-foreground">
+			No trees available.
+		</p>
 	{/each}
 	</div>
 </div>
