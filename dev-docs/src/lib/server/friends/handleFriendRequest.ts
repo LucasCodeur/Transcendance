@@ -7,10 +7,6 @@ import { success, z } from "zod";
 // from the backend handling POST trough from no js or
 // from the the websocket server
 export async function handleFriendRequest(data, client, io, media, authoredUser) {
-	console.log("from websocket, should handle sending a friend request");
-	console.log(`media = ${media}`);
-	console.log("authoredUsed:");
-	console.log(authoredUser);
 	const parsed = friendRequestScheme.safeParse(data);
 	if (!parsed.success) {
 		const errObj = {errors:z.flattenError(parsed.error).fieldErrors};
@@ -19,6 +15,7 @@ export async function handleFriendRequest(data, client, io, media, authoredUser)
 
 	//now check if request user does exits in the db
 	try {
+
 		const users = await db.orm.public.User.where({displayName: parsed.data.friendName}).all();
 		if (users.length === 0) {
 			console.log("user does not exists");
@@ -34,9 +31,9 @@ export async function handleFriendRequest(data, client, io, media, authoredUser)
 			};
 			return choseReturnMethodError(media, errObj, 400, client);
 		}
+
 		const sent = await db.orm.public.Friend.where({userId: authoredUser.id}).where({friendId: users[0].id}).all();
 		if (sent.length > 0) {
-			console.log("shoudl send back request already sent !");
 			const errObj = {errors: 
 				{friendName: 'friend request already sent!'}
 			};
@@ -61,6 +58,7 @@ export async function handleFriendRequest(data, client, io, media, authoredUser)
 		// if a connection already exists in the other direction
 		// make both user friend directly !
 		if (oppositeDirection !== null) {
+			// TODO / WARN : HERE MUST TO THINGS WITH WEBSOCKET
 			await db.orm.public.Friend
 				.where({friendId: authoredUser.id})
 				.where({userId: users[0].id})
@@ -70,27 +68,28 @@ export async function handleFriendRequest(data, client, io, media, authoredUser)
 				.where({friendId: users[0].id})
 				.update({type: "accepted"});
 		}
-		console.log("from websocket, friend request should be sent now");
-		const successObj = { 
-			friendName: "friend request sent !",
-			newFriend: users[0].displayName,
-		};
-		console.log("will send success back to client");
-		if (media === "websocket") {
-			client.emit("send_friend_request_success", successObj);
-
-			for (let [id, socket] of io.of("/").sockets) {
-				if (socket.user.displayName === users[0].displayName) {
-					console.log("also send back to other end");
-					socket.emit("pending_friend_request_success", {
-						newFriend: authoredUser.displayName,
-					})
-				}
-			}
-			return ;
-		}
 		else {
-			return {success:successObj};
+			const successObj = { 
+				friendName: "friend request sent !",
+				newFriend: users[0].displayName,
+			};
+			console.log("will send success back to client");
+			if (media === "websocket") {
+				client.emit("friend_request_success", successObj);
+
+				for (let [id, socket] of io.of("/").sockets) {
+					if (socket.user.displayName === users[0].displayName) {
+						console.log("also send back to other end");
+						socket.emit("pending_friend_request_success", {
+							newFriend: authoredUser.displayName,
+						})
+					}
+				}
+				return ;
+			}
+			else {
+				return {success:successObj};
+			}
 		}
 	} catch (e) {
 		console.log(e.message);
@@ -101,8 +100,8 @@ export async function handleFriendRequest(data, client, io, media, authoredUser)
 
 function choseReturnMethodError(media, errObj, errCode, client) {
 	if (media === "websocket") {
-		console.log("will send an 'send_friend_request_error' event back to client");
-		client.emit("send_friend_request_error", errObj.errors);
+		console.log("will send an 'friend_request_error' event back to client");
+		client.emit("friend_request_error", errObj.errors);
 		return ;
 	}
 	else {

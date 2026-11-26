@@ -18,10 +18,39 @@
 
 	const	socket = $state(io());
 
-	let friendData = $derived(data);
+	let friendData = $state(data);
 
+	socket.on("pending_friend_request_success", (successData) => {
+		if (friendData.pending.includes(successData.newFriend) === false) {
+			friendData.pending.push(successData.newFriend);
+		}
+	})
+
+	socket.on("friend_accept_deny_success", (successData) => {
+		if (successData.type === 'deny') {
+			removeElem(friendData.pending, successData.friendName);
+			removeElem(friendData.sent, successData.friendName);
+			removeElem(friendData.friends, successData.friendName);
+		}
+
+		if (successData.type === 'accept') {
+			removeElem(friendData.pending, successData.friendName);
+			removeElem(friendData.sent, successData.friendName);
+			if (friendData.friends.includes(successData.friendName) === false) {
+				friendData.friends.push(successData.friendName);
+			}
+		}
+	});
+	
+	function removeElem(arr: string[], elem: string) {
+		const index = arr.indexOf(elem);
+		if (index > -1) {
+			arr.splice(elem, 1);
+		}
+	}
 </script>
 
+<!-- <button onclick={() => {friendData.pending.push("ahah"); friendData.pending = friendData.pending; console.log("friendData.pending:"); console.log(friendData.pending);} }>click me</button> -->
 
 <Pending class="mb-3" socket={socket} pending={friendData.pending}/>
 

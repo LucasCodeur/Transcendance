@@ -2,7 +2,7 @@ import { friendRequestScheme, friendAcceptDenyScheme, removeFriendScheme } from 
 import { fail } from "@sveltejs/kit";
 import { z } from 'zod';
 import { db } from '#lib/server/db/client.ts'
-import { handleFriendRequest } from "../../../../websocket/friends";
+import { handleFriendRequest } from "#lib/server/friends/handleFriendRequest.ts";
 
 interface FriendData {
 	me: undefined | string,
@@ -57,67 +57,6 @@ export const actions = {
 			return fail(400, {errors:"not logged in!"});
 		const form = Object.fromEntries(await request.formData());
 		return handleFriendRequest(form, null, null, "form", locals.user);
-		/*
-		const parsed = friendRequestScheme.safeParse(form);
-		if (!parsed.success)
-			return fail(400, {errors:z.flattenError(parsed.error).fieldErrors});
-
-		//now check if request user does exits in the db
-		try {
-			const users = await db.orm.public.User.where({displayName: parsed.data.friendName}).all();
-			if (users.length === 0) {
-				return fail(400, {errors:
-					{friendName: `user ${parsed.data.friendName} does not exists!`}
-				});
-			}
-			else if (users.length > 1)
-				return fail(500, {errors: 
-					{friendName: 'more than one user matches, it means all if fucked up gg!'}
-				});
-			// here we should process the sent friend request
-			const allFriend = await db.orm.public.Friend.all();
-			console.log(allFriend);
-			const sent = await db.orm.public.Friend.where({userId: locals.user.id}).where({friendId: users[0].id}).all();
-			if (sent.length > 0) {
-				return fail(400, {errors: 
-					{friendName: 'friend request already sent!'}
-				});
-			}
-			if (locals.user.id === users[0].id)
-				return fail(400, {errors: 
-					{friendName: 'You can not add yourself as a friend'}
-				});
-
-			// create a pending request from locals.user.id to users[0].id
-			await db.orm.public.User.where({id: locals.user.id}).update({
-				friends: (u) => u.connect([{id: users[0].id}])
-			});
-
-			const oppositeDirection = await db.orm.public.Friend
-					.where({friendId: locals.user.id})
-					.where({userId: users[0].id})
-					.first();
-			// if a connection already exists in the other direction
-			// make both user friend directly !
-			if (oppositeDirection !== null) {
-				await db.orm.public.Friend
-					.where({friendId: locals.user.id})
-					.where({userId: users[0].id})
-					.update({type: "accepted"});
-				await db.orm.public.Friend
-					.where({userId: locals.user.id})
-					.where({friendId: users[0].id})
-					.update({type: "accepted"});
-			}
-			return {
-				success: {
-					friendName: "friend request sent !",
-				}
-			}
-		} catch (e) {
-			return fail(500, {errors: "server error, could not process request, try again later"});
-		}
-		*/
 	},
 
 	accept_deny: async({request, locals}) => {

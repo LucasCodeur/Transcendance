@@ -119,6 +119,7 @@
 </script>
 
 
+<button onclick={ () => { console.log("friends:"); console.log(friends); } }> print friends click me </button>
 <Card.Root class="mt-4">
 	<Card.Header>
 		<Card.Title><h2>Friends</h2></Card.Title>
