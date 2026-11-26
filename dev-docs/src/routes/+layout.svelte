@@ -53,18 +53,21 @@
 						<Button variant="link">{ selectedOrga.name }</Button>
 					</DropdownMenu.Trigger>
 					<DropdownMenu.Content align="end" class="w-56">
-					<DropdownMenu.Label class="flex w-[100%] items-center"> 
-						<SettingsButton href="/organizations" iconSize="size-3" />
+					<DropdownMenu.Label class="flex w-[100%] items-center justify-between p-1"> 
+						<span>My organisations</span>
+						<SettingsButton href="/organizations" iconSize="size-4" />
 					</DropdownMenu.Label>
 					{#each data.organizations as orga}
 						<DropdownMenu.Item>
-						<Button variant="ghost" onclick={() => switchOrga(orga)}>
+						<button
+						class="flex w-full items-center justify-between"
+						onclick={() => switchOrga(orga)}>
 							{ orga.name }
 							{#if orga.id === selectedOrga.id }
                         	<span class="text-green-500">[selected]</span>
 							{/if}
 						<span>-></span>
-						</Button>
+						</button>
 						</DropdownMenu.Item>
 						<DropdownMenu.Separator />
 					{/each}
