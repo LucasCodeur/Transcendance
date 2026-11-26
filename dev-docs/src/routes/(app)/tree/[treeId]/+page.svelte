@@ -1,5 +1,6 @@
 <script lang="ts">
-	import TreeVisualization from '#lib/components/tree/TreeVisualization.svelte'
+	import TreeVisualization from '#lib/components/tree/TreeVisualization.svelte';
+	import type { Tree } from '#lib/server/tree/types.ts';
 
 	let { data } = $props();
 
