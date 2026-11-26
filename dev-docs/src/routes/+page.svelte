@@ -11,7 +11,7 @@
 
 	let { data }: PageProps = $props();
 
-	$inspect(data);
+	// $inspect(data);
 
 	let selectedTreeHeader: TreeHeader = $derived(data.treeHeaders.find((tree) => tree.id === selectedTreeId));
 	let selectedTreeId: string = $state("git3plck9pzbna4of7jr255d"); // by default data.user.defaultTreeId

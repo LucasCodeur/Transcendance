@@ -5,10 +5,19 @@
 	import { ModeWatcher } from 'mode-watcher';
 	import UserMenu from '#lib/components/UserMenu.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import SettingsButton from '#lib/components/SettingsButton.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
+
+	let selectedOrga = $state(data.organizations[0]); // change to 
+	function switchOrga(orga: string)
+	{
+		selectedOrga = orga;
+	}
+
 </script>
 
 <ModeWatcher />
@@ -37,7 +46,32 @@
 			<div class="flex items-center gap-2">
 				{#if data.user}
 					<UserMenu user={data.user} />
-					<Button href="/organizations" size="sm">Organizations</Button>
+
+					<DropdownMenu.Root> 
+					<DropdownMenu.Trigger
+						class="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+						<Button variant="link">{ selectedOrga.name }</Button>
+					</DropdownMenu.Trigger>
+					<DropdownMenu.Content align="end" class="w-56">
+					<DropdownMenu.Label class="flex w-[100%] items-center"> 
+						<SettingsButton href="/organizations" iconSize="size-3" />
+					</DropdownMenu.Label>
+					{#each data.organizations as orga}
+						<DropdownMenu.Item>
+						<Button variant="ghost" onclick={() => switchOrga(orga)}>
+							{ orga.name }
+							{#if orga.id === selectedOrga.id }
+                        	<span class="text-green-500">[selected]</span>
+							{/if}
+						<span>-></span>
+						</Button>
+						</DropdownMenu.Item>
+						<DropdownMenu.Separator />
+					{/each}
+					</DropdownMenu.Content>
+					</DropdownMenu.Root>
+					<!-- <Button href="/organizations" size="sm">Organizations</Button> -->
+
 					<Button href="/friends" size="sm">Friends</Button>
 				{:else}
 					<nav aria-label="Authentication" class="flex items-center gap-2">
