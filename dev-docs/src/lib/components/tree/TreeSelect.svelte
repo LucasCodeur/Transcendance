@@ -1,10 +1,6 @@
 <script lang="ts">
 	import { Button } from '#lib/components/ui/button/index.ts';
-
-	type TreeHeader = {
-		id: string,
-		name: string,
-	}
+	import type { TreeHeader } from '#lib/server/tree/types.ts'
 
 	type Props = {
 		selectedTreeId: string,
@@ -26,10 +22,20 @@
 	</div>
 
 	<div class="divide-y rounded-md">
-	{#each treeHeaders as { id, name } (id)}
+	{#each treeHeaders as { id, name, writePerm }}
 		<div class="flex items-center justify-between gap-3 px-3 py-3">
 		<div class="min-w-0">
-			<p class="truncate text-sm font-medium">{name}</p>
+			<p class="text-sm font-medium my-2">
+			{#if writePerm}
+				<span class="text-xs text-muted-foreground mr-1 rounded-md bg-green-200 text-green-500 p-1">
+				Modification allowed
+				</span>
+			{:else}
+				<span class="text-xs text-muted-foreground mr-1 rounded-md bg-yellow-200 text-yellow-500 p-1">
+				Read-only
+				</span>
+			{/if}
+			{name}</p>
 			<p class="text-xs text-muted-foreground">{id}</p>
 		</div>
 	

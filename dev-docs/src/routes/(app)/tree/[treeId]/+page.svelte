@@ -8,5 +8,6 @@
 </script>
 
 <div class="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-  <TreeVisualization interactive={true} treeId={data.treeId} />
+  <h1>Focusing { data.tree.focusedIndividual }</h1>
+  <TreeVisualization tree={ data.tree } focusedIndividual={ data.tree.focusedIndividual } interactive={ true }/>
 </div>

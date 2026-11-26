@@ -3,18 +3,13 @@
 	import type { PageProps } from './$types';
 	import TreePreview from '#lib/components/tree/TreePreview.svelte';
 	import TreeSelect from '#lib/components/tree/TreeSelect.svelte';
-
-	type TreeHeader = {
-		id: string,
-		name: string,
-	}
+	import type { TreeHeader } from '#lib/server/tree/types.ts'
 
 	let { data }: PageProps = $props();
 
-	$inspect(data);
-
 	let selectedTreeHeader: TreeHeader = $derived(data.treeHeaders.find((tree) => tree.id === selectedTreeId));
 	let selectedTreeId: string = $state("git3plck9pzbna4of7jr255d"); // by default data.user.defaultTreeId
+
 
 </script>
 
@@ -32,14 +27,14 @@
 		<Button href="/account">Go to your account</Button>
 		<div class="mx-auto flex h-[100%] w-[95%] mb-4 gap-4 text-left">
 			<div class="w-[70%] min-w-0">
-				<TreePreview treeHeader={selectedTreeHeader} />
+				<TreePreview treeHeader={selectedTreeHeader}/>
 			</div>
 		
 			<div class="w-[30%] min-w-0">
 				<TreeSelect bind:selectedTreeId treeHeaders={data.treeHeaders} />
 			</div>
 		</div>
-{:else}
+	{:else}
 		<div class="flex flex-wrap justify-center gap-2">
 			<Button href="/register">Get started</Button>
 			<Button href="/login" variant="outline">Log in</Button>

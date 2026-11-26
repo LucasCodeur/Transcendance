@@ -8,6 +8,6 @@ export async function load({ locals, url }) {
 	const availableTreeHeaders = await db.orm.genealogy.Tree.where({ }).all(); // TMP TO CHANGE
 
 	return {
-		treeHeaders: availableTreeHeaders,
+		treeHeaders: availableTreeHeaders, // TODO: + recuperer les perms
 	};
 };

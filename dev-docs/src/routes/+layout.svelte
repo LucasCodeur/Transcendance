@@ -35,7 +35,7 @@
 </a>
 <div class="flex h-dvh flex-col overflow-hidden">
 	<header class="z-40 shrink-0 border-b bg-background">
-		<div class="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-4">
+		<div class="mx-auto flex h-14 w-full items-center justify-between gap-4 px-4">
 			<a 
 				href="/"
 				class="flex items-center gap-2 rounded-md font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50"

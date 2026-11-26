@@ -1,12 +1,16 @@
 import { redirect } from '@sveltejs/kit';
+import { db } from '#lib/server/db/client.ts'
+import type { Tree } from '#lib/server/tree/types.ts'
 
-export function load({ locals, params, url }) {
+export async function load({ locals, params, url }) {
 	if (!locals.user)
 		redirect(303, `/login?redirectTo=${encodeURIComponent(url.pathname)}`);
 
-	const treeId = params.treeId;
+	const focused: Person = db.orm.genealogy.Person.where({ id: url.searchParams.get('focused') });
+	const tree: Tree = db.orm.genealogy.Tree.where({ id:params.treeId }).first();
 
 	return {
-		treeId: treeId
+		tree: tree,
+		focusedIndividual: focused,
 	};
 };

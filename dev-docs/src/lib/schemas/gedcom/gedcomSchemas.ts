@@ -26,6 +26,7 @@ const eventSchema = z.object({
 });
 
 export const personSchema = z.object({
+  dbId: z.uuid(),
   gender: z.enum(["M", "F", "U"]).optional(),
 
   fullname: optionalText.optional(),
@@ -57,6 +58,7 @@ export const personSchema = z.object({
 export type Person = z.infer<typeof personSchema>;
 
 export const familySchema = z.object({
+  dbId: z.uuid(),
   gedcomId: z.string().min(1),
 
   husdbandGedcomId: z.string().optional(),
