@@ -3,6 +3,7 @@ import { db } from "#lib/server/db/client.ts";
 import { websocketServerAuth } from './websocketServerAuth.ts';
 import { handleFriendRequest } from '#lib/server/friends/handleFriendRequest.ts';
 import { handleFriendAcceptDeny } from '#lib/server/friends/handleFriendAcceptDeny.ts';
+import { handleFriendRemove } from '#lib/server/friends/handleFriendRemove.ts';
 
 export const websocketServer = {
         name: "ahah",
@@ -26,6 +27,11 @@ export const websocketServer = {
 				client.on("friend_accept_deny", async (data) => {
 					console.log("received event that a user want to deny/accept an incoming friend requests");
 					handleFriendAcceptDeny(data, client, io, "websocket", client.user);
+				});
+
+				client.on("friend_remove", async (data) => {
+					console.log("received event 'friend_remove'");
+					handleFriendRemove(data, client, io, "websocket", client.user);
 				});
 			});
 		},

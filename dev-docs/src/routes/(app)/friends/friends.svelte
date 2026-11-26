@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import QuestionMark from '@lucide/svelte/icons/question-mark';
@@ -112,14 +113,8 @@
 		});
 	}
 
-	async function removeFriend() {
-		console.log("should ask to remove the friend !");
-	}
-						
 </script>
 
-
-<button onclick={ () => { console.log("friends:"); console.log(friends); } }> print friends click me </button>
 <Card.Root class="mt-4">
 	<Card.Header>
 		<Card.Title><h2>Friends</h2></Card.Title>
@@ -152,14 +147,20 @@
 
 				<form
 				method="POST"
-				action="?/removeFriend">
+				action="?/removeFriend"
+				use:enhance={ ({ formData, cancel }) => {
+					console.log("Object.fromEntries(formData):");
+					console.log(Object.fromEntries(formData));
+					socket.emit("friend_remove", Object.fromEntries(formData))
+					cancel();
+					return ;
+				}}
+				>
 					<Button 
 					type="submit"
 					variant="outline" 
 					class="text-red-500"
-					onclick={async () => {
-						removeFriend(friend);
-					}}> 
+					> 
 						remove
 					</Button>
 					<input class="hidden" name="friendName" value={friend} />

@@ -1,7 +1,7 @@
 import { friendRequestScheme } from "#lib/schemas/friend.ts";
 import { db } from "#lib/server/db/client.ts";
 import { fail } from "@sveltejs/kit";
-import { success, z } from "zod";
+import { z } from "zod";
 
 // media is used to know if the function is called
 // from the backend handling POST trough from no js or
@@ -55,10 +55,10 @@ export async function handleFriendRequest(data, client, io, media, authoredUser)
 				.where({friendId: authoredUser.id})
 				.where({userId: users[0].id})
 				.first();
+
 		// if a connection already exists in the other direction
 		// make both user friend directly !
 		if (oppositeDirection !== null) {
-			// TODO / WARN : HERE MUST TO THINGS WITH WEBSOCKET
 			await db.orm.public.Friend
 				.where({friendId: authoredUser.id})
 				.where({userId: users[0].id})
@@ -67,6 +67,22 @@ export async function handleFriendRequest(data, client, io, media, authoredUser)
 				.where({userId: authoredUser.id})
 				.where({friendId: users[0].id})
 				.update({type: "accepted"});
+
+			// TODO / WARN : HERE MUST TO THINGS WITH WEBSOCKET
+			client.emit("friend_accept_deny_success", {
+				type: "accept",
+				friendName: users[0].displayName,
+			});
+
+			for (let [id, socket] of io.of("/").sockets) {
+				if (socket.user.displayName === users[0].displayName) {
+					console.log("also send back to other end");
+					socket.emit("friend_accept_deny_success", {
+						type: "accept",
+						friendName: authoredUser.displayName,
+					})
+				}
+			}
 		}
 		else {
 			const successObj = { 

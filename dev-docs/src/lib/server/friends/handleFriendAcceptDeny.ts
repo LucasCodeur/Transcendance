@@ -1,7 +1,7 @@
 import { fail } from "@sveltejs/kit";
 import { db } from "#lib/server/db/client.ts";
 import { friendAcceptDenyScheme } from "#lib/schemas/friend.ts";
-import { success } from "zod";
+import { z } from "zod";
 
 export async function handleFriendAcceptDeny(data, client, io, media, authoredUser) {
 		console.log("in handleFriendAcceptDeny");
@@ -47,20 +47,22 @@ export async function handleFriendAcceptDeny(data, client, io, media, authoredUs
 				.where({userId: authoredUser.id})
 				.update({type:"accepted"});
 
-			client.emit("friend_accept_deny_success", {
-				type: 'accept',
-				friendName: userToAccept.displayName,
-			});
+			if ( media === "websocket") {
 
-			for (let [id, socket] of io.of("/").sockets) {
-				if (socket.user.displayName === userToAccept.displayName) {
-					socket.emit("friend_accept_deny_success", {
-						type: 'accept',
-						friendName: authoredUser.displayName,
-					})
+				client.emit("friend_accept_deny_success", {
+					type: 'accept',
+					friendName: userToAccept.displayName,
+				});
+
+				for (let [id, socket] of io.of("/").sockets) {
+					if (socket.user.displayName === userToAccept.displayName) {
+						socket.emit("friend_accept_deny_success", {
+							type: 'accept',
+							friendName: authoredUser.displayName,
+						})
+					}
 				}
 			}
-
 			// here should emit two event to update staus of friend request
 		}
 
@@ -70,21 +72,21 @@ export async function handleFriendAcceptDeny(data, client, io, media, authoredUs
 						.where({userId: userToAccept.id})
 						.delete();
 
-			// event to send to authored end
-			client.emit("friend_accept_deny_success", {
-				type: 'deny',
-				friendName: userToAccept.displayName,
-			});
+			if (media === "websocket") {
+				client.emit("friend_accept_deny_success", {
+					type: 'deny',
+					friendName: userToAccept.displayName,
+				});
 
-			for (let [id, socket] of io.of("/").sockets) {
-				if (socket.user.displayName === userToAccept.displayName) {
-					socket.emit("friend_accept_deny_success", {
-						type: 'deny',
-						friendName: authoredUser.displayName,
-					})
+				for (let [id, socket] of io.of("/").sockets) {
+					if (socket.user.displayName === userToAccept.displayName) {
+						socket.emit("friend_accept_deny_success", {
+							type: 'deny',
+							friendName: authoredUser.displayName,
+						})
+					}
 				}
 			}
-			
 		}
 }
 

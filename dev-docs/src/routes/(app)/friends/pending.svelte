@@ -37,6 +37,7 @@
 						use:enhance={ ({ formData, cancel }) => {
 							socket.emit("friend_accept_deny", Object.fromEntries(formData))
 							cancel();
+							return ;
 						}}
 					>
 						<input class="hidden" name="type" value="accept" />
@@ -49,6 +50,7 @@
 						use:enhance={ ({ formData, cancel }) => {
 							socket.emit("friend_accept_deny", Object.fromEntries(formData))
 							cancel();
+							return ;
 						}}
 					>
 						<input class="hidden" name="type" value="deny" />
