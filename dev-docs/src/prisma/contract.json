@@ -646,6 +646,13 @@
                   "kind": "scalar"
                 }
               },
+              "bio": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -856,6 +863,9 @@
               "fields": {
                 "avatarId": {
                   "column": "avatarId"
+                },
+                "bio": {
+                  "column": "bio"
                 },
                 "createdAt": {
                   "column": "createdAt"
@@ -1500,6 +1510,11 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "bio": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-string@1",
                   "dataType": "pg/timestamptz",
@@ -1713,7 +1728,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "72e7df9fd3eb90942eec2f610fa890f68ee3678b9716714549667a430fd0f41d"
+    "storageHash": "35b341d6bb19766706ca0c515e66dbd767fdb78507e6b8aee552fd1a5b40b17f"
   },
   "execution": {
     "executionHash": "1023baa37ef03e436c83d510c4c3a7a9a4873868693d5f35ab1a83228aa7138b",

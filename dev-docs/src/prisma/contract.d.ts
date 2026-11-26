@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'72e7df9fd3eb90942eec2f610fa890f68ee3678b9716714549667a430fd0f41d'>;
+  StorageHashBase<'35b341d6bb19766706ca0c515e66dbd767fdb78507e6b8aee552fd1a5b40b17f'>;
 export type ExecutionHash =
   ExecutionHashBase<'1023baa37ef03e436c83d510c4c3a7a9a4873868693d5f35ab1a83228aa7138b'>;
 export type ProfileHash =
@@ -281,6 +281,7 @@ export type FieldOutputTypes = {
     };
     readonly User: {
       readonly avatarId: CodecTypes['pg/text@1']['output'] | null;
+      readonly bio: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly displayName: CodecTypes['pg/text@1']['output'];
       readonly email: CodecTypes['pg/text@1']['output'];
@@ -346,6 +347,7 @@ export type FieldInputTypes = {
     };
     readonly User: {
       readonly avatarId: CodecTypes['pg/text@1']['input'] | null;
+      readonly bio: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly displayName: CodecTypes['pg/text@1']['input'];
       readonly email: CodecTypes['pg/text@1']['input'];
@@ -411,6 +413,7 @@ export type StorageColumnTypes = {
     };
     readonly User: {
       readonly avatarId: CodecTypes['pg/text@1']['output'] | null;
+      readonly bio: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly displayName: CodecTypes['pg/text@1']['output'];
       readonly email: CodecTypes['pg/text@1']['output'];
@@ -476,6 +479,7 @@ export type StorageColumnInputTypes = {
     };
     readonly User: {
       readonly avatarId: CodecTypes['pg/text@1']['input'] | null;
+      readonly bio: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly displayName: CodecTypes['pg/text@1']['input'];
       readonly email: CodecTypes['pg/text@1']['input'];
@@ -557,6 +561,7 @@ export namespace Models {
   };
   export type public_User = {
     avatarId: CodecTypes['pg/text@1']['output'] | null;
+    bio: CodecTypes['pg/text@1']['output'] | null;
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
     displayName: CodecTypes['pg/text@1']['output'];
     email: CodecTypes['pg/text@1']['output'];
@@ -1024,6 +1029,12 @@ type ContractBase = Omit<
             readonly User: {
               columns: {
                 readonly avatarId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly bio: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -1565,6 +1576,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly bio: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -1711,6 +1726,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly avatarId: { readonly column: 'avatarId' };
+                readonly bio: { readonly column: 'bio' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly displayName: { readonly column: 'displayName' };
                 readonly email: { readonly column: 'email' };
