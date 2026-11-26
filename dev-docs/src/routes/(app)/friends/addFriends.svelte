@@ -36,7 +36,7 @@
 	})
 </script>
 
-<Card.Root>
+<Card.Root class="mt-4">
 	<Card.Header>
 		<Card.Title><h2>Send a friend request</h2></Card.Title>
 		<Card.Description>Here you can add friends.</Card.Description>

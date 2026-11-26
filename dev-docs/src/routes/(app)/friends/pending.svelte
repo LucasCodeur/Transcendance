@@ -2,6 +2,7 @@
 	import { Button } from "#lib/components/ui/button/index.ts";
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Label } from '#lib/components/ui/label/index.ts';
 	import QuestionMark from '@lucide/svelte/icons/question-mark';
 
 	let { pending, socket } = $props();
@@ -21,11 +22,17 @@
 		<Card.Title><h2>Pending friend requests</h2></Card.Title>
 		<Card.Description>Here you will see friends which sent you requests</Card.Description>
 	</Card.Header>
+
 	{#if pending_state.length === 0}
 		<Card.Content class="flex flex-col gap-4">
-			<p>No request pending...</p>
+			<ul class="flex flex-col divide-y">
+				<li class="flex flex-wrap items-center gap-3 py-3">
+					<Label>No request pending...</Label>
+				</li>
+			</ul>
 		</Card.Content>
 	{/if}
+
 	{#each pending_state as pending_i}
 		<Card.Content class="flex flex-col gap-4">
 			<ul class="flex flex-col divide-y">

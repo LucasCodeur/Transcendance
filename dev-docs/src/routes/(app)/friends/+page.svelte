@@ -23,9 +23,9 @@
 </script>
 
 
-<Pending socket={socket} pending={friendData.pending}/>
+<Pending class="mb-3" socket={socket} pending={friendData.pending}/>
 
-<Friends me={data.me} url={data.url} socket={socket} friends={friendData.friends} />
+<Friends class="mt-3 mb-3" me={data.me} url={data.url} socket={socket} friends={friendData.friends} />
 
 
 <Sent socket={socket} sent={friendData.sent} />
