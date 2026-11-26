@@ -3,6 +3,7 @@
 	import LogOutIcon from '@lucide/svelte/icons/log-out';
 	import ShieldIcon from '@lucide/svelte/icons/shield';
 	import UserRoundIcon from '@lucide/svelte/icons/user-round';
+	import SettingsIcon from '@lucide/svelte/icons/settings';
 	import { mediaUrl } from '#lib/media.ts';
 	import { getInitials } from '#lib/initials.ts';
 	import * as Avatar from '#lib/components/ui/avatar/index.ts';
@@ -13,6 +14,7 @@
 			displayName: string;
 			email: string;
 			avatarId: string | null;
+			id: string;
 		};
 	};
 
@@ -41,7 +43,12 @@
 		<DropdownMenu.Separator />
 		<DropdownMenu.Item>
 			{#snippet child({ props })}
-				<a href="/account" {...props}><UserRoundIcon aria-hidden="true" />Account</a>
+				<a href="/users/{user.id}" {...props}><UserRoundIcon aria-hidden="true" />Profile</a>
+			{/snippet}
+		</DropdownMenu.Item>
+		<DropdownMenu.Item>
+			{#snippet child({ props })}
+				<a href="/account" {...props}><SettingsIcon aria-hidden="true" />Account</a>
 			{/snippet}
 		</DropdownMenu.Item>
 		<DropdownMenu.Item>

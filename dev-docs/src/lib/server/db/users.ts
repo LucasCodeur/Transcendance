@@ -4,6 +4,7 @@ export type User = {
 	id: string;
 	email: string;
 	displayName: string;
+	bio: string | null;
 	avatarId: string | null;
 	passwordHash: string | null;
 	totpSecret: string | null;
@@ -25,6 +26,7 @@ export function toUser(row: UserRow): User {
 		id: row.id,
 		email: row.email,
 		displayName: row.displayName,
+		bio: row.bio,
 		avatarId: row.avatarId,
 		passwordHash: row.passwordHash,
 		totpSecret: row.totpSecret,
@@ -65,8 +67,8 @@ export function isUniqueViolation(error: unknown): boolean {
 	);
 }
 
-export async function updateUserDisplayName(id: string, displayName: string): Promise<void> {
-	await db.orm.public.User.where({ id }).update({ displayName });
+export async function updateUserProfile(id: string, profile: { displayName: string; bio: string | null }): Promise<void> {
+	await db.orm.public.User.where({ id }).update({ displayName: profile.displayName, bio: profile.bio });
 }
 
 export async function setUserPasswordHashIfEmpty(id: string, passwordHash: string): Promise<boolean> {
@@ -77,4 +79,18 @@ export async function setUserPasswordHashIfEmpty(id: string, passwordHash: strin
 
 export async function updateUserPasswordHash(id: string, passwordHash: string): Promise<void> {
 	await db.orm.public.User.where({ id }).update({ passwordHash });
+}
+
+export type PublicProfile = {
+	id: string;
+	displayName: string;
+	bio: string | null;
+	avatarId: string | null;
+	createdAt: Date;
+};
+
+export async function findPublicProfileById(id: string): Promise<PublicProfile | null> {
+	const row = await db.orm.public.User.select('id', 'displayName', 'bio', 'avatarId', 'createdAt').first({ id });
+
+	return row ? { ...row, createdAt: new Date(row.createdAt) } : null;
 }

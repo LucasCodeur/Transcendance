@@ -7,7 +7,7 @@ import { deleteUserMedia, findMediaById, replaceUserAvatar, type Media } from '#
 import { 
 			findUserById,
 			setUserPasswordHashIfEmpty,
-			updateUserDisplayName,
+			updateUserProfile,
 			updateUserPasswordHash
 } from '#lib/server/db/users.ts';
 import { toAvatarImage } from '#lib/server/media/image.ts';
@@ -18,8 +18,14 @@ export type RemoveAvatarResult = { ok: true } | { ok: false; code: 'NO_AVATAR' |
 export type SetPasswordResult = { ok: true } | { ok: false; code: 'PASSWORD_ALREADY_SET' };
 export type ChangePasswordResult = { ok: true } | { ok: false; code: 'NO_PASSWORD' | 'WRONG_PASSWORD' };
 
+export async function getProfileBio(userId: string): Promise<string | null> {
+	const user = await findUserById(userId);
+
+	return user?.bio ?? null;
+}
+
 export async function updateProfile(userId: string, input: ProfileInput): Promise<void> {
-	await updateUserDisplayName(userId, input.displayName);
+	await updateUserProfile(userId, { displayName: input.displayName, bio: input.bio });
 }
 
 export async function setPassword(userId: string, currentSessionId: string, input: SetPasswordInput): Promise<SetPasswordResult> {

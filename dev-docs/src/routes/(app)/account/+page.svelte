@@ -6,7 +6,7 @@
 	import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
 	import KeyRoundIcon from '@lucide/svelte/icons/key-round';
 	import { mediaUrl } from '#lib/media.ts';
-	import { profileSchema } from '#lib/schemas/account.js';
+	import { BIO_MAX_LENGTH, profileSchema } from '#lib/schemas/account.js';
 	import { AVATAR_TYPES, avatarSchema } from '#lib/schemas/avatar.ts';
 	import { OAUTH_PROVIDER_LABELS, oauthProviderSchema } from '#lib/schemas/oauth.js';
 	import FormField from '#lib/components/FormField.svelte';
@@ -18,6 +18,7 @@
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
+	import { Textarea } from '#lib/components/ui/textarea/index.ts';
 	import { submitWithProgress } from '#lib/upload.ts';
 	import type { PageProps } from './$types';
 	import { getInitials } from '#lib/initials.ts';
@@ -35,6 +36,8 @@
 	const providerMessage = $derived(form?.action === 'provider' && 'message' in form ? form.message : null);
 
 	const displayNameValue = $derived(form?.action === 'profile' && 'displayName' in form ? form.displayName : data.user.displayName);
+	const bioValue = $derived(form?.action === 'profile' && 'displayName' in form ? form.bio : data.bio ?? null)
+	const bioInvalid = $derived(Boolean(profileErrors.bio?.length));
 	
 	const canUnlink = $derived(data.loginMethods.hasPassword || data.loginMethods.providers.length > 1);
 	const initials = $derived(getInitials(data.user.displayName));
@@ -228,6 +231,21 @@
 				value={displayNameValue}
 				errors={profileErrors.displayName}
 			/>
+			<div class="flex flex-col gap-2">
+				<Label for="bio">Bio</Label>
+				<Textarea
+					id="bio"
+					name="bio"
+					rows={4}
+					value={bioValue}
+					aria-invalid={bioInvalid ? "true" : "false"}
+					aria-describedby={bioInvalid ? "bio-hint bio-error" : "bio-error" }
+				/>
+				<p id="bio-hint" class="text-sm text-muted-foreground">Shown on your public profile. Up to {BIO_MAX_LENGTH} characters.</p>
+				{#if bioInvalid}
+					<p id="bio-error" class="text-sm text-destructive">{profileErrors.bio?.[0]}</p>
+				{/if}
+			</div>
 			<Button type="submit" class="self-start" disabled={savingProfile}>
 				{savingProfile ? 'Saving...' : 'Save'}
 			</Button>

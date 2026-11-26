@@ -1,8 +1,18 @@
 import { z } from 'zod';
 import { displayNameSchema, passwordSchema } from './auth.ts';
 
+export const BIO_MAX_LENGTH = 500;
+
+export const bioSchema = z
+	.string({ error: 'Bio must be text' })
+	.overwrite((bio) => bio.replace(/\r\n?/g, '\n'))
+	.trim()
+	.max(BIO_MAX_LENGTH, `Bio cannot exceed ${BIO_MAX_LENGTH} characters`)
+	.transform((bio) => (bio === '' ? null : bio));
+
 export const profileSchema = z.object({
 	displayName: displayNameSchema,
+	bio: bioSchema
 });
 
 export const setPasswordSchema = z
