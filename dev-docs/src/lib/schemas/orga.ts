@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { userScheme } from './friend.ts';
 
 const organame = z
 	.string()
@@ -11,3 +12,8 @@ export const orgaCreationSchema = z
 	.object({
 		orga_name: organame
 	});
+
+export const memberInviteScheme = z
+		.object({
+			newMemberName: userScheme, 
+		});

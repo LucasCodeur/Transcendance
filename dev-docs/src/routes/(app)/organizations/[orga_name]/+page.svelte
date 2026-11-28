@@ -4,8 +4,18 @@
 	import { enhance } from '$app/forms';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
+	import { memberInviteScheme } from '#lib/schemas/orga.ts';
+	import { z } from "zod";
 
-	let { data } = $props();
+	let { data, form } = $props();
+
+	let webSocketErrors = $state({});
+	let clientErrors = $state<Record<string, string[] | undefined>>({});
+	let errors = $derived<Record<string, string[] | undefined>>({
+		...(form?.errors ?? {}),
+		...clientErrors,
+		...webSocketErrors,
+	});
 
 </script>
 
@@ -13,18 +23,25 @@
 
 <Card.Root class="mb-4">
 	<Card.Header>
-		<Card.Title>Users in this organization:</Card.Title>
-		<Card.Description>you will see members of this organization</Card.Description>
+		<Card.Title>Member(s) in this organization:</Card.Title>
+		<Card.Description>Here you can see member(s) of this organization</Card.Description>
 	</Card.Header>
 
 	{#each data.users as user}
 		<Card.Content class="flex flex-col gap-4">
 			<ul class="flex flex-col divide-y">
 				<li class="flex flex-wrap justify-between items-center gap-3 py-3">
+
 					<p>
-						<span class="underline font-bold">{user.name}{#if user.name === data.me.name}&nbsp;(you){/if}</span> is currently <span class="underline font-bold">{user.role}</span>
+					{#if user.name === data.me.name}
+						<span class="underline font-bold">
+							{user.name}</span> (you) are currently <span class="underline font-bold">{user.role}</span>
+					{:else}
+						<span class="underline font-bold">
+							{user.name}</span> is currently <span class="underline font-bold">{user.role}</span>
+					{/if}
 					</p>
-					{#if user.name !== data.me.name}
+					{#if user.name !== data.me.name && ( data.me.role === "owner" || data.me.role === "editor")}
 						<p>
 							<Button variant="outline" class="text-red-500">remove</Button>
 						</p>
@@ -56,7 +73,6 @@
 				</div>
 			</form>
 		</Card.Content>
-	
 	</Card.Root>
 </Card.Root>
 
@@ -72,12 +88,26 @@
 		<form
 			method="POST"
 			action="?/inviteMember"
+			use:enhance={ ({formData, cancel}) => {
+				const parsed = memberInviteScheme.safeParse(Object.fromEntries(formData));
+				if (!parsed.success) {
+					clientErrors = z.flattenError(parsed.error).fieldErrors;
+					cancel();
+				}
+				else {
+					clientErrors = {}; // clears potential previous errors
+				}
+				return ;
+			}}
 		>
 			<div class="flex flex-col gap-2">
-				<Label for="">Member to add:</Label>
-				<Input type="text" id="newMemberName" name="newMemberName" placeholder="new member ..."  />
+				<Label for="">Member to invite:</Label>
+				<Input type="text" id="newMemberName" name="newMemberName" placeholder="enter member name here"  />
 				<Button type="submit">Invite</Button>
 			</div>
+			{#if errors.newMemberName}
+				<p class="text-red-600 m-3">Error: {errors.newMemberName}</p>
+			{/if}
 		</form>
 	</Card.Content>
 

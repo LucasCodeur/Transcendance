@@ -1,5 +1,9 @@
 import { error } from "@sveltejs/kit";
 import { db } from "#lib/server/db/client.ts";
+import { fail} from "@sveltejs/kit";
+import { memberInviteScheme } from "#lib/schemas/orga.ts";
+import { z } from "zod";
+import { tryInviteMember } from "#lib/server/db/organizations.ts";
 
 interface OrgaUser {
 	name: string,
@@ -34,11 +38,12 @@ export async function load({params, locals}) {
 	const orga = await db.orm.public.UserOrganizations.
 		where({userId:locals.user.id}).
 		where({organizationId:orga_id}).include("user").all();
-	if (orga.length !== 1)
+	if (orga.length !== 1 || orga[0].role === "invited")
 		error(404);
 
 	const orga_members = await db.orm.public.UserOrganizations.
 		where({organizationId:orga_id}).include("user").select("role").all();
+
 
 	//console.log(`orga_id = ${orga_id}`);
 	// const second = await db.orm.public.Organization.where({name: "second_org"}).first();
@@ -87,6 +92,23 @@ export async function load({params, locals}) {
 
 export const actions = {
 	inviteMember: async ({request, locals, params}) => {
-		console.log("in inviteMembers");
+		if (!locals.user)
+			return fail(400, {errors: "not logged int!"});
+
+		const form = Object.fromEntries(await request.formData());
+		const parsed = memberInviteScheme.safeParse(form);
+		if (!parsed.success)
+			return fail(400, {errors: z.flattenError(parsed.error).fieldErrors});
+
+		const userToInvite = await db.orm.public.User.where({displayName: form.newMemberName}).first();
+		const status = await tryInviteMember(locals.user.id, params.orga_name, userToInvite.id);
+		if (status == true) {
+			console.log(`correctly invited ${userToInvite.id}`);
+		}
+		else {
+			console.log("something failed !");
+		}
+		// ok so here, user made a request from params.orga_name to invite friend newMemberName
+		// so, first, check if user is in the organizations
 	},
 }

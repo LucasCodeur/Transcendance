@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const userScheme = z.string()
+export const userScheme = z.string()
 				.trim()
 				.regex(/^[a-zA-Z]+$/, 'Name must only contains A-Z and a-z letters')
 				.min(2, 'Username must be at least 2 characters')
