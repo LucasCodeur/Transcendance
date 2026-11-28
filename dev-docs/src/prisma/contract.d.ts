@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'3ab876b570367ba534b5da46b29b6ee8396c2f3baff9bf13c4542522f52408ef'>;
+  StorageHashBase<'21a5aa622371ef8d21b402cc35d9e2a6c7b2092714e78ee1d36ab77962ab3012'>;
 export type ExecutionHash =
   ExecutionHashBase<'1023baa37ef03e436c83d510c4c3a7a9a4873868693d5f35ab1a83228aa7138b'>;
 export type ProfileHash =
@@ -293,7 +293,7 @@ export type FieldOutputTypes = {
     };
     readonly UserOrganizations: {
       readonly organizationId: CodecTypes['pg/text@1']['output'];
-      readonly role: 'owner' | 'editor' | 'contributor' | 'viewer';
+      readonly role: 'owner' | 'editor' | 'contributor' | 'viewer' | 'invited';
       readonly userId: CodecTypes['pg/text@1']['output'];
     };
   };
@@ -359,7 +359,7 @@ export type FieldInputTypes = {
     };
     readonly UserOrganizations: {
       readonly organizationId: CodecTypes['pg/text@1']['input'];
-      readonly role: 'owner' | 'editor' | 'contributor' | 'viewer';
+      readonly role: 'owner' | 'editor' | 'contributor' | 'viewer' | 'invited';
       readonly userId: CodecTypes['pg/text@1']['input'];
     };
   };
@@ -425,7 +425,7 @@ export type StorageColumnTypes = {
     };
     readonly UserOrganizations: {
       readonly organizationId: CodecTypes['pg/text@1']['output'];
-      readonly role: 'owner' | 'editor' | 'contributor' | 'viewer';
+      readonly role: 'owner' | 'editor' | 'contributor' | 'viewer' | 'invited';
       readonly userId: CodecTypes['pg/text@1']['output'];
     };
   };
@@ -491,7 +491,7 @@ export type StorageColumnInputTypes = {
     };
     readonly UserOrganizations: {
       readonly organizationId: CodecTypes['pg/text@1']['input'];
-      readonly role: 'owner' | 'editor' | 'contributor' | 'viewer';
+      readonly role: 'owner' | 'editor' | 'contributor' | 'viewer' | 'invited';
       readonly userId: CodecTypes['pg/text@1']['input'];
     };
   };
@@ -590,7 +590,7 @@ export namespace Models {
   };
   export type public_UserOrganizations = {
     organizationId: CodecTypes['pg/text@1']['output'];
-    role: 'owner' | 'editor' | 'contributor' | 'viewer';
+    role: 'owner' | 'editor' | 'contributor' | 'viewer' | 'invited';
     userId: CodecTypes['pg/text@1']['output'];
     organization: public_Organization;
     user: public_User;
@@ -1129,7 +1129,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'viewer'>;
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'invited'>;
                   };
                   readonly many: false;
                 };
@@ -1191,7 +1191,7 @@ type ContractBase = Omit<
             };
             readonly Role: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['owner', 'editor', 'contributor', 'viewer'];
+              readonly values: readonly ['owner', 'editor', 'contributor', 'viewer', 'invited'];
             };
           };
         };
@@ -1806,6 +1806,7 @@ type ContractBase = Omit<
               { readonly name: 'Editor'; readonly value: 'editor' },
               { readonly name: 'Contributor'; readonly value: 'contributor' },
               { readonly name: 'Viewer'; readonly value: 'viewer' },
+              { readonly name: 'Invited'; readonly value: 'invited' },
             ];
           };
         };
@@ -1819,6 +1820,7 @@ type ContractBase = Omit<
             { readonly name: 'Editor'; readonly value: 'editor' },
             { readonly name: 'Contributor'; readonly value: 'contributor' },
             { readonly name: 'Viewer'; readonly value: 'viewer' },
+            { readonly name: 'Invited'; readonly value: 'invited' },
           ];
         };
       };
