@@ -7,6 +7,7 @@ import { z } from 'zod';
 
 export async function load({ locals }) {
 	let data:UserOrganization = {
+		invitations:[],
 		organizations:[],
 	}
 	if (!locals.user)
@@ -21,16 +22,18 @@ export async function load({ locals }) {
 		// update({
 		// 	organizations: (orga) => orga.connect([{id: my_orga.id}]),
 		// });
-	let my_users = await db.orm.public.User.where(
-			{email: locals.user.email}
-	).include("organizations").all();
-	if (my_users.length !== 1)
-		redirect(301, "/account");
+	let orgas = await db.orm.public.UserOrganizations.where(
+			{userId: locals.user.id}
+	).include("organization").all();
 
-	console.log(my_users);
-	let my_user = my_users[0];
-	for (const organization of my_user?.organizations)
-		data.organizations.push(organization.name);
+	for (const orga of orgas) {
+		if (orga.role === "invited") {
+			data.invitations.push(orga.organization.name);
+		}
+		else {
+			data.organizations.push(orga.organization.name);
+		}
+	}
 
 	return (data);
 }

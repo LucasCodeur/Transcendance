@@ -29,10 +29,9 @@ export async function userCanInviteInOrga(userId:string, orgaId:string): boolean
 }
 
 export async function getUserStatusInOrga(userId:string, orgaId:string) {
-	const user = await db.orm.public.User.where({id:userId}).first();
-	const username = user.displayName;
 	const usersInOrga = await db.orm.public.UserOrganizations
 		.where({userId:userId})
+		.where({organizationId:orgaId})
 		.include("user").all();
 	if (usersInOrga.length === 1) {
 		return (usersInOrga[0]);

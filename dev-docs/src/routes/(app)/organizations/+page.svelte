@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Button } from "#lib/components/ui/button/index.ts";
+	import QuestionMark from '@lucide/svelte/icons/question-mark';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Input } from '#lib/components/ui/input/index.ts';
@@ -12,7 +13,6 @@
 
 	let { data, form }: PageProps = $props();
 
-	let my_data: UserOrganization = $derived(data);
 	let clientErrors = $state<Record<string, string[] | undefined>>({});
 	// this will take error from form error (potentially returning from server)
 	// and errors from ClientErrors (javascript part of forms)
@@ -55,6 +55,42 @@
 		<Card.Title>Invitations</Card.Title>
 		<Card.Description>Here you will see organizations which send you an invitation:</Card.Description>
 	</Card.Header>
+	{#each data.invitations as invitation}
+		<Card.Content class="flex flex-col gap-4">
+			<ul class="flex flex-col divide-y">
+				<li class="flex flex-wrap items-center gap-3 py-3">
+					<Button variant={'outline'} class="flex-1 font-medium">{invitation}</Button>
+					<QuestionMark />
+
+					<!-- <form method="POST" action="?/accept_deny" -->
+					<!-- 	use:enhance={ ({ formData, cancel }) => { -->
+					<!-- 		socket.emit("friend_accept_deny", Object.fromEntries(formData)) -->
+					<!-- 		cancel(); -->
+					<!-- 		return ; -->
+					<!-- 	}} -->
+					<!-- > -->
+						<input class="hidden" name="type" value="accept" />
+						<Button type="submit" name="organization" value={invitation} class="text-green-500" variant="outline">
+							accept
+						</Button>
+					<!-- </form> -->
+
+					<!-- <form method="POST" action="?/accept_deny" -->
+					<!-- 	use:enhance={ ({ formData, cancel }) => { -->
+					<!-- 		socket.emit("friend_accept_deny", Object.fromEntries(formData)) -->
+					<!-- 		cancel(); -->
+					<!-- 		return ; -->
+					<!-- 	}} -->
+					<!-- > -->
+						<input class="hidden" name="type" value="deny" />
+						<Button type="submit" name="organization" value={invitation} class="text-red-500 " variant="outline">
+							deny
+						</Button>
+					<!-- </form> -->
+				</li>
+			</ul>
+		</Card.Content>
+	{/each}
 </Card.Root>
 
 
