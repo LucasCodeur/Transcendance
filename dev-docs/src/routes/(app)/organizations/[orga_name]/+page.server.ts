@@ -1,4 +1,3 @@
-import { redirect } from "@sveltejs/kit";
 import { error } from "@sveltejs/kit";
 import { db } from "#lib/server/db/client.ts";
 
@@ -8,20 +7,24 @@ interface OrgaUser {
 }
 
 interface Orga {
+	me: OrgaUser | undefined,
 	name: string | undefined,
 	users: OrgaUser[],
 }
 
 export async function load({params, locals}) {
-
 	const orga_data: Orga = {
+		me: undefined,
 		name:undefined,
 		users: [],
 	}
+
 	if (!locals.user)
 		return orga_data;
 	console.log(params);
 	
+	console.log("params.orga_name:");
+	console.log(params.orga_name);
 	const orga_all = await db.orm.public.Organization.where({name: params.orga_name}).all();
 	if (orga_all.length !== 1)
 		error(404);
@@ -47,10 +50,14 @@ export async function load({params, locals}) {
 	// 	where({email: "enzo@mail.com"}).
 	// 	update({organizations: (orga) => orga.connect([{id: orga_id}])});
 
-	console.log("orga:");
-	console.log(orga);
-
 	for (const member of orga_members){
+		if (member.user.displayName === locals.user.displayName) {
+			const me = {
+				name: member.user.displayName,
+				role: member.role,
+			};
+			orga_data.me = me;
+		}
 		orga_data.users.push({
 			name: member.user.displayName,
 			role: member.role,
@@ -74,5 +81,12 @@ export async function load({params, locals}) {
 		orga_data.users.push(user.displayName);
 	}
 	*/
+	orga_data.name =  params.orga_name
 	return (orga_data);
+}
+
+export const actions = {
+	inviteMember: async ({request, locals, params}) => {
+		console.log("in inviteMembers");
+	},
 }

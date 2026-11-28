@@ -50,6 +50,14 @@
 <!-- </div> -->
 
 
+<Card.Root class="mb-4">
+	<Card.Header>
+		<Card.Title>Invitations</Card.Title>
+		<Card.Description>Here you will see organizations which send you an invitation:</Card.Description>
+	</Card.Header>
+</Card.Root>
+
+
 
 <Card.Root class="mb-4">
 	<Card.Header>
@@ -81,16 +89,14 @@
 		}
 	>
 	<Card.Content class="flex flex-col gap-4">
-		<ul class="flex flex-col divide-y">
-			<li class="flex flex-wrap items-center gap-3 py-3">
+		<div class="flex flex-col gap-2">
 				<Label for="orga_name">Name:</Label>
-				<Input type="text" name="orga_name" id="orga_name" />
+				<Input type="text" name="orga_name" id="orga_name" placeholder="new organization..."/>
 				<Button type="submit">Create</Button>
 				{#if errors.orga_name}
 					<p class="m-2 text-red-600">Errors: {errors.orga_name}</p>
 				{/if}
-			</li>
-		</ul>
+		</div>
 	</Card.Content>
 	</form>
 </Card.Root>
@@ -128,5 +134,3 @@
 <!-- 		{/if} -->
 <!-- 	</form> -->
 <!-- </div> -->
-
-
