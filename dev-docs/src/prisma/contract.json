@@ -79,13 +79,6 @@
         "models": {
           "ChildLink": {
             "fields": {
-              "gedcomId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -94,6 +87,13 @@
                 }
               },
               "partnershipId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "personGedcomId": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -144,14 +144,14 @@
             },
             "storage": {
               "fields": {
-                "gedcomId": {
-                  "column": "gedcomId"
-                },
                 "id": {
                   "column": "id"
                 },
                 "partnershipId": {
                   "column": "partnershipId"
+                },
+                "personGedcomId": {
+                  "column": "personGedcomId"
                 },
                 "personId": {
                   "column": "personId"
@@ -211,13 +211,6 @@
           },
           "PartnerLink": {
             "fields": {
-              "gedcomId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -226,6 +219,13 @@
                 }
               },
               "partnershipId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "personGedcomId": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -283,14 +283,14 @@
             },
             "storage": {
               "fields": {
-                "gedcomId": {
-                  "column": "gedcomId"
-                },
                 "id": {
                   "column": "id"
                 },
                 "partnershipId": {
                   "column": "partnershipId"
+                },
+                "personGedcomId": {
+                  "column": "personGedcomId"
                 },
                 "personId": {
                   "column": "personId"
@@ -1643,17 +1643,17 @@
           "table": {
             "ChildLink": {
               "columns": {
-                "gedcomId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
                 },
                 "partnershipId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "personGedcomId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
@@ -1782,17 +1782,17 @@
             },
             "PartnerLink": {
               "columns": {
-                "gedcomId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
                 },
                 "partnershipId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "personGedcomId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
@@ -2832,7 +2832,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "bb6ff15ad234f0a9634ca2ef14359e6ee28e916460ea0bc2cb6704046668f76b"
+    "storageHash": "155184d9b30018ff1102310f610e0f57ad7de9623763747892f41179fffa0e3b"
   },
   "execution": {
     "executionHash": "1eabe3c3d4b6d43a80371e9e5f0ba712e0661a84080f93f7eada6f01dacb571d",

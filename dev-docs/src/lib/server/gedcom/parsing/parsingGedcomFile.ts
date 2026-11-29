@@ -98,8 +98,8 @@ async function testDbToZod(persons: Person[], treeId: string) {
   // let zodPerson = await geneaDB.getPersonFromDb(person);
   // console.log("ZOD PERSON: ", zodPerson);
   let treeData = await geneaDB.getTreeFromDb(treeId);
-  console.log("TREE DATA: ", treeData);
-  console.log("TREE DATA persons: ", treeData.persons);
+  // console.log("TREE DATA: ", treeData);
+  // console.log("TREE DATA persons: ", treeData.persons);
   console.log("TREE DATA families: ", treeData.families);
 }
 
@@ -116,6 +116,7 @@ async function parseFamily(
     husbandId: undefined,
     wifeId: undefined,
     childIds: [],
+    childGedcomIds: [],
     marriage: undefined,
     divorce: undefined,
     sourceIds: [],
@@ -127,10 +128,10 @@ async function parseFamily(
     let tag = node.tokens?.TAG?.value;
 
     const person = await genea.Person.where({});
-    if (tag === "HUSB") family.husbandId = value;
-    else if (tag === "WIFE") family.wifeId = value;
+    if (tag === "HUSB") family.husbandGedcomId = value;
+    else if (tag === "WIFE") family.wifeGedcomId = value;
     else if (tag === "CHIL") {
-      family.childIds.push(value);
+      family.childGedcomIds.push(value);
     }
   }
 
