@@ -30,11 +30,16 @@ export const actions: Actions = {
     //   return fail(400, { error: "Please select a gedcomFile." });
     // }
 
-    let gedcomErrors: ImportError = await importGedcomFile(gedcomFile);
+    let gedcomErrors: ImportResult<void> = await importGedcomFile(gedcomFile);
+    console.log("actions gedcomErrors: ", gedcomErrors);
     if (gedcomErrors) {
+      // console.log("server : errors: ", gedcomErrors.errors.message);
+      const messages = gedcomErrors.errors.map((error) =>
+        error.message.join("\n"),
+      );
       return fail(400, {
         errors: {
-          file: gedcomErrors.message,
+          file: messages,
         },
       });
     }

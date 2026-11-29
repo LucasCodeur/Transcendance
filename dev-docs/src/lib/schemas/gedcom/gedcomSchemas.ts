@@ -45,6 +45,7 @@ export const personSchema = z.object({
   deceased: z.boolean().optional(),
 
   id: z.string().min(1).optional(),
+  gedcomId: z.string().min(1).optional(),
   familyAsSpouseIds: z.array(z.string()).default([]).optional(),
   familyAsChildIds: z.array(z.string()).default([]).optional(),
 
@@ -56,12 +57,18 @@ export const personSchema = z.object({
 export type Person = z.infer<typeof personSchema>;
 
 export const familySchema = z.object({
-  id: z.string().min(1),
+  id: z.string().optional(),
+
+  gedcomId: z.string().optional(),
 
   husbandId: z.string().optional(),
+  husbandGedcomId: z.string().optional(),
+
   wifeId: z.string().optional(),
+  wifeGedcomId: z.string().optional(),
 
   childIds: z.array(z.string()).default([]),
+  childGedcomIds: z.array(z.string()).default([]),
 
   marriage: eventSchema.optional(),
   divorce: eventSchema.optional(),
