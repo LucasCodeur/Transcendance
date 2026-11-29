@@ -13,7 +13,7 @@ export function parseIndividual(
   persons: Person[],
 ): String | undefined {
   let person: Person = {
-    gedcomId: node.tokens.POINTER?.value,
+    id: node.tokens.POINTER?.value,
     birth: {},
     death: {},
     burial: {},

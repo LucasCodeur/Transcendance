@@ -2,6 +2,11 @@ import { db } from "./client.ts";
 
 import type { Person, Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 
+type TreeData = {
+  persons: Person[];
+  families: Family[];
+};
+
 export namespace geneaDB {
   export const genea = db.orm.genealogy;
 
@@ -15,13 +20,13 @@ export namespace geneaDB {
     }
 
     let partnerShip = await genea.Partnership.where({
-      gedcomId: family.gedcomId,
+      id: family.id,
       treeId: treeId,
     }).first();
 
     if (partnerShip == null) {
+      console.log("family id : ", family.id);
       partnerShip = await genea.Partnership.create({
-        gedcomId: family.gedcomId,
         treeId: treeId,
       });
     }
@@ -35,8 +40,8 @@ export namespace geneaDB {
   }
 
   export async function addPerson(person: Person, treeId: string) {
+    console.log("PERSON ID : ", person.id);
     const newPerson = await genea.Person.create({
-      gedcomId: person.gedcomId,
       fullName: person.fullname,
       givenName: person.givenname,
       surName: person.surname,
@@ -62,46 +67,47 @@ export namespace geneaDB {
     treeId: String,
     partnershipId: String,
   ) {
-    if (family.husdbandGedcomId != undefined) {
+    if (family.husbandId != undefined) {
       const person = await genea.Person.where({
         treeId: treeId,
-        gedcomId: family.husdbandGedcomId,
+        id: family.husbandId,
       }).first();
+
       if (person != null) {
         const partnerLink = await genea.PartnerLink.create({
           personId: person?.id,
-          gedcomId: family.husdbandGedcomId,
+          id: family.husbandId,
           partnershipId: partnershipId,
           type: "HUSB",
         });
       }
     }
-    if (family.wifeGedcomId != undefined) {
+    if (family.wifeId != undefined) {
       const person = await genea.Person.where({
         treeId: treeId,
-        gedcomId: family.wifeGedcomId,
+        id: family.wifeId,
       }).first();
       if (person != null) {
         const partnerLink = await genea.PartnerLink.create({
           personId: person?.id,
-          gedcomId: family.wifeGedcomId,
+          id: family.wifeId,
           partnershipId: partnershipId,
           type: "WIFE",
         });
       }
     }
 
-    for (let i = 0; i < family.childGedcomIds.length; i++) {
-      if (family.childGedcomIds[i] != undefined) {
+    for (let i = 0; i < family.childIds.length; i++) {
+      if (family.childIds[i] != undefined) {
         const person = await genea.Person.where({
           treeId: treeId,
-          gedcomId: family.childGedcomIds[i],
+          id: family.childIds[i],
         }).first();
 
         if (person != null) {
           const childLink = await genea.ChildLink.create({
             personId: person?.id,
-            gedcomId: family.childGedcomIds[i],
+            id: family.childIds[i],
             partnershipId: partnershipId,
           });
         }
@@ -115,16 +121,16 @@ export namespace geneaDB {
     const date = new Date(value);
 
     if (Number.isNaN(date.getTime())) return null;
+
     return date;
   }
 
-  export async function getTreeFromDb(treeId: String) {
+  export async function getTreeFromDb(treeId: String): TreeData {
     const tree = await genea.Tree.select("name")
       .include("persons", (persons) =>
         persons
           .select(
             "id",
-            "gedcomId",
             "givenName",
             "surName",
             "fullName",
@@ -137,25 +143,51 @@ export namespace geneaDB {
             "deathPlace",
           )
           .include("partnerLinks", (partnerLinks) =>
-            partnerLinks.select(
-              "id",
-              "personId",
-              "partnershipId",
-              "gedcomId",
-              "type",
-            ),
+            partnerLinks.select("id", "personId", "partnershipId", "type"),
           )
           .include("childLinks", (childLinks) =>
-            childLinks.select("id", "personId", "partnershipId", "gedcomId"),
+            childLinks.select("id", "personId", "partnershipId", "id"),
           ),
       )
       .first();
-    return tree;
+
+    let treeRender: TreeData = {};
+
+    for (let person of tree.persons)
+      treeRender.persons.push(await getPersonFromDb(person));
+    treeRender.families = await getFamilies(treeId);
+
+    return treeRender;
+  }
+
+  export async function getFamilies(treeId: string): Family[] {
+    let families: Family[] = [];
+
+    const partnerships = await genea.Partnership.where({
+      treeId: treeId,
+    }).all();
+
+    for (let partnership of partnerships) {
+      let family: Family = {};
+
+      for (let link of partnership.partnerlinks) {
+        if (link.type === "HUSB") {
+          family.husbandId = link.personId;
+        } else if (link.type === "WIFE") {
+          family.wifeId = link.personId;
+        }
+      }
+      for (let link of partnership.childlinks) {
+        family.childIds.push(link.personId);
+      }
+      families.push(family);
+    }
+    return families;
   }
 
   export async function getPersonFromDb(person) {
     let res: Person = {
-      gedcomId: "",
+      id: "",
       birth: {},
       death: {},
       burial: {},
@@ -166,7 +198,8 @@ export namespace geneaDB {
       notes: [],
       objectIds: [],
     };
-    res.gedcomId = person.gedcomId;
+
+    res.id = person.id;
     res.fullname = person.fullName;
     res.surname = person.surName;
     res.givenname = person.givenName;
@@ -177,6 +210,7 @@ export namespace geneaDB {
 
     res.death.address = person.deathDate;
     res.death.place = person.deathDate;
+
     return res;
   }
 }

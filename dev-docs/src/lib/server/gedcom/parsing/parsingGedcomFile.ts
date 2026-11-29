@@ -54,10 +54,10 @@ async function parseAST(nodes: ASTNode[]) {
   let persons: Person[] = [];
 
   const family: Family = {
-    gedcomId: "",
-    husdbandGedcomId: undefined,
-    wifeGedcomId: undefined,
-    childGedcomIds: [],
+    id: "",
+    husbandId: undefined,
+    wifeId: undefined,
+    childIds: [],
     marriage: undefined,
     divorce: undefined,
     sourceIds: [],
@@ -84,8 +84,8 @@ async function parseAST(nodes: ASTNode[]) {
     i++;
   }
   res = await geneaDB.addToDB(persons, family, res.data);
-  await testDbToZod(persons);
-  utilsGedcom.printTrees();
+  // utilsGedcom.printTrees();
+  await testDbToZod(persons, treeId);
   // await geneaDB.getTreeFromDb();
 }
 
@@ -99,28 +99,29 @@ async function parseAST(nodes: ASTNode[]) {
 //
 // }
 
-async function testDbToZod(persons: Person[]) {
-  const person = await genea.Person.where({
-    fullName: persons[0].fullname,
-  }).first();
-
-  let zodPerson = await geneaDB.getPersonFromDb(person);
-  console.log("ZOD PERSON: ", zodPerson);
+async function testDbToZod(persons: Person[], treeId: string) {
+  // const person = await genea.Person.where({
+  //   fullName: persons[0].fullname,
+  // }).first();
+  //
+  // let zodPerson = await geneaDB.getPersonFromDb(person);
+  // console.log("ZOD PERSON: ", zodPerson);
+  console.log("testdbtozod tree: ", await geneaDB.getTreeFromDb(treeId));
 }
 
 async function parseFamily(node: ASTNode, family: Family) {
   let nodes: ASTNode[] = node.children;
 
-  family.gedcomId = node.tokens.POINTER?.value;
+  family.id = node.tokens.POINTER?.value;
 
   for (let node of nodes) {
     let value = node.tokens.XREF?.value;
     let tag = node.tokens?.TAG?.value;
 
-    if (tag === "HUSB") family.husdbandGedcomId = value;
-    else if (tag === "WIFE") family.wifeGedcomId = value;
+    if (tag === "HUSB") family.husbandId = value;
+    else if (tag === "WIFE") family.wifeId = value;
     else if (tag === "CHIL") {
-      family.childGedcomIds.push(value);
+      family.childIds.push(value);
     }
   }
   let errors: String = validateFamily(family);
