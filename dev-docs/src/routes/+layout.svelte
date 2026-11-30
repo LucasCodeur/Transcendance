@@ -50,11 +50,17 @@
 					<DropdownMenu.Root> 
 					<DropdownMenu.Trigger
 						class="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-						{#if selectedOrga}
-							<Button variant="link">{selectedOrga.name}</Button>
-						{:else}
-							<Button variant="link" href="/organizations">Select organization</Button>
-						{/if}
+						{#snippet child({ props })}
+							{#if selectedOrga}
+								<Button {...props} variant="link">
+									{selectedOrga.name}
+								</Button>
+							{:else}
+								<Button {...props} variant="link" href="/organizations">
+									Select organization
+								</Button>
+							{/if}
+						{/snippet}
 					</DropdownMenu.Trigger>
 					<DropdownMenu.Content align="end" class="w-56">
 					<DropdownMenu.Label class="flex w-[100%] items-center justify-between p-1"> 

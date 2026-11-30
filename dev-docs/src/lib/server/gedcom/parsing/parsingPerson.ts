@@ -80,7 +80,7 @@ function parsePerson(nodes: ASTNode[], person: Person) {
         break;
       case "FAMC":
         if (node.tokens?.XREF?.value) {
-          if (person.familyAsSpouseIds == null) person.familyAsChildIds = [];
+          if (person.familyAsChildIds == null) person.familyAsChildIds = [];
           person.familyAsChildIds?.push(node.tokens.XREF.value);
         }
         break;
@@ -179,7 +179,10 @@ export async function parseSubmitter(node: ASTNode) {
 
     if (tag === "NAME") {
       let parts: string[] = value.split(" ");
-      surname = parts[1];
+	  if (parts.length === 2)
+		  surname = parts[1];
+	  else if (parts.length === 1)
+		  surname = parts[0];
       break;
     }
   }

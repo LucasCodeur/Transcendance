@@ -8,7 +8,7 @@ export async function load({ locals, params, url }) {
 		redirect(303, `/login?redirectTo=${encodeURIComponent(url.pathname)}`);
 
 	const tree: Tree = await geneaDB.getTree(params.treeId);
-	const focused: Person = tree.persons[0]; // tmp to change (query strings)
+	const focused: Person = tree.persons[0] ?? undefined; // tmp to change (query strings)
 
 	return {
 		tree: tree,

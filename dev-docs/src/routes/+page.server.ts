@@ -8,13 +8,10 @@ export async function load({ locals, url }) {
 		redirect(303, `/login?redirectTo=${encodeURIComponent(url.pathname)}`);
 
 	const availableTreeHeaders: TreeHeader[] = await db.orm.genealogy.Tree.where({ }).all() ?? []; // TMP TO CHANGE
-	let availableTrees: Tree[] = [];
-
-	if (availableTreeHeaders) {
-		availableTrees = await Promise.all(
-			availableTreeHeaders.map((header) => geneaDB.getTree(header.id))
-		);
-	}
+	const availableTrees: Tree[] = await Promise.all(
+		availableTreeHeaders.map((header) => geneaDB.getTree(header.id))
+	);
+	console.log(availableTrees);
 	return {
 		treeHeaders: availableTreeHeaders, // TODO: + recuperer les perms
 		trees: availableTrees,

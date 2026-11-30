@@ -33,8 +33,6 @@ export function buildTreeNodeData(tree: Tree, focusedIndividual: Person): Person
 
 	console.log("Focused Individual: ", focusedIndividual);
 	let childrenNodes: TreeNodeData = [];
-	childrenNodes.push(focusedIndividual.familyAsSpouseIds);
-	childrenNodes.push(focusedIndividual.familyAsChildIds);
 
 	console.log("ChildrenNodes: ", childrenNodes);
 

@@ -7,6 +7,9 @@
 
 	let { data }: PageProps = $props();
 
+
+	let selectedTreeId: string = $state(""); // by default data.user.defaultTreeId
+
 	let selectedTreeHeader: TreeHeader = $derived(
 		data.treeHeaders.find((tree) => tree.id === selectedTreeId)
 	);
@@ -14,9 +17,6 @@
 	let selectedTree = $derived(
 		data.trees.find((tree) => tree.header.id === selectedTreeId)
 	);
-
-	let selectedTreeId: string = $state(); // by default data.user.defaultTreeId
-
 </script>
 
 <svelte:head>
@@ -33,11 +33,7 @@
 		<Button href="/account">Go to your account</Button>
 		<div class="mx-auto flex h-[100%] w-[95%] mb-4 gap-4 text-left">
 			<div class="w-[70%] min-w-0">
-				{#if selectedTreeId != undefined || data.treeHeaders.length === 0}
-					<TreePreview tree={ selectedTree }/>
-				{:else}
-					<p>No tree selected</p>
-				{/if}
+				<TreePreview tree={ selectedTree }/>
 			</div>
 		
 			<div class="w-[30%] min-w-0">
