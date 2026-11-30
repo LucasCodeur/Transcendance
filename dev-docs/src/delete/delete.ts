@@ -16,6 +16,7 @@ export async function deleteDataDb() {
 }
 
 async function main() {
+  await db.connect();
   await deleteDataDb();
   // await db.close();
 }

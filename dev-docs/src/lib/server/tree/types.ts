@@ -11,3 +11,19 @@ export type Tree = {
 	persons: Person[],
 	families: Family[],
 };
+
+export type TreeNodeData = PersonNodeData | FamilyNodeData;
+
+export type PersonNodeData = {
+	id: string,
+	type: 'person',
+	children?: FamilyNodeData[],
+	ref: Person,
+};
+
+export type FamilyNodeData = {
+	id: string,
+	type: 'family',
+	children?: PersonNodeData[],
+	ref: Family,
+};

@@ -1,13 +1,25 @@
 <script lang="ts">
-import type { Tree } from '#lib/server/tree/types.ts'
+import * as d3 from 'd3-hierarchy';
+import { buildTreeNodeData } from '#lib/buildTreeNodeData.ts';
+import type {	Tree,
+				TreeNodeData,
+				PersonNodeData,
+				FamilyNodeData
+} from '#lib/server/tree/types.ts';
+
 
 type Props = {
 	tree: Tree,
-	focusedIndividual?: Person,
+	focusedIndividual: Person,
 	interactive: boolean,
 }
 
 let { tree, focusedIndividual, interactive }: Props = $props();
+
+$inspect(tree);
+let baseData: HierarchyNode<TreeNodeData> = buildTreeNodeData(tree, focusedIndividual)
+//
+// let root = d3.hierarchy(baseData);
 
 </script>
 
@@ -20,22 +32,10 @@ let { tree, focusedIndividual, interactive }: Props = $props();
 		{:else}
 			<p class="text-red-500">[NOT INTERACTIVE]</p>
 		{/if}
-		<h2>Families</h2>
-		{#each tree.families as family}
-			<p>id: { family.id }</p>
-			<p>gedcomId: { family.gedcomId }</p>
-		{/each}
-		
-		<h2>Persons</h2>
-		{#each tree.persons as person}
-			<p>id: { person.id }</p>
-			<p>gedcomId: { person.gedcomId }</p>
-		{/each}
-
 	</div>
 
 	<!-- D3 -->
-	<svg class="block h-full w-full">
+	<svg class="h-full w-full">
 	</svg>
 </div>
 

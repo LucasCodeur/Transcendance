@@ -12,7 +12,7 @@
 
 	let { children, data }: LayoutProps = $props();
 
-	let selectedOrga = $state(data.organizations[0]); // change to 
+	let selectedOrga = $state(data.organizations[0]);
 	function switchOrga(orga: string)
 	{
 		selectedOrga = orga;
@@ -50,7 +50,11 @@
 					<DropdownMenu.Root> 
 					<DropdownMenu.Trigger
 						class="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-						<Button variant="link">{ selectedOrga.name }</Button>
+						{#if selectedOrga}
+							<Button variant="link">{selectedOrga.name}</Button>
+						{:else}
+							<Button variant="link" href="/organizations">Select organization</Button>
+						{/if}
 					</DropdownMenu.Trigger>
 					<DropdownMenu.Content align="end" class="w-56">
 					<DropdownMenu.Label class="flex w-[100%] items-center justify-between p-1"> 
