@@ -3,14 +3,24 @@
 	import type { PageProps } from './$types';
 	import TreePreview from '#lib/components/tree/TreePreview.svelte';
 	import TreeSelect from '#lib/components/tree/TreeSelect.svelte';
-	// import type { TreeHeader } from '#lib/server/tree/types.ts'
 	import type { Tree } from '#lib/server/tree/types.ts'
 
 	let { data }: PageProps = $props();
 
-	let selectedTreeHeader: TreeHeader = $derived(data.treeHeaders.find((tree) => tree.id === selectedTreeId));
-	let selectedTree: Tree = $derived(data.trees.find((tree) => tree.id === selectedTreeId));
+	let selectedTreeHeader: TreeHeader = $derived(
+		data.treeHeaders.find((tree) => tree.id === selectedTreeId)
+	);
+
+	let selectedTree = $derived(
+		data.trees.find((tree) => tree.id === selectedTreeId)
+	);
+
 	let selectedTreeId: string = $state("git3plck9pzbna4of7jr255d"); // by default data.user.defaultTreeId
+
+	$inspect(data);
+
+	$inspect(selectedTreeHeader);
+	$inspect(selectedTree);
 
 
 </script>

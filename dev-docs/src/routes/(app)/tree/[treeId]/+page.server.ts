@@ -7,7 +7,7 @@ export async function load({ locals, params, url }) {
 		redirect(303, `/login?redirectTo=${encodeURIComponent(url.pathname)}`);
 
 	const focused: Person = db.orm.genealogy.Person.where({ id: url.searchParams.get('focused') });
-	const tree: Tree = db.orm.genealogy.Tree.where({ id:params.treeId }).first();
+	const tree: Tree = db.orm.genealogy.Tree.where({ id:params.treeId }).first(); // takes Lucas' function
 
 	return {
 		tree: tree,

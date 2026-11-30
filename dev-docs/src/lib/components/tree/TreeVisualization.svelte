@@ -22,8 +22,8 @@ let { visuProp }: Props = $props();
 		{/if}
 	</div>
 
+	<!-- D3 -->
 	<svg class="block h-full w-full">
-		<!-- D3 -->
 	</svg>
 
 	<!-- side panel while interactive mode -->
