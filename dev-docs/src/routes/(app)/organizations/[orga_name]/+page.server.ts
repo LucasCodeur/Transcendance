@@ -101,12 +101,17 @@ export const actions = {
 			return fail(400, {errors: z.flattenError(parsed.error).fieldErrors});
 
 		const userToInvite = await db.orm.public.User.where({displayName: form.newMemberName}).first();
-		const status = await tryInviteMember(locals.user.id, params.orga_name, userToInvite.id);
-		if (status == true) {
+		if (userToInvite === null) {
+			return fail(400, {errors: {newMemberName: "User does not exists"}});
+		}
+		const resp = await tryInviteMember(locals.user.id, params.orga_name, userToInvite.id);
+		if (resp.status == true) {
 			console.log(`correctly invited ${userToInvite.id}`);
+			return ;
 		}
 		else {
 			console.log("something failed !");
+			return fail(400, {errors: {newMemberName: resp.message} });
 		}
 		// ok so here, user made a request from params.orga_name to invite friend newMemberName
 		// so, first, check if user is in the organizations

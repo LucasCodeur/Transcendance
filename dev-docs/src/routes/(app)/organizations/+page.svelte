@@ -62,31 +62,31 @@
 					<Button variant={'outline'} class="flex-1 font-medium">{invitation}</Button>
 					<QuestionMark />
 
-					<!-- <form method="POST" action="?/accept_deny" -->
-					<!-- 	use:enhance={ ({ formData, cancel }) => { -->
-					<!-- 		socket.emit("friend_accept_deny", Object.fromEntries(formData)) -->
-					<!-- 		cancel(); -->
-					<!-- 		return ; -->
-					<!-- 	}} -->
-					<!-- > -->
+					<form method="POST" action="?/acceptDeny"
+						use:enhance={ ({ formData, cancel }) => {
+							// socket.emit("friend_accept_deny", Object.fromEntries(formData))
+							// cancel();
+							return ;
+						}}
+					>
 						<input class="hidden" name="type" value="accept" />
-						<Button type="submit" name="organization" value={invitation} class="text-green-500" variant="outline">
+						<Button type="submit" name="organizationName" value={invitation} class="text-green-500" variant="outline">
 							accept
 						</Button>
-					<!-- </form> -->
+					</form>
 
-					<!-- <form method="POST" action="?/accept_deny" -->
-					<!-- 	use:enhance={ ({ formData, cancel }) => { -->
-					<!-- 		socket.emit("friend_accept_deny", Object.fromEntries(formData)) -->
-					<!-- 		cancel(); -->
-					<!-- 		return ; -->
-					<!-- 	}} -->
-					<!-- > -->
-						<input class="hidden" name="type" value="deny" />
-						<Button type="submit" name="organization" value={invitation} class="text-red-500 " variant="outline">
+					<form method="POST" action="?/acceptDeny"
+						use:enhance={ ({ formData, cancel }) => {
+							// socket.emit("friend_accept_deny", Object.fromEntries(formData))
+							// cancel();
+							return ;
+						}}
+					>
+						<input class="hidden" name="type"  value="deny" />
+						<Button type="submit" name="organizationName" value={invitation} class="text-red-500 " variant="outline">
 							deny
 						</Button>
-					<!-- </form> -->
+					</form>
 				</li>
 			</ul>
 		</Card.Content>
@@ -103,6 +103,7 @@
 
 	<form
 		method="POST"
+		action="?/createOrganization"
 		use:enhance={
 			// use:enhance -> this activate javascript in forms 
 			// formData: is dynamic object associated with the form 

@@ -1,6 +1,7 @@
 import type { UserOrganization } from '#lib/interfaces/organizations/UserOrganization.ts';
-import { orgaCreationSchema } from '#lib/schemas/orga.ts';
+import { orgaCreationSchema, orgaAcceptDenyScheme } from '#lib/schemas/orga.ts';
 import { db } from "#lib/server/db/client.js";
+import { getOrgaIdFrom, getUserStatusInOrga } from '#lib/server/db/organizations.ts';
 import { redirect } from '@sveltejs/kit';
 import { fail } from '@sveltejs/kit';
 import { z } from 'zod';
@@ -39,17 +40,12 @@ export async function load({ locals }) {
 }
 
 export const actions = {
-	default: async ({request, locals}) => {
-		console.log("locals:");
-		console.log(locals);
-		console.log("coucou");
+	createOrganization: async ({request, locals}) => {
 		if (!locals.user)
 			return fail(400, {errors:"not logged in!"});
 
 		const form = Object.fromEntries(await request.formData());
 		const parsed = orgaCreationSchema.safeParse(form);
-		console.log("parsed:");
-		console.log(parsed);
 		if (!parsed.success)
 		 	return fail(400, {  errors: z.flattenError(parsed.error).fieldErrors});
 
@@ -77,5 +73,37 @@ export const actions = {
 		return ({
 			message:"coucou",
 		});
-	}
+	},
+
+	acceptDeny: async ({request, locals}) => {
+		console.log("in accept deny");
+		if (!locals.user)
+			return fail(400, {errors:"not logged in!"});
+
+		const form = Object.fromEntries(await request.formData());
+		const parsed = orgaAcceptDenyScheme.safeParse(form);
+		if (!parsed.success)
+		 	return fail(400, {  errors: z.flattenError(parsed.error).fieldErrors});
+
+		// check user is invited in the organization:
+		const orgaId = await getOrgaIdFrom(parsed.data.organizationName);
+		if (orgaId === null)
+			return fail(400, { errors: {organizationName: `organization ${parsed.data.organizationName} does not exists!`} });
+		const status = await getUserStatusInOrga(locals.user.id, orgaId);
+		if (!status || status.role !== "invited")
+			return fail(400, { errors: {organizationName: `${locals.user.displayName} is not invited`} });
+
+		if (parsed.data.type === "deny") {
+			await db.orm.public.UserOrganizations
+				.where({organizationId: orgaId})
+				.where({userId: locals.user.id}).delete();
+		}
+		else {
+			await db.orm.public.UserOrganizations
+				.where({organizationId: orgaId})
+				.where({userId: locals.user.id}).update({role: "viewer"});
+
+		}
+		return ;
+	},
 }

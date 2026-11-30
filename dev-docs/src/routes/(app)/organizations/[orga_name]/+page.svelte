@@ -2,6 +2,7 @@
 	import { Button } from "#lib/components/ui/button/index.ts";
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { enhance } from '$app/forms';
+	import SelectRole from "./SelectRole.svelte";
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import { memberInviteScheme } from '#lib/schemas/orga.ts';
@@ -42,7 +43,8 @@
 					{/if}
 					</p>
 					{#if user.name !== data.me.name && ( data.me.role === "owner" || data.me.role === "editor")}
-						<p>
+						<p class="flex gap-2">
+							<SelectRole originRole={user.role} />
 							<Button variant="outline" class="text-red-500">remove</Button>
 						</p>
 					{/if}
@@ -58,6 +60,7 @@
 		<Card.Description>Here are the trees in this organization:</Card.Description>
 	</Card.Header>
 
+	{#if data.me.role === "owner" || data.me.role === "editor"}
 	<Card.Root class="m-4 border-4">
 		<Card.Header>
 			<Card.Title>New Tree:</Card.Title>
@@ -74,9 +77,12 @@
 			</form>
 		</Card.Content>
 	</Card.Root>
+	{/if}
 </Card.Root>
 
 
+{console.log("errors:")}
+{console.log(errors)}
 {#if data.me.role === "owner" || data.me.role === "editor"}
 <Card.Root class="mb-4">
 	<Card.Header>

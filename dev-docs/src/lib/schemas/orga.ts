@@ -17,3 +17,9 @@ export const memberInviteScheme = z
 		.object({
 			newMemberName: userScheme, 
 		});
+
+export const orgaAcceptDenyScheme = z
+		.object({
+			type: z.string().trim().regex(/^(accept|deny)$/, 'type must be either \'deny\' or \'accept\''),
+			organizationName: userScheme,
+		});
