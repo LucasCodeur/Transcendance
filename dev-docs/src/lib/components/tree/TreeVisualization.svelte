@@ -20,21 +20,21 @@ let { tree, focusedIndividual, interactive }: Props = $props();
 		{:else}
 			<p class="text-red-500">[NOT INTERACTIVE]</p>
 		{/if}
+		<h2>Families</h2>
+		{#each tree.families as family}
+			<p>id: { family.id }</p>
+			<p>gedcomId: { family.gedcomId }</p>
+		{/each}
+		
+		<h2>Persons</h2>
+		{#each tree.persons as person}
+			<p>id: { person.id }</p>
+			<p>gedcomId: { person.gedcomId }</p>
+		{/each}
+
 	</div>
 
 	<!-- D3 -->
-	<h2>Families</h2>
-	{#each tree.families as family}
-		<p>id: { family.id }</p>
-		<p>gedcomId: { family.gedcomId }</p>
-	{/each}
-
-	<h2>Persons</h2>
-	{#each tree.persons as person}
-		<p>id: { person.id }</p>
-		<p>gedcomId: { person.gedcomId }</p>
-	{/each}
-
 	<svg class="block h-full w-full">
 	</svg>
 </div>
