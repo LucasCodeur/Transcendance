@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'bb6ff15ad234f0a9634ca2ef14359e6ee28e916460ea0bc2cb6704046668f76b'>;
+  StorageHashBase<'155184d9b30018ff1102310f610e0f57ad7de9623763747892f41179fffa0e3b'>;
 export type ExecutionHash =
   ExecutionHashBase<'1eabe3c3d4b6d43a80371e9e5f0ba712e0661a84080f93f7eada6f01dacb571d'>;
 export type ProfileHash =
@@ -235,9 +235,9 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
 export type FieldOutputTypes = {
   readonly genealogy: {
     readonly ChildLink: {
-      readonly gedcomId: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly partnershipId: CodecTypes['pg/text@1']['output'];
+      readonly personGedcomId: CodecTypes['pg/text@1']['output'];
       readonly personId: CodecTypes['pg/text@1']['output'];
     };
     readonly Media: {
@@ -245,9 +245,9 @@ export type FieldOutputTypes = {
       readonly personId: CodecTypes['pg/text@1']['output'];
     };
     readonly PartnerLink: {
-      readonly gedcomId: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly partnershipId: CodecTypes['pg/text@1']['output'];
+      readonly personGedcomId: CodecTypes['pg/text@1']['output'];
       readonly personId: CodecTypes['pg/text@1']['output'];
       readonly type: CodecTypes['pg/text@1']['output'] | null;
     };
@@ -349,9 +349,9 @@ export type FieldOutputTypes = {
 export type FieldInputTypes = {
   readonly genealogy: {
     readonly ChildLink: {
-      readonly gedcomId: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly partnershipId: CodecTypes['pg/text@1']['input'];
+      readonly personGedcomId: CodecTypes['pg/text@1']['input'];
       readonly personId: CodecTypes['pg/text@1']['input'];
     };
     readonly Media: {
@@ -359,9 +359,9 @@ export type FieldInputTypes = {
       readonly personId: CodecTypes['pg/text@1']['input'];
     };
     readonly PartnerLink: {
-      readonly gedcomId: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly partnershipId: CodecTypes['pg/text@1']['input'];
+      readonly personGedcomId: CodecTypes['pg/text@1']['input'];
       readonly personId: CodecTypes['pg/text@1']['input'];
       readonly type: CodecTypes['pg/text@1']['input'] | null;
     };
@@ -463,9 +463,9 @@ export type FieldInputTypes = {
 export type StorageColumnTypes = {
   readonly genealogy: {
     readonly ChildLink: {
-      readonly gedcomId: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly partnershipId: CodecTypes['pg/text@1']['output'];
+      readonly personGedcomId: CodecTypes['pg/text@1']['output'];
       readonly personId: CodecTypes['pg/text@1']['output'];
     };
     readonly Media: {
@@ -473,9 +473,9 @@ export type StorageColumnTypes = {
       readonly personId: CodecTypes['pg/text@1']['output'];
     };
     readonly PartnerLink: {
-      readonly gedcomId: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly partnershipId: CodecTypes['pg/text@1']['output'];
+      readonly personGedcomId: CodecTypes['pg/text@1']['output'];
       readonly personId: CodecTypes['pg/text@1']['output'];
       readonly type: CodecTypes['pg/text@1']['output'] | null;
     };
@@ -577,9 +577,9 @@ export type StorageColumnTypes = {
 export type StorageColumnInputTypes = {
   readonly genealogy: {
     readonly ChildLink: {
-      readonly gedcomId: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly partnershipId: CodecTypes['pg/text@1']['input'];
+      readonly personGedcomId: CodecTypes['pg/text@1']['input'];
       readonly personId: CodecTypes['pg/text@1']['input'];
     };
     readonly Media: {
@@ -587,9 +587,9 @@ export type StorageColumnInputTypes = {
       readonly personId: CodecTypes['pg/text@1']['input'];
     };
     readonly PartnerLink: {
-      readonly gedcomId: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly partnershipId: CodecTypes['pg/text@1']['input'];
+      readonly personGedcomId: CodecTypes['pg/text@1']['input'];
       readonly personId: CodecTypes['pg/text@1']['input'];
       readonly type: CodecTypes['pg/text@1']['input'] | null;
     };
@@ -691,9 +691,9 @@ export type StorageColumnInputTypes = {
 
 export namespace Models {
   export type genealogy_ChildLink = {
-    gedcomId: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/text@1']['output'];
     partnershipId: CodecTypes['pg/text@1']['output'];
+    personGedcomId: CodecTypes['pg/text@1']['output'];
     personId: CodecTypes['pg/text@1']['output'];
     partnerShip: genealogy_Partnership;
     person: genealogy_Person;
@@ -706,9 +706,9 @@ export namespace Models {
     readonly [RelationKeys]?: 'person';
   };
   export type genealogy_PartnerLink = {
-    gedcomId: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/text@1']['output'];
     partnershipId: CodecTypes['pg/text@1']['output'];
+    personGedcomId: CodecTypes['pg/text@1']['output'];
     personId: CodecTypes['pg/text@1']['output'];
     type: CodecTypes['pg/text@1']['output'] | null;
     partnerShip: genealogy_Partnership;
@@ -904,12 +904,6 @@ type ContractBase = Omit<
           readonly table: {
             readonly ChildLink: {
               columns: {
-                readonly gedcomId: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
                 readonly id: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -917,6 +911,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly partnershipId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly personGedcomId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
@@ -1014,12 +1014,6 @@ type ContractBase = Omit<
             };
             readonly PartnerLink: {
               columns: {
-                readonly gedcomId: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
                 readonly id: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1027,6 +1021,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly partnershipId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly personGedcomId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
@@ -1925,15 +1925,15 @@ type ContractBase = Omit<
         readonly models: {
           readonly ChildLink: {
             readonly fields: {
-              readonly gedcomId: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly partnershipId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly personGedcomId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -1972,9 +1972,9 @@ type ContractBase = Omit<
               readonly table: 'ChildLink';
               readonly namespaceId: 'genealogy';
               readonly fields: {
-                readonly gedcomId: { readonly column: 'gedcomId' };
                 readonly id: { readonly column: 'id' };
                 readonly partnershipId: { readonly column: 'partnershipId' };
+                readonly personGedcomId: { readonly column: 'personGedcomId' };
                 readonly personId: { readonly column: 'personId' };
               };
             };
@@ -2015,15 +2015,15 @@ type ContractBase = Omit<
           };
           readonly PartnerLink: {
             readonly fields: {
-              readonly gedcomId: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly partnershipId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly personGedcomId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -2066,9 +2066,9 @@ type ContractBase = Omit<
               readonly table: 'PartnerLink';
               readonly namespaceId: 'genealogy';
               readonly fields: {
-                readonly gedcomId: { readonly column: 'gedcomId' };
                 readonly id: { readonly column: 'id' };
                 readonly partnershipId: { readonly column: 'partnershipId' };
+                readonly personGedcomId: { readonly column: 'personGedcomId' };
                 readonly personId: { readonly column: 'personId' };
                 readonly type: { readonly column: 'type' };
               };

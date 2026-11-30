@@ -1,13 +1,14 @@
 import { redirect } from '@sveltejs/kit';
 import { db } from '#lib/server/db/client.ts';
 import type { Tree } from '#lib/server/tree/types.ts';
+import { geneaDB } from '#lib/server/db/gedcom.ts'
 
 export async function load({ locals, params, url }) {
 	if (!locals.user)
 		redirect(303, `/login?redirectTo=${encodeURIComponent(url.pathname)}`);
 
-	const focused: Person = db.orm.genealogy.Person.where({ id: url.searchParams.get('focused') });
-	const tree: Tree = db.orm.genealogy.Tree.where({ id:params.treeId }).first(); // takes Lucas' function
+	const tree: Tree = await geneaDB.getTree(params.treeId);
+	const focused: Person = tree.persons[0]; // tmp to change (query strings)
 
 	return {
 		tree: tree,

@@ -2,12 +2,12 @@ import { GedcomDocument } from "@domorium/validator";
 import {
   parseIndividual,
   parseSubmitter,
-  validateIndividual,
 } from "#lib/server/gedcom/parsing/parsingPerson.ts";
+
+import { parseFamily } from "#lib/server/gedcom/parsing/parsingFamily.ts";
 
 import { geneaDB } from "#lib/server/db/gedcom.ts";
 import { db } from "#prisma";
-import { utilsGedcom } from "#lib/server/gedcom/utilsGedcom.ts";
 
 import type { Person, Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode, GedcomError } from "@domorium/validator";
@@ -15,9 +15,7 @@ import type { ImportResult } from "#lib/../routes/import/+page.server.ts";
 
 let genea = db.orm.genealogy;
 
-export async function importGedcomFile(
-  gedcomFile: FormDataEntryValue | null,
-): ImportResult {
+export async function importGedcomFile(gedcomFile: FormDataEntryValue | null) {
   const gedcomString: string | null = await gedcomFile.text();
 
   if (gedcomString && gedcomString?.length > 0) {
@@ -27,9 +25,10 @@ export async function importGedcomFile(
 
     const gedcomErrors: string[] | undefined = validateGedcomFile(document);
     if (gedcomErrors.length > 0) {
+      console.log("gedcomErrors: ", gedcomErrors);
       return {
         success: false,
-        kind: "input",
+        kind: "validation",
         errors: [
           {
             code: "ERRORS GEDCOM FILE",
@@ -38,7 +37,8 @@ export async function importGedcomFile(
         ],
       };
     } else {
-      const res = parseAST(document.getNodes());
+      const res: ImportResult = parseAST(document.getNodes());
+      if (!res.success) return res;
     }
   }
 }
@@ -50,56 +50,45 @@ async function parseAST(nodes: ASTNode[]) {
   let treeId: string = "";
 
   let persons: Person[] = [];
-
-  const family: Family = {
-    gedcomId: "",
-    husdbandGedcomId: undefined,
-    wifeGedcomId: undefined,
-    childGedcomIds: [],
-    marriage: undefined,
-    divorce: undefined,
-    sourceIds: [],
-    notes: [],
-  };
+  let families: Family[] = [];
 
   while (i < max) {
     let tag = nodes[i].tokens.TAG?.value;
-    // let value = nodes[i].tokens.VALUE?.value;
+    let value = nodes[i].tokens.VALUE?.value;
     switch (tag) {
       default:
         if (res != undefined && !res.success) return res;
       case "SUBM":
         res = await parseSubmitter(nodes[i]);
+        treeId = res.data;
         break;
       case "INDI":
-        res = await parseIndividual(nodes[i], persons);
+        res = parseIndividual(nodes[i], persons);
         break;
       case "FAM":
-        await parseFamily(nodes[i], family);
+        res = await parseFamily(nodes[i], families, value);
         break;
     }
     if (res && !res.success) return res;
     i++;
   }
-  await geneaDB.addToDB(persons, family, treeId);
-  utilsGedcom.printTrees();
+  res = await geneaDB.addToDB(persons, families, res.data);
+  if (res && !res.success) return res;
+  // utilsGedcom.printTrees();
+  await testDbToZod(persons, treeId);
 }
 
-async function parseFamily(node: ASTNode, family: Family) {
-  let nodes: ASTNode[] = node.children;
-
-  family.gedcomId = node.tokens.POINTER?.value;
-
-  for (let node of nodes) {
-    let value = node.tokens.XREF?.value;
-    let tag = node.tokens?.TAG?.value;
-
-    if (tag === "HUSB") family.husdbandGedcomId = value;
-    else if (tag === "WIFE") family.wifeGedcomId = value;
-    else if (tag === "CHIL") {
-      family.childGedcomIds.push(value);
-    }
-  }
+async function testDbToZod(persons: Person[], treeId: string) {
+  // const person = await genea.Person.where({
+  //   fullName: persons[0].fullname,
+  // }).first();
+  //
+  // let zodPerson = await geneaDB.getPersonFromDb(person);
+  // console.log("ZOD PERSON: ", zodPerson);
+  let treeData = await geneaDB.getTree(treeId);
+  // console.log("TREE DATA: ", treeData);
+  // console.log("TREE DATA persons: ", treeData.persons);
+  console.log("TREE DATA families: ", treeData.families);
 }
 
 function validateGedcomFile(document: GedcomDocument): string[] {

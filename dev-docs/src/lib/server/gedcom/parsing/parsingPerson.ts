@@ -13,7 +13,7 @@ export function parseIndividual(
   persons: Person[],
 ): String | undefined {
   let person: Person = {
-    gedcomId: node.tokens.POINTER?.value,
+    id: node.tokens.POINTER?.value,
     birth: {},
     death: {},
     burial: {},
@@ -189,4 +189,9 @@ export async function parseSubmitter(node: ASTNode) {
   const tree = await genea.Tree.create({
     name: name,
   });
+
+  return {
+    success: true,
+    data: tree.id,
+  };
 }

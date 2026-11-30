@@ -55,7 +55,7 @@ model Partnership {
 model PartnerLink {
   id              String @id @default(cuid(2))
   personId        String
-  gedcomId        String?
+  personGedcomId  String
 
   person          Person @relation(fields: [personId], references: [id])
 
@@ -69,7 +69,7 @@ model PartnerLink {
 model ChildLink {
   id              String @id @default(cuid(2))
   personId        String
-  gedcomId        String?
+  personGedcomId  String
 
   person          Person @relation(fields: [personId], references: [id])
 
