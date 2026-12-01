@@ -50,6 +50,7 @@ export namespace geneaDB {
       fullName: person.fullname,
       givenName: person.givenname,
       surName: person.surname,
+      nickName: person.nickname,
 
       gender: person.gender ?? null,
 

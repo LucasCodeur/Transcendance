@@ -25,7 +25,9 @@ export namespace utilsGedcom {
     let newDate: string = "";
     let parts: string[] = date.split(" ");
     let month: string = MONTHS[parts[1]];
+
     newDate = parts[2] + "-" + month + "-" + parts[0];
+
     return newDate;
   }
 
@@ -92,13 +94,20 @@ export namespace utilsGedcom {
           .select(
             "id",
             "gedcomId",
+
+            "gender",
+
             "givenName",
             "surName",
             "fullName",
-            "gender",
+            "nickName",
+            "maidenName",
+            "marriedName",
+
             "birthDate",
             "birthPlace",
             "birthAdress",
+
             "deceased",
             "deathDate",
             "deathPlace",
@@ -108,12 +117,17 @@ export namespace utilsGedcom {
               "id",
               "personId",
               "partnershipId",
-              "gedcomId",
+              "personGedcomId",
               "type",
             ),
           )
           .include("childLinks", (childLinks) =>
-            childLinks.select("id", "personId", "partnershipId", "gedcomId"),
+            childLinks.select(
+              "id",
+              "personId",
+              "partnershipId",
+              "personGedcomId",
+            ),
           ),
       )
       .all();
