@@ -688,6 +688,13 @@
                   "kind": "scalar"
                 }
               },
+              "tag": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "totpLastStep": {
                 "nullable": true,
                 "type": {
@@ -881,6 +888,9 @@
                 },
                 "passwordHash": {
                   "column": "passwordHash"
+                },
+                "tag": {
+                  "column": "tag"
                 },
                 "totpLastStep": {
                   "column": "totpLastStep"
@@ -1544,6 +1554,11 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "tag": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "totpLastStep": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -1599,6 +1614,12 @@
                 {
                   "columns": [
                     "avatarId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "displayName",
+                    "tag"
                   ]
                 }
               ]
@@ -1728,7 +1749,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "35b341d6bb19766706ca0c515e66dbd767fdb78507e6b8aee552fd1a5b40b17f"
+    "storageHash": "e220b336e969d4db8b4abe2fb6877b072bfb300967721acc262fb0c437a37432"
   },
   "execution": {
     "executionHash": "1023baa37ef03e436c83d510c4c3a7a9a4873868693d5f35ab1a83228aa7138b",

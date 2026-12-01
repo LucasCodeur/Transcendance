@@ -1,4 +1,5 @@
 import { error, fail, redirect } from '@sveltejs/kit';
+import { formatHandle } from '#lib/handle.ts';
 import { z } from 'zod';
 import { profileSchema } from '#lib/schemas/account.ts';
 import { AVATAR_MAX_BYTES, avatarSchema } from '#lib/schemas/avatar.ts';
@@ -55,8 +56,17 @@ export const actions: Actions = {
 
 		if (!parsed.success) return fail(400, { action: 'profile', displayName, bio, errors: z.flattenError(parsed.error).fieldErrors });
 		
-		await updateProfile(locals.user.id, parsed.data);
+		const result = await updateProfile(locals.user.id, locals.user.tag, parsed.data);
+
+		if (!result.ok)
+			return fail(409, { action: 'profile', displayName, bio, errors: {
+				displayName: ['Too many users already have this name. Please choose another one.']
+			}})
 		
+		if (result.tag !== locals.user.tag) {
+			const taken = formatHandle({ displayName: parsed.data.displayName, tag: locals.user.tag });
+			return { action: 'profile', message: `Profile updated. ${taken} was already taken, so your tag is now #${result.tag}.` };
+		}
 		return { action: 'profile', message: 'Profile updated.'};
 	},
 	avatar: async ({ request, locals }) => {

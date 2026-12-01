@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { applyAction, enhance } from '$app/forms';
+	import { formatHandle } from '#lib/handle.ts';
 	import { invalidateAll } from '$app/navigation';
 	import { z } from 'zod';
 	import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
@@ -120,7 +121,7 @@
 				<Avatar.Fallback class="text-lg">{initials}</Avatar.Fallback>
 			</Avatar.Root>
 			<div class="flex min-w-0 flex-col gap-1">
-				<p class="truncate font-medium">{data.user.displayName}</p>
+				<p class="truncate font-medium">{formatHandle(data.user)}</p>
 				<p class="truncate text-sm text-muted-foreground">{data.user.email}</p>
 			</div>
 		</div>

@@ -1,6 +1,7 @@
 // use prisma-8
 model User {
   id            String            @id @default(uuid())
+  tag           String
   email         String            @unique
   displayName   String
   bio           String?
@@ -18,6 +19,7 @@ model User {
   media         Media[]           @relation("MediaOwner")
   createdAt     TimestamptzString @default(now())
   updatedAt     temporal.updatedAtString()
+  @@unique([displayName, tag])
 }
 
 enum FriendStatus {

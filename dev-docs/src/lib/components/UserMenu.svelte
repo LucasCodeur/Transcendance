@@ -6,12 +6,14 @@
 	import SettingsIcon from '@lucide/svelte/icons/settings';
 	import { mediaUrl } from '#lib/media.ts';
 	import { getInitials } from '#lib/initials.ts';
+	import { formatHandle, profileUrl } from '#lib/handle.ts';
 	import * as Avatar from '#lib/components/ui/avatar/index.ts';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
 
 	type Props = {
 		user: {
 			displayName: string;
+			tag: string;
 			email: string;
 			avatarId: string | null;
 			id: string;
@@ -37,13 +39,13 @@
 
 	<DropdownMenu.Content align="end" class="w-56">
 		<DropdownMenu.Label class="flex flex-col gap-0.5"> 
-			<span class="truncate text-sm font-medium text-foreground">{user.displayName}</span>
+			<span class="truncate text-sm font-medium text-foreground">{formatHandle(user)}</span>
 			<span class="truncate font-normal">{user.email}</span>
 		</DropdownMenu.Label>
 		<DropdownMenu.Separator />
 		<DropdownMenu.Item>
 			{#snippet child({ props })}
-				<a href="/users/{user.id}" {...props}><UserRoundIcon aria-hidden="true" />Profile</a>
+				<a href={profileUrl(user)} {...props}><UserRoundIcon aria-hidden="true" />Profile</a>
 			{/snippet}
 		</DropdownMenu.Item>
 		<DropdownMenu.Item>

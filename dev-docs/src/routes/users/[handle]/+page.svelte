@@ -6,6 +6,7 @@
 	import * as Avatar from '#lib/components/ui/avatar/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Card from '#lib/components/ui/card/index.ts';
+	import { formatHandle, } from '#lib/handle.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -19,7 +20,7 @@
 </script>
 
 <svelte:head>
-	<title>{profile.displayName} · Genealogy</title>
+	<title>{formatHandle(profile)} · Genealogy</title>
 	<meta name="description" content={description} />
 </svelte:head>
 
@@ -34,7 +35,7 @@
 			<div class="flex min-w-0 flex-1 flex-col gap-3">
 				<div class="flex flex-wrap items-start justify-between gap-3">
 					<div class="flex min-w-0 flex-col gap-1">
-						<h1 class="text-2xl font-semibold tracking-tight break-words">{profile.displayName}</h1>
+						<h1 class="text-2xl font-semibold tracking-tight break-words">{profile.displayName}<span class="font-normal text-muted-foreground">#{profile.tag}</h1>
 						<p class="flex items-center gap-1.5 text-sm text-muted-foreground">
 							<CalendarIcon class="size-4" aria-hidden="true" />
 							Member since {memberSince}

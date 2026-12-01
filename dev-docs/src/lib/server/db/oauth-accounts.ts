@@ -1,5 +1,6 @@
 import { db } from './client.js';
-import { toUser, type NewUser, type User } from './users.js';
+import { randomBytes } from 'node:crypto';
+import { toUser, withFreeTag, type NewUser, type User } from './users.js';
 import type { OAuthProvider } from '#lib/schemas/oauth.js';
 
 export type OAuthAccount = {
@@ -39,12 +40,19 @@ export async function createUserWithOauthAccount(
 		provider: OAuthProvider,
 		providerUserId: string
 ): Promise<User> {
-	return db.transaction(async (tx) => {
-		const user = await tx.orm.public.User.create({ email: data.email, displayName: data.displayName, passwordHash: data.passwordHash });
-		await tx.orm.public.OAuthAccount.create({ provider, providerUserId, userId: user.id });
+	return withFreeTag(data.displayName, (tag) =>
+		db.transaction(async (tx) => {
+			const user = await tx.orm.public.User.create({
+				tag,
+				email: data.email,
+				displayName: data.displayName,
+				passwordHash: data.passwordHash
+			});
+			await tx.orm.public.OAuthAccount.create({ provider, providerUserId, userId: user.id });
 
-		return toUser(user);
-	});
+			return toUser(user);
+		})
+	);
 }
 
 export async function insertOAuthAccount(userId: string, provider: OAuthProvider, providerUserId: string)
