@@ -18,11 +18,7 @@
 
 	{#if pending.length === 0}
 		<Card.Content class="flex flex-col gap-4">
-			<ul class="flex flex-col divide-y">
-				<li class="flex flex-wrap items-center gap-3 py-3">
 					<Label>No request pending...</Label>
-				</li>
-			</ul>
 		</Card.Content>
 	{/if}
 

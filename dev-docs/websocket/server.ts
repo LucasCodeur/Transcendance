@@ -4,6 +4,7 @@ import { websocketServerAuth } from './websocketServerAuth.ts';
 import { handleFriendRequest } from '#lib/server/friends/handleFriendRequest.ts';
 import { handleFriendAcceptDeny } from '#lib/server/friends/handleFriendAcceptDeny.ts';
 import { handleFriendRemove } from '#lib/server/friends/handleFriendRemove.ts';
+import { sendMessageScheme } from "#lib/schemas/friend.ts";
 
 export const websocketServer = {
         name: "ahah",
@@ -48,11 +49,12 @@ function displayConnectedClients(io) {
 
 async function handleIncomingMessage(data, client, io) {
 
-	if (!data.to) {
-		return ;
+	const parsed = sendMessageScheme.safeParse(data);
+	if (!parsed.success) {
+		// TODO: should send back an error here !
+		// and tell to the client if ok or if it failed
+		return;
 	}
-
-	// here, add a zod scheme to check if the message is of valid format !
 
 	// check users as permissions to add the user !
 	const userToSendMessage = await db.orm.public.User.select("id", "displayName").where({displayName: data.to}).first();

@@ -3,7 +3,7 @@
 	import { enhance } from '$app/forms';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
-	import QuestionMark from '@lucide/svelte/icons/question-mark';
+	import Cross from '@lucide/svelte/icons/x';
 	import * as Avatar from "#lib/components/ui/avatar/index.ts";
 	import * as Bubble from "#lib/components/ui/bubble/index.ts";
  	import * as Message from "#lib/components/ui/message/index.ts";
@@ -99,16 +99,16 @@
 			},
 			body: JSON.stringify({from:me, to:friend}),
 		};
+		messages_data = [];
+		splitted_messages = [];
 		const messages_response = await fetch(url + "/getMessages", options);
 		messages_data = await messages_response.json();
 
-		console.log("messages_data:");
-		console.log(messages_data);
 		split_messages(messages_data);
 
 		show_chat(friend);
-		console.log("hidden");
 		if (chat) {
+			console.log("we will scroll to end of chat");
 			chat.scrollTo(0, chat.scrollHeight);
 		}
 		socket.on(friendChat, (data) => {
@@ -151,8 +151,6 @@
 				method="POST"
 				action="?/removeFriend"
 				use:enhance={ ({ formData, cancel }) => {
-					console.log("Object.fromEntries(formData):");
-					console.log(Object.fromEntries(formData));
 					socket.emit("friend_remove", Object.fromEntries(formData))
 					cancel();
 					return ;
@@ -174,22 +172,29 @@
 </Card.Root>
 
 
-<Card.Root class="pr-2 pl-2 {hidden} fixed right-3 bottom-3 size-60/100 max-w-150">
-	<Card.Root>
-		<Card.Content>
+<div class="border {hidden} fixed right-3 bottom-3 size-60/100 max-w-150 min-h-100">
+<Card.Root class="border  flex justify-between flex-col pl-2 pr-2 h-100/100 ">
+	<Card.Header>
+		<Card.Title class="flex flex-wrap items-center align-middle  justify-between">
 			<ul class="flex flex-col divide-y">
-				<li class="flex flex-wrap items-center gap-3 py-3">
-					<Card.Title class="w-80/100"><h2>{friendChat}</h2></Card.Title>
-					<Button class="w-10/100" onclick={toggle_chat_hidden}>
-						x
-					</Button>
-				</li>
+				chat with: {friendChat}
 			</ul>
-		</Card.Content>
-	</Card.Root>
+			<div>
+				<Button onclick={toggle_chat_hidden}>
+					<Cross />
+				</Button>
+			</div>
+		</Card.Title>
+	</Card.Header>
 
-	<Card.Root>
+	<Card.Root class="border-blue-500 h-90/100">
 		<div bind:this={chat} class="p-2 mt-0 mb-0 rounded-xl overflow-auto">
+
+				{#if splitted_messages.length === 0}
+					<div class="text-center">
+						no message yet !
+					</div>
+				{:else}
 		        <div class="flex w-full flex-col gap-6 py-12">
 		                {#each splitted_messages as messages_block}
 		                        {#if messages_block[0].sender === me}
@@ -214,81 +219,26 @@
 		                        </Message.Root>
 		                {/each}
 		        </div>
+				{/if}
 		</div>
 	</Card.Root>
 
-	<Card.Root>
-		<div class="flex justify-between">
-		        <Input bind:value={chat_content} class="rounded-xl w-80/100 bg-taupe-50" type="text" />
-		        <Button
-		                onclick={() => {
-		                                socket.emit("send_message", {to:friendChat, content:chat_content});
-		                        }
-		                }
-		                variant="outline"
-		                type="submit">
-		                send
-		        </Button>
-		</div>
-	</Card.Root>
+	<form class="flex justify-between"
+		method="POST"
+		use:enhance={({formData, cancel}) => {
+	        socket.emit("send_message", {to:friendChat, content:chat_content});
+			cancel();
+			chat_content="";
+			return;
+		}}
+	>
+	        <Input bind:value={chat_content} class="rounded-xl w-80/100 bg-taupe-50" type="text" />
+	        <Button
+	        variant="outline"
+	        type="submit">
+	                send
+	        </Button>
+	</form>
         
 </Card.Root>
-
-<!-- <div -->
-<!--         class="p-4 rounded-xl inset-shadow-sm/50 bg-sky-100 {hidden} fixed right-3 bottom-3 size-60/100 max-w-150  border border-red-600" -->
-<!-- > -->
-<!--         <div class="flex flex-col justify-between gap-2 h-full"> -->
-<!---->
-<!--                 <div class="rounded-xl flex p-4 justify-between border border-black"> -->
-<!--                         <p class="mt-auto mb-auto font-semibold">messages with {friendChat}</p> -->
-<!--                         <div class=""> -->
-<!--                                 <Button onclick={(e) => -->
-<!--                                         { -->
-<!--                                                 toggle_chat_hidden(); -->
-<!--                                         } -->
-<!--                                 }>x</Button> -->
-<!--                         </div> -->
-<!--                 </div> -->
-<!---->
-<!--                 <div bind:this={chat} class="h-70/100 p-2 rounded-xl border border-black overflow-auto"> -->
-<!--                         <div class="  flex w-full  flex-col gap-6 py-12"> -->
-<!--                                 {#each splitted_messages as messages_block} -->
-<!--                                         {#if messages_block[0].sender === me} -->
-<!--                                                 {align_to_end()} -->
-<!--                                         {:else} -->
-<!--                                                 {align_to_empty()} -->
-<!--                                         {/if} -->
-<!--                                         <Message.Root align={align}> -->
-<!--                                         <Message.Avatar> -->
-<!--                                                 <Avatar.Root> -->
-<!--                                                         <Avatar.Fallback>{messages_block[0].sender[0].toUpperCase()}</Avatar.Fallback> -->
-<!--                                                 </Avatar.Root> -->
-<!--                                         </Message.Avatar> -->
-<!--                                         <Message.Content> -->
-<!--                                         {#each messages_block as message} -->
-<!--                                                 <Bubble.Root variant="muted"> -->
-<!--                                                         <Bubble.Content>{message.content}</Bubble.Content> -->
-<!--                                                 </Bubble.Root> -->
-<!--                                         {/each} -->
-<!---->
-<!--                                         </Message.Content> -->
-<!--                                         </Message.Root> -->
-<!--                                 {/each} -->
-<!--                         </div> -->
-<!--                 </div> -->
-<!---->
-<!--                 <div class="flex justify-between"> -->
-<!--                         <input bind:value={chat_content} class="rounded-xl w-80/100 bg-taupe-50" type="text"> -->
-<!--                         <Button -->
-<!--                                 onclick={() => { -->
-<!--                                                 socket.emit("send_message", {to:friendChat, content:chat_content}); -->
-<!--                                         } -->
-<!--                                 } -->
-<!--                                 variant="outline" -->
-<!--                                 type="submit"> -->
-<!--                                 send -->
-<!--                         </Button> -->
-<!--                 </div> -->
-<!--         </div> -->
-<!-- </div> -->
-<!---->
+</div>

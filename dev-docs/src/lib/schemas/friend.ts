@@ -6,6 +6,7 @@ export const userScheme = z.string()
 				.min(2, 'Username must be at least 2 characters')
 				.max(50, 'Username cannot exceed 50 characters');
 
+
 export const friendRequestScheme = z
 		.object({
 			friendName: userScheme, 
@@ -28,3 +29,15 @@ export const removeFriendScheme = z
 	.object({
 		friendName: userScheme,
 	});
+
+export const contentScheme = z.string()
+				.regex(/^[a-zA-Z0-9]+$/, 'Name must only contains A-Z and a-z letters')
+				.min(1, 'message must be at least 1 characters')
+				.max(255, 'message cannot exceed 255 characters');
+
+export const sendMessageScheme = z
+	.object({
+		to: userScheme,
+		content: contentScheme,
+	});
+
