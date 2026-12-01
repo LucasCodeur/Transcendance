@@ -13,6 +13,9 @@ model Person {
   id            String @id @default(cuid(2))
   gedcomId      String?
 
+  treeId        String
+  tree          Tree @relation(fields: [treeId], references: [id])
+
   gender        String?
 
   fullName      String?
@@ -32,13 +35,26 @@ model Person {
   deathDate     TimestamptzString?
   deathPlace    String?
 
-  treeId        String
-  tree          Tree @relation(fields: [treeId], references: [id])
+  occupation	String?
+  occuDate	String?
+  occuDeath	String?
+
+  resiDate	String?
+  resiPlace	String?
+  resiAddress	String?
+  resiCity	String?
+  resiPost	String?
+  resiCountry	String?
+  // resiFamilyGedcomIdsAsSpouse  String?
+  // resiFamilyGedcomIdsAsChild  String?
 
   medias        Media[]?
 
   partnerLinks  PartnerLink[]?
   childLinks    ChildLink[]?
+
+  familyGedcomIdsAsSpouse String[]?
+  familyGedcomIdsAsChild String[]?
 }
 
 // Partnership between individuals, including type and start/end dates
@@ -54,13 +70,14 @@ model Partnership {
 // Links a person to a partnership
 model PartnerLink {
   id              String @id @default(cuid(2))
+
   personId        String
   personGedcomId  String
 
-  person          Person @relation(fields: [personId], references: [id])
-
   partnershipId   String
   partnerShip     Partnership @relation(fields: [partnershipId], references: [id])
+
+  person          Person @relation(fields: [personId], references: [id])
 
   type            String?
 }

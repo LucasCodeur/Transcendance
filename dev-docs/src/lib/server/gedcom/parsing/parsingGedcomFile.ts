@@ -96,6 +96,7 @@ async function parseAST(nodes: ASTNode[], fileName: string) {
   }
   res = await geneaDB.addToDB(persons, families, tree.id);
   if (res && !res.success) return res;
+
   await testDbToZod(persons, tree.id);
 }
 

@@ -46,6 +46,7 @@ export const personSchema = z.object({
 
   id: z.string().min(1).optional(),
   gedcomId: z.string().min(1).optional(),
+
   familyAsSpouseIds: z.array(z.string()).default([]).optional(),
   familyAsChildIds: z.array(z.string()).default([]).optional(),
 

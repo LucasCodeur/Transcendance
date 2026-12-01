@@ -419,6 +419,26 @@
                   "kind": "scalar"
                 }
               },
+              "familyGedcomIdsAsChild": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "familyGedcomIdsAsSpouse": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "fullName": {
                 "nullable": true,
                 "type": {
@@ -469,6 +489,69 @@
                 }
               },
               "nickName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "occuDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "occuDeath": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "occupation": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "resiAddress": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "resiCity": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "resiCountry": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "resiDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "resiPlace": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "resiPost": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -573,6 +656,12 @@
                 "deceased": {
                   "column": "deceased"
                 },
+                "familyGedcomIdsAsChild": {
+                  "column": "familyGedcomIdsAsChild"
+                },
+                "familyGedcomIdsAsSpouse": {
+                  "column": "familyGedcomIdsAsSpouse"
+                },
                 "fullName": {
                   "column": "fullName"
                 },
@@ -596,6 +685,33 @@
                 },
                 "nickName": {
                   "column": "nickName"
+                },
+                "occuDate": {
+                  "column": "occuDate"
+                },
+                "occuDeath": {
+                  "column": "occuDeath"
+                },
+                "occupation": {
+                  "column": "occupation"
+                },
+                "resiAddress": {
+                  "column": "resiAddress"
+                },
+                "resiCity": {
+                  "column": "resiCity"
+                },
+                "resiCountry": {
+                  "column": "resiCountry"
+                },
+                "resiDate": {
+                  "column": "resiDate"
+                },
+                "resiPlace": {
+                  "column": "resiPlace"
+                },
+                "resiPost": {
+                  "column": "resiPost"
                 },
                 "surName": {
                   "column": "surName"
@@ -1811,25 +1927,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "PartnerLink_personId_idx_e5e06b80"
-                  },
-                  "source": {
-                    "columns": [
-                      "personId"
-                    ],
-                    "namespaceId": "genealogy",
-                    "tableName": "PartnerLink"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "genealogy",
-                    "tableName": "Person"
-                  }
-                },
-                {
-                  "index": {
                     "name": "PartnerLink_partnershipId_idx_23b13417"
                   },
                   "source": {
@@ -1845,6 +1942,25 @@
                     ],
                     "namespaceId": "genealogy",
                     "tableName": "Partnership"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "PartnerLink_personId_idx_e5e06b80"
+                  },
+                  "source": {
+                    "columns": [
+                      "personId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "PartnerLink"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Person"
                   }
                 }
               ],
@@ -1901,6 +2017,18 @@
               "uniques": []
             },
             "Person": {
+              "checks": [
+                {
+                  "expression": "array_position(\"familyGedcomIdsAsChild\", NULL) IS NULL",
+                  "name": "Person_familyGedcomIdsAsChild_elem_not_null_83aa029b",
+                  "prefix": "Person_familyGedcomIdsAsChild_elem_not_null"
+                },
+                {
+                  "expression": "array_position(\"familyGedcomIdsAsSpouse\", NULL) IS NULL",
+                  "name": "Person_familyGedcomIdsAsSpouse_elem_not_null_b9bfd709",
+                  "prefix": "Person_familyGedcomIdsAsSpouse_elem_not_null"
+                }
+              ],
               "columns": {
                 "birthAdress": {
                   "codecId": "pg/text@1",
@@ -1930,6 +2058,22 @@
                 "deceased": {
                   "codecId": "pg/bool@1",
                   "dataType": "pg/bool",
+                  "nullable": true
+                },
+                "familyGedcomIdsAsChild": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": true
+                },
+                "familyGedcomIdsAsSpouse": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "many": {
+                    "elementNullable": false
+                  },
                   "nullable": true
                 },
                 "fullName": {
@@ -1968,6 +2112,51 @@
                   "nullable": true
                 },
                 "nickName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "occuDate": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "occuDeath": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "occupation": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "resiAddress": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "resiCity": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "resiCountry": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "resiDate": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "resiPlace": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "resiPost": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
@@ -2832,7 +3021,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "155184d9b30018ff1102310f610e0f57ad7de9623763747892f41179fffa0e3b"
+    "storageHash": "1005696cacaf2ea32e27f7c853a9d9d0983de4998e62b73d98593cef10e03482"
   },
   "execution": {
     "executionHash": "1eabe3c3d4b6d43a80371e9e5f0ba712e0661a84080f93f7eada6f01dacb571d",
