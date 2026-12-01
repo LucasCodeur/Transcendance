@@ -1,12 +1,12 @@
 import { db } from "#lib/server/db/client.ts"
 
-interface ResponseInvite {
+interface CustomResponse {
 	status: boolean,
 	message: string | undefined,
 }
 
-export async function tryInviteMember(userId:string, orgaName:string, memberToAddId:string): Promise<ResponseInvite> {
-	const resp: ResponseInvite = {
+export async function tryInviteMember(userId:string, orgaName:string, memberToAddId:string): Promise<CustomResponse> {
+	const resp: CustomResponse = {
 		status: false,
 		message: undefined,
 	};
@@ -39,6 +39,15 @@ export async function userCanInviteInOrga(userId:string, orgaId:string): Promise
 		return (false);
 }
 
+export async function getUserIdFrom(username: string) {
+	const user = await db.orm.public.User.where({displayName: username}).all();
+	if (!user || user.length > 1)
+		return (null);
+	else
+		return (user[0].id);
+}
+
+
 export async function getOrgaIdFrom(orgaName: string) {
 	const orga = await db.orm.public.Organization.where({name: orgaName}).first();
 	if (orga)
@@ -62,4 +71,83 @@ export async function inviteMember(userId: string, orgaId: string) {
 	await db.orm.public.Organization.where({id: orgaId}).update({
 		users: (u) => u.connect([{id: userId}]),
 	});
+}
+
+export async function tryChangeRole(callerId: string, orgaId: string, memberId: string, newRole: string) {
+	const resp: CustomResponse = {
+		status: false,
+		message: undefined,
+	};
+	// check caller is allowed to make this change
+	const callerStatus = await getUserStatusInOrga(callerId, orgaId);
+	if (!callerStatus || callerStatus.role !== "owner") {
+		resp.message = "Not allowed to change a user role";
+		return (resp);
+	}
+
+	// check the user is in the organization (accepted invitation)
+	const memberStatus = await getUserStatusInOrga(memberId, orgaId);
+	if (!memberStatus || (memberStatus.role === "invited")) {
+		resp.message = "Not possible to modify this user's status";
+		return (resp);
+	}
+
+	if (memberStatus.role === "owner") {
+		const nb_owner = await getNbOwner(orgaId);
+		if (nb_owner === 1) {
+			resp.message = "An organization can not have 0 zero 'owner'";
+			return (resp);
+		}
+	}
+
+	changeRole(memberId, orgaId, newRole);
+	resp.status = true;
+	return (resp);
+}
+
+export async function getNbOwner(orgaId: string) {
+	const arr = await db.orm.public.UserOrganizations.where({organizationId: orgaId, role: "owner"}).all();
+	return arr.length;
+}
+
+export async function changeRole(userId: string, orgaId: string, newRole: string) {
+	await db.orm.public.UserOrganizations.where({userId: userId, organizationId: orgaId}).update({
+		role: newRole,
+	});
+}
+
+export async function tryRemoveMember(callerId: string, orgaId: string, memberId: string){
+	const resp: CustomResponse = {
+		status: false,
+		message: undefined,
+	};
+	// check caller is allowed to make this change
+	const callerStatus = await getUserStatusInOrga(callerId, orgaId);
+	if (!callerStatus || callerStatus.role !== "owner") {
+		resp.message = "Not allowed to change a user role";
+		return (resp);
+	}
+
+	// check the user is in the organization (accepted invitation)
+	const memberStatus = await getUserStatusInOrga(memberId, orgaId);
+	if (!memberStatus) { // || (memberStatus.role === "invited")) {
+		resp.message = "Not possible to modify this user's status";
+		return (resp);
+	}
+
+	if (memberStatus.role === "owner") {
+		const nb_owner = await getNbOwner(orgaId);
+		if (nb_owner === 1) {
+			resp.message = "An organization can not have 0 zero 'owner'";
+			return (resp);
+		}
+	}
+
+	await deleteMember(memberId, orgaId);
+	resp.status = true;
+	return (resp);
+}
+
+export async function deleteMember(memberId: string, orgaId: string) {
+	await db.orm.public.UserOrganizations.where({userId: memberId, organizationId: orgaId}).delete();
 }

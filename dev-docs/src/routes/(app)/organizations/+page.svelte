@@ -69,8 +69,8 @@
 							return ;
 						}}
 					>
-						<input class="hidden" name="type" value="accept" />
 						<Button type="submit" name="organizationName" value={invitation} class="text-green-500" variant="outline">
+							<input class="hidden" name="type" value="accept" />
 							accept
 						</Button>
 					</form>

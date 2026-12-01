@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from "#lib/components/ui/button/index.ts";
 	import * as Select from '#lib/components/ui/select/index.ts' 
 
 	const roles = [
@@ -10,10 +11,11 @@
 
 	let { originRole } = $props();
 
-	let value = $state(originRole);
+	let selectedRole = $derived(originRole);
+	let eheh="disabled"
 </script>
 
-<Select.Root type="single" name="role" items={roles} bind:value>
+<Select.Root type="single" name="role" items={roles} bind:value={selectedRole}>
 	<Select.Trigger class="w-full max-w-48">
 		<Select.Value placeholder="Select a role" />
 	</Select.Trigger>
@@ -28,3 +30,8 @@
 		</Select.Group>
 	</Select.Content>
 </Select.Root>
+{#if selectedRole !== originRole }
+	<Button  type="submit">apply</Button>
+{:else}
+	<Button disabled type="submit">apply</Button>
+{/if}

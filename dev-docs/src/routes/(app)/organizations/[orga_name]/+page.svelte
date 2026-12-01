@@ -5,7 +5,7 @@
 	import SelectRole from "./SelectRole.svelte";
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
-	import { memberInviteScheme } from '#lib/schemas/orga.ts';
+	import { changeRoleScheme, memberInviteScheme } from '#lib/schemas/orga.ts';
 	import { z } from "zod";
 
 	let { data, form } = $props();
@@ -42,11 +42,21 @@
 							{user.name}</span> is currently <span class="underline font-bold">{user.role}</span>
 					{/if}
 					</p>
-					{#if user.name !== data.me.name && ( data.me.role === "owner" || data.me.role === "editor")}
-						<p class="flex gap-2">
-							<SelectRole originRole={user.role} />
-							<Button variant="outline" class="text-red-500">remove</Button>
-						</p>
+					{#if user.name !== data.me.name && ( data.me.role === "owner" )}
+						<div class="flex gap-2">
+							{#if user.role !== "invited"}
+							<form class="flex" method="POST" action="?/changeRole" use:enhance={({formData, cancel})=>{
+								return;
+							}}>
+								<input type="text" class="hidden" name="memberName" bind:value={user.name} />
+								<SelectRole originRole={user.role}></SelectRole>
+							</form>
+							{/if}
+							<form method="POST" action="?/removeMember">
+								<input class="hidden"  name="memberName" bind:value={user.name} />
+								<Button type="submit" variant="outline" class="text-red-500">remove</Button>
+							</form>
+						</div>
 					{/if}
 				</li>
 			</ul>

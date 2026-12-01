@@ -23,3 +23,15 @@ export const orgaAcceptDenyScheme = z
 			type: z.string().trim().regex(/^(accept|deny)$/, 'type must be either \'deny\' or \'accept\''),
 			organizationName: userScheme,
 		});
+
+export const changeRoleScheme = z
+		.object({
+			memberName: userScheme,
+			role: z.string().trim().regex(/^(owner|editor|contributor|viewer)$/, 
+					'type must be either \'owner\', \'editor\', \'contributor\' or \'viewer\''),
+		});
+
+export const removeMemberScheme = z
+		.object({
+			memberName: userScheme,
+		});

@@ -1,9 +1,9 @@
 import { error } from "@sveltejs/kit";
 import { db } from "#lib/server/db/client.ts";
 import { fail} from "@sveltejs/kit";
-import { memberInviteScheme } from "#lib/schemas/orga.ts";
+import { memberInviteScheme, changeRoleScheme, removeMemberScheme } from "#lib/schemas/orga.ts";
 import { z } from "zod";
-import { tryInviteMember } from "#lib/server/db/organizations.ts";
+import { getOrgaIdFrom, getUserIdFrom, tryChangeRole, tryRemoveMember, tryInviteMember } from "#lib/server/db/organizations.ts";
 
 interface OrgaUser {
 	name: string,
@@ -115,5 +115,53 @@ export const actions = {
 		}
 		// ok so here, user made a request from params.orga_name to invite friend newMemberName
 		// so, first, check if user is in the organizations
+	},
+
+	changeRole: async ({request, locals, params}) => {
+		if (!locals.user)
+			return fail(400, {errors: "not logged int!"});
+
+		const form = Object.fromEntries(await request.formData());
+		const parsed = changeRoleScheme.safeParse(form);
+		if (!parsed.success)
+			return fail(400, {errors: z.flattenError(parsed.error).fieldErrors});
+
+		const orgaId = await getOrgaIdFrom(params.orga_name);
+		if (!orgaId)
+			return fail(400, {errors: { role: "organization does not exists or you are not part of it"}});
+
+		const memberId = await getUserIdFrom(parsed.data.memberName);
+		if (!orgaId)
+			return fail(400, {errors: { memberName: "member does not exits"}});
+
+		const resp = await tryChangeRole(locals.user.id, orgaId, memberId, parsed.data.role);
+		if (resp.status !== true) {
+			return fail(400, {errors: { role: resp.message }});
+		}
+		return ;
+	},
+
+	removeMember: async ({request, locals, params}) => {
+		if (!locals.user)
+			return fail(400, {errors: "not logged int!"});
+
+		const form = Object.fromEntries(await request.formData());
+		const parsed = removeMemberScheme.safeParse(form);
+		if (!parsed.success)
+			return fail(400, {errors: z.flattenError(parsed.error).fieldErrors});
+
+		const orgaId = await getOrgaIdFrom(params.orga_name);
+		if (!orgaId)
+			return fail(400, {errors: { memberName: "organization does not exists or you are not part of it"}});
+
+		const memberId = await getUserIdFrom(parsed.data.memberName);
+		if (!orgaId)
+			return fail(400, {errors: { memberName: "member does not exits"}});
+
+		const resp = await tryRemoveMember(locals.user.id, orgaId, memberId);
+		if (resp.status !== true) {
+			return fail(400, {errors: { memberName: resp.message }});
+		}
+		return ;
 	},
 }
