@@ -19,9 +19,7 @@
 		</div>
 	{:else}
 		<div class="absolute right-0 z-40 flex w-full shrink-0 justify-end p-2">
-			<Button href="/tree/{ tree.header.id }" size="sm" variant="ghost">
-				Go to tree
-			</Button>
+			<Button href="/tree/{ tree.header.id }" size="sm" variant="ghost">Go to tree</Button>
 		</div>
 
 		<div class="min-h-0 flex-1 overflow-hidden">

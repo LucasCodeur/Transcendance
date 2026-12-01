@@ -9,11 +9,6 @@
 	
 	let { selectedTreeId = $bindable(), treeHeaders }: Props = $props();
 
-	function selectTreeId( treeId: string )
-	{
-		selectedTreeId = treeId;
-	}
-
 </script>
 
 <div class="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border">
@@ -41,7 +36,7 @@
 			<Button
 			size="sm"
 			variant="ghost"
-			onclick={() => selectTreeId(id)}> Select -> </Button>
+			onclick={() => {selectedTreeId = id} }> Select -> </Button>
 		</div>
 	{:else}
 		<p class="p-4 text-center text-sm text-muted-foreground">

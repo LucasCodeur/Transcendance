@@ -31,10 +31,10 @@ export function buildTreeNodeData(tree: Tree, focusedIndividual: Person): Person
 		tree.families.map(family => [family.id, family])
 	);
 
-	console.log("Focused Individual: ", focusedIndividual);
+	// console.log("Focused Individual: ", focusedIndividual);
 	let childrenNodes: TreeNodeData = [];
 
-	console.log("ChildrenNodes: ", childrenNodes);
+	// console.log("ChildrenNodes: ", childrenNodes);
 
 	const root: PersonNodeData = createPersonNode(focusedIndividual, childrenNodes);
 	

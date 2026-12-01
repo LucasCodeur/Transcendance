@@ -16,10 +16,8 @@ type Props = {
 
 let { tree, focusedIndividual, interactive }: Props = $props();
 
-$inspect(tree);
+// $inspect(tree);
 let baseData: HierarchyNode<TreeNodeData> = buildTreeNodeData(tree, focusedIndividual)
-//
-// let root = d3.hierarchy(baseData);
 
 </script>
 

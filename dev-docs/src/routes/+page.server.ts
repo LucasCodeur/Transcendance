@@ -11,7 +11,7 @@ export async function load({ locals, url }) {
 	const availableTrees: Tree[] = await Promise.all(
 		availableTreeHeaders.map((header) => geneaDB.getTree(header.id))
 	);
-	console.log(availableTrees);
+	// console.log(availableTrees);
 	return {
 		treeHeaders: availableTreeHeaders, // TODO: + recuperer les perms
 		trees: availableTrees,
