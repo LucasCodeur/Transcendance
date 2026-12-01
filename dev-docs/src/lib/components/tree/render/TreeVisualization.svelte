@@ -1,11 +1,7 @@
 <script lang="ts">
-import * as d3 from 'd3-hierarchy';
-import { buildTreeNodeData } from './buildTreeNodeData.ts';
-import type {	Tree,
-				TreeNodeData,
-				PersonNodeData,
-				FamilyNodeData
-} from '#lib/server/tree/types.ts';
+import * as d3 from 'd3-force';
+import type { Tree } from '#lib/server/tree/types.ts';
+import { buildGraphData } from './buildGraphData.ts'
 
 
 type Props = {
@@ -16,14 +12,17 @@ type Props = {
 
 let { tree, focusedIndividual, interactive }: Props = $props();
 
-let baseData: HierarchyNode<TreeNodeData> = buildTreeNodeData(tree, focusedIndividual)
+let depth: number = 1;
+
+buildGraphData(tree, focusedIndividual, depth)
+
 
 </script>
 
 <div class="relative h-full min-h-0 w-full overflow-hidden">
 	<div class="absolute w-[100%] h-[100%]">
-		<p>I will preview tree with: <span class="text-yellow-500">{ tree.header.id }</span></p>
-	
+		<p>[TREE] Id: <span class="text-yellow-500">{ tree.header.id }</span></p>
+		<p>[PERSON] Focused: <span class="text-yellow-500">{ focusedIndividual.id }</span></p>
 		{#if interactive === true }
 			<p class="text-green-500">[INTERACTIVE]</p>
 		{:else}
@@ -32,7 +31,7 @@ let baseData: HierarchyNode<TreeNodeData> = buildTreeNodeData(tree, focusedIndiv
 	</div>
 
 	<!-- D3 -->
-	<svg class="h-full w-full">
+	<svg class="absolute inset-0 block h-full w-full">
 	</svg>
 </div>
 

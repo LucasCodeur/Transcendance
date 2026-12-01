@@ -1,4 +1,5 @@
 import type { Family, Person } from '#lib/schemas/gedcomSchema.ts';
+import type { SimulationNodeDatum, SimulationLinkDatum } from 'd3-force';
 
 export type TreeHeader = {
 	id: string,
@@ -12,18 +13,68 @@ export type Tree = {
 	families: Family[],
 };
 
-export type TreeNodeData = PersonNodeData | FamilyNodeData;
+export type TreeIndex = {
+	personById: Map<string, Person>,
+	familyById: Map<string, Family>,
+	parentFamilyByChildId: Map<string, Family>,
+	familiesByParentId: Map<string, Family[]>
+};
 
-export type PersonNodeData = {
+
+export type TreeNode = PersonNode | FamilyNode | AddNode;
+
+export interface PersonNode extends SimulationNodeDatum
+{
 	id: string,
 	type: 'person',
-	children?: FamilyNodeData[],
-	ref: Person,
-};
+	generation: number,
+	ref: Person
+}
 
-export type FamilyNodeData = {
+export interface FamilyNode extends SimulationNodeDatum
+{
 	id: string,
 	type: 'family',
-	children?: PersonNodeData[],
-	ref: Family,
-};
+	generation: number,
+	ref: Family
+}
+
+export type AddNode = AddParentNode | AddChildNode | AddFamilyNode;
+
+export interface AddNodeBase extends SimulationNodeDatum
+{
+	id: string,
+	type: 'add',
+	generation: number
+}
+
+export interface AddParentNode extends AddNodeBase
+{
+	target: 'parent',
+	role: 'husband' | 'wife',
+	link: Family
+}
+
+export interface AddChildNode extends AddNodeBase
+{
+	target: 'child',
+	link: Family
+}
+
+export interface AddFamilyNode extends AddNodeBase
+{
+	target: 'family',
+	link: Person
+}
+
+export interface TreeLink extends SimulationLinkDatum<TreeNode>
+{
+	type: 'parent' | 'child' | 'add'
+}
+
+export interface graphData 
+{
+	nodes: TreeNode[],
+	links: TreeLink[],
+}
+
