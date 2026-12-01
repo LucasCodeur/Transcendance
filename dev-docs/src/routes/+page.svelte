@@ -18,6 +18,8 @@
 		data.trees.find((tree) => tree.header.id === selectedTreeId)
 	);
 
+	// $inspect(selectedTree);
+	// $inspect(selectedTreeHeader);
 </script>
 
 <svelte:head>

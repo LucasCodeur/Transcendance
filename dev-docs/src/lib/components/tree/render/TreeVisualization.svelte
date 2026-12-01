@@ -1,6 +1,6 @@
 <script lang="ts">
 import * as d3 from 'd3-hierarchy';
-import { buildTreeNodeData } from '#lib/buildTreeNodeData.ts';
+import { buildTreeNodeData } from './buildTreeNodeData.ts';
 import type {	Tree,
 				TreeNodeData,
 				PersonNodeData,
@@ -16,7 +16,6 @@ type Props = {
 
 let { tree, focusedIndividual, interactive }: Props = $props();
 
-// $inspect(tree);
 let baseData: HierarchyNode<TreeNodeData> = buildTreeNodeData(tree, focusedIndividual)
 
 </script>
