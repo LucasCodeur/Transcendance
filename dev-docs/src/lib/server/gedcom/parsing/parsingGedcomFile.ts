@@ -15,6 +15,20 @@ import type { ImportResult } from "#lib/../routes/import/+page.server.ts";
 let genea = db.orm.genealogy;
 
 export async function importGedcomFile(gedcomFile: FormDataEntryValue | null) {
+  const fileName = gedcomFile.name;
+  if (!fileName.toLowerCase().endsWith(".ged")) {
+    return {
+      success: false,
+      kind: "input",
+      errors: [
+        {
+          code: "WRONG_EXTENSION",
+          message: "Wrong extension file: " + fileName,
+        },
+      ],
+    };
+  }
+
   const gedcomString: string | null = await gedcomFile.text();
 
   if (gedcomString && gedcomString?.length > 0) {
@@ -36,20 +50,28 @@ export async function importGedcomFile(gedcomFile: FormDataEntryValue | null) {
         ],
       };
     } else {
-      const res: ImportResult = parseAST(document.getNodes());
+      const res: ImportResult = parseAST(
+        document.getNodes(),
+        fileName.split(".")[0],
+      );
       if (!res.success) return res;
     }
   }
 }
 
-async function parseAST(nodes: ASTNode[]) {
+async function parseAST(nodes: ASTNode[], fileName: string) {
   let res;
   let i = 0;
   let max = nodes.length;
-  let treeId: string = "";
 
   let persons: Person[] = [];
   let families: Family[] = [];
+
+  const name: string = fileName + " Family";
+
+  const tree = await genea.Tree.create({
+    name: name,
+  });
 
   while (i < max) {
     let tag = nodes[i].tokens.TAG?.value;
@@ -57,10 +79,11 @@ async function parseAST(nodes: ASTNode[]) {
     switch (tag) {
       default:
         if (res != undefined && !res.success) return res;
-      case "SUBM":
-        res = await parseSubmitter(nodes[i]);
-        treeId = res.data;
-        break;
+      // case "SUBM":
+      //   console.log("SUBM CASE tag : ", tag, " VALUE: ", value);
+      //   res = await parseSubmitter(nodes[i]);
+      // treeId = res.data;
+      // break;
       case "INDI":
         res = parseIndividual(nodes[i], persons);
         break;
@@ -71,9 +94,9 @@ async function parseAST(nodes: ASTNode[]) {
     if (res && !res.success) return res;
     i++;
   }
-  res = await geneaDB.addToDB(persons, families, res.data);
+  res = await geneaDB.addToDB(persons, families, tree.id);
   if (res && !res.success) return res;
-  await testDbToZod(persons, treeId);
+  await testDbToZod(persons, tree.id);
 }
 
 async function testDbToZod(persons: Person[], treeId: string) {
@@ -83,7 +106,7 @@ async function testDbToZod(persons: Person[], treeId: string) {
   //
   // let zodPerson = await geneaDB.getPersonFromDb(person);
   // console.log("ZOD PERSON: ", zodPerson);
-  let treeData = await geneaDB.getTree(treeId);
+  // let treeData = await geneaDB.getTree(treeId);
   // console.log("TREE DATA: ", treeData);
   // console.log("TREE DATA persons: ", treeData.persons);
   // console.log("TREE DATA families: ", treeData.families);
