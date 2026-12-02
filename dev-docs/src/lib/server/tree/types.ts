@@ -78,3 +78,19 @@ export interface graphData
 	links: TreeLink[],
 }
 
+export type RenderNode = {
+	id: string,
+	type: TreeNode['type'],
+	x: number,
+	y: number,
+	label: string
+};
+
+export type RenderLink = {
+	key: string,
+	type: TreeLink['type'],
+	x1: number,
+	y1: number,
+	y2: number,
+	x2: number
+};
