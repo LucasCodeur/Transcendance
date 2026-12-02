@@ -110,12 +110,13 @@ model Notification {
 
 model User {
   id            String            @id @default(uuid())
+  tag           String
   email         String            @unique
   displayName   String
+  bio           String?
   avatarId      String?           @unique
   avatar        Media?            @relation("UserAvatar", fields: [avatarId], references: [id], onDelete: SetNull)
   passwordHash  String?
-  emailVerified Boolean           @default(false)
   totpSecret    String?
   friends		User[] @relation("friend")
   messages		Message[]
@@ -127,6 +128,7 @@ model User {
   media         Media[]           @relation("MediaOwner")
   createdAt     TimestamptzString @default(now())
   updatedAt     temporal.updatedAtString()
+  @@unique([displayName, tag])
 }
 
 enum FriendStatus {

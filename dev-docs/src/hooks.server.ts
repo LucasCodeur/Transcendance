@@ -28,10 +28,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	event.locals.user = {
 		id: result.user.id,
+		tag: result.user.tag,
 		email: result.user.email,
 		displayName: result.user.displayName,
-		avatarId: result.user.avatarId,
-		emailVerified: result.user.emailVerified
+		avatarId: result.user.avatarId
 	};
 
 	return resolve(event);

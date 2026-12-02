@@ -1392,6 +1392,13 @@
                   "kind": "scalar"
                 }
               },
+              "bio": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -1413,13 +1420,6 @@
                   "kind": "scalar"
                 }
               },
-              "emailVerified": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/bool@1",
-                  "kind": "scalar"
-                }
-              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -1429,6 +1429,13 @@
               },
               "passwordHash": {
                 "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tag": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -1610,6 +1617,9 @@
                 "avatarId": {
                   "column": "avatarId"
                 },
+                "bio": {
+                  "column": "bio"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -1619,14 +1629,14 @@
                 "email": {
                   "column": "email"
                 },
-                "emailVerified": {
-                  "column": "emailVerified"
-                },
                 "id": {
                   "column": "id"
                 },
                 "passwordHash": {
                   "column": "passwordHash"
+                },
+                "tag": {
+                  "column": "tag"
                 },
                 "totpLastStep": {
                   "column": "totpLastStep"
@@ -2745,6 +2755,11 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "bio": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-string@1",
                   "dataType": "pg/timestamptz",
@@ -2764,15 +2779,6 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "emailVerified": {
-                  "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
-                  "default": {
-                    "kind": "literal",
-                    "value": false
-                  },
-                  "nullable": false
-                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -2782,6 +2788,11 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "tag": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
                 },
                 "totpLastStep": {
                   "codecId": "pg/int4@1",
@@ -2838,6 +2849,12 @@
                 {
                   "columns": [
                     "avatarId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "displayName",
+                    "tag"
                   ]
                 }
               ]
@@ -2967,7 +2984,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "b05eb64fb2421b512ff30ad6db19b8062101b620cd000e5312f8b67bdf0367c5"
+    "storageHash": "fb48269f822fda74fe9008851ed128fc6e5bd266b4410788b87d24ed220ea0d7"
   },
   "execution": {
     "executionHash": "1eabe3c3d4b6d43a80371e9e5f0ba712e0661a84080f93f7eada6f01dacb571d",

@@ -22,6 +22,9 @@ export const actions: Actions = {
 		}
 		
 		const result = await registerUser(parsed.data);
+		if (!result.ok && result.code === 'NAME_UNAVAILABLE') {
+			return fail(409, {...values, errors: { displayName: ['Too many users already have this name. Please choose another one.']}});
+		}
 		if (!result.ok) return fail(409, { ...values, errors: { email: ['An account already uses this email address.'] } });
 		
 		setSessionCookie(cookies, result.token, result.expiresAt);
