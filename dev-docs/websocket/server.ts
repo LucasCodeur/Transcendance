@@ -49,6 +49,7 @@ function displayConnectedClients(io) {
 }
 
 async function handleIncomingMessage(data, client, io) {
+	console.log("in handleIncomingMessage");
 
 	const parsed = sendMessageScheme.safeParse(data);
 	if (!parsed.success) {

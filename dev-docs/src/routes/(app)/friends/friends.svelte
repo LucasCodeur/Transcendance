@@ -8,6 +8,8 @@
 	import * as Bubble from "#lib/components/ui/bubble/index.ts";
  	import * as Message from "#lib/components/ui/message/index.ts";
 	import { Button } from "#lib/components/ui/button/index.ts";
+	import { sendMessageScheme } from "#lib/schemas/friend.ts";
+	import { z } from "zod" ;
 
 	interface Messages {
 		sender: string;
@@ -26,11 +28,12 @@
 	let		splitted_messages: null | Messages[][] = $state([]);
 	let		align:string = "";
 
+	let clientErrors = $state({});
 	let websocketErrors = $state({});
 	let errors = $derived({
-		...websocketErrors
+		...websocketErrors,
+		...clientErrors,
 	})
-
 
 	function toggle_chat_hidden() {
 		if (hidden === "hidden")
@@ -243,24 +246,33 @@
 		</div>
 	</Card.Root>
 
+    {#if errors.content}
+		<p class="text-red-600 m-3">Erros: {errors.content}</p>
+	{/if}
 	<form class="flex justify-between"
 		method="POST"
+		action="/AHAH"
 		use:enhance={({formData, cancel}) => {
+			const parsed = sendMessageScheme.safeParse(Object.fromEntries(formData));
+			if (!parsed.success) {
+				clientErrors = z.flattenError(parsed.error).fieldErrors;
+				cancel();
+				return ;
+			}
 	        socket.emit("send_message", {to:friendChat, content:chat_content});
 			cancel();
 			chat_content="";
+			clientErrors={};
 			return;
 		}}
 	>
-	        <Input bind:value={chat_content} class="rounded-xl w-80/100 bg-taupe-50" type="text" />
+			<input class="hidden" name="to" bind:value={friendChat} />
+	        <Input name="content" bind:value={chat_content} class="rounded-xl w-80/100 bg-taupe-50" type="text" />
 	        <Button
 	        variant="outline"
 	        type="submit">
 	                send
 	        </Button>
 	</form>
-    {#if errors.content}
-		<p class="text-red-600 m-3">Erros: {errors.content}</p>
-	{/if}
 </Card.Root>
 </div>
