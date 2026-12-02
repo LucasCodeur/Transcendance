@@ -1,0 +1,196 @@
+
+0 HEAD
+1 SOUR ExampleSoftware
+2 VERS 1.0
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 SUBM @SUB1@
+
+0 @SUB1@ SUBM
+1 NAME Freddie LaTomato
+
+0 @I1@ INDI
+1 NAME Jean /Dupont/
+2 GIVN Jean
+2 SURN Dupont
+1 NICK Juju
+1 SEX M
+1 BIRT
+2 DATE 12 MAR 1970
+2 PLAC Lyon, France
+1 FAMS @F1@
+
+0 @I2@ INDI
+1 NAME Marie /Moreau/
+2 GIVN Marie
+2 SURN Moreau
+1 SEX F
+1 BIRT
+2 DATE 18 JUN 1972
+2 PLAC Paris, France
+1 FAMS @F1@
+
+0 @I3@ INDI
+1 NAME Lucas /Dupont/
+2 GIVN Lucas
+2 SURN Dupont
+1 SEX M
+1 BIRT
+2 DATE 15 JAN 1998
+2 PLAC Lyon, France
+1 FAMC @F1@
+
+0 @I4@ INDI
+1 NAME Emma /Dupont/
+2 GIVN Emma
+2 SURN Dupont
+1 SEX F
+1 BIRT
+2 DATE 20 SEP 2001
+2 PLAC Lyon, France
+1 FAMC @F1@
+
+0 @I5@ INDI
+1 NAME Pierre /Dupont/
+2 GIVN Pierre
+2 SURN Dupont
+1 SEX M
+1 BIRT
+2 DATE 03 MAY 2005
+2 PLAC Lyon, France
+1 FAMC @F1@
+
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 CHIL @I3@
+1 CHIL @I4@
+1 CHIL @I5@
+1 MARR
+2 DATE 12 JUN 1995
+2 PLAC Lyon, France
+
+0 @I6@ INDI
+1 NAME Paul /Martin/
+2 GIVN Paul
+2 SURN Martin
+1 SEX M
+1 BIRT
+2 DATE 10 FEB 1965
+2 PLAC Marseille, France
+1 FAMS @F2@
+
+0 @I7@ INDI
+1 NAME Sophie /Bernard/
+2 GIVN Sophie
+2 SURN Bernard
+1 SEX F
+1 BIRT
+2 DATE 21 JUL 1968
+2 PLAC Nice, France
+1 FAMS @F2@
+
+0 @I8@ INDI
+1 NAME Thomas /Martin/
+2 GIVN Thomas
+2 SURN Martin
+1 SEX M
+1 BIRT
+2 DATE 14 APR 1990
+2 PLAC Marseille, France
+1 FAMC @F2@
+
+0 @I9@ INDI
+1 NAME Julie /Martin/
+2 GIVN Julie
+2 SURN Martin
+1 SEX F
+1 BIRT
+2 DATE 09 SEP 1993
+2 PLAC Marseille, France
+1 FAMC @F2@
+
+0 @I10@ INDI
+1 NAME Antoine /Martin/
+2 GIVN Antoine
+2 SURN Martin
+1 SEX M
+1 BIRT
+2 DATE 17 NOV 1997
+2 PLAC Marseille, France
+1 FAMC @F2@
+
+0 @F2@ FAM
+1 HUSB @I6@
+1 WIFE @I7@
+1 CHIL @I8@
+1 CHIL @I9@
+1 CHIL @I10@
+1 MARR
+2 DATE 20 AUG 1988
+2 PLAC Marseille, France
+
+0 @I11@ INDI
+1 NAME Michel /Durand/
+2 GIVN Michel
+2 SURN Durand
+1 SEX M
+1 BIRT
+2 DATE 11 JAN 1975
+2 PLAC Bordeaux, France
+1 FAMS @F3@
+
+0 @I12@ INDI
+1 NAME Claire /Petit/
+2 GIVN Claire
+2 SURN Petit
+1 SEX F
+1 BIRT
+2 DATE 25 DEC 1977
+2 PLAC Toulouse, France
+1 FAMS @F3@
+
+0 @I13@ INDI
+1 NAME Hugo /Durand/
+2 GIVN Hugo
+2 SURN Durand
+1 SEX M
+1 BIRT
+2 DATE 17 NOV 2000
+2 PLAC Bordeaux, France
+1 FAMC @F3@
+
+0 @I14@ INDI
+1 NAME Chloe /Durand/
+2 GIVN Chloe
+2 SURN Durand
+1 SEX F
+1 BIRT
+2 DATE 18 MAR 2003
+2 PLAC Bordeaux, France
+1 FAMC @F3@
+
+0 @I15@ INDI
+1 NAME Leo /Durand/
+2 GIVN Leo
+2 SURN Durand
+1 SEX M
+1 BIRT
+2 DATE 10 OCT 2007
+2 PLAC Bordeaux, France
+1 FAMC @F3@
+
+0 @F3@ FAM
+1 HUSB @I11@
+1 WIFE @I12@
+1 CHIL @I13@
+1 CHIL @I14@
+1 CHIL @I15@
+1 MARR
+2 DATE 15 MAY 1999
+2 PLAC Bordeaux, France
+
+0 TRLR
+
