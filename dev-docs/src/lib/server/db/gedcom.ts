@@ -130,7 +130,7 @@ export namespace geneaDB {
   }
 
   export async function getTree(treeId: String): Tree {
-	let treeDB = await genea.Tree.where({ id:treeId }).first();
+	let treeDB = await db.orm.genealogy.Tree.where({ id:treeId }).first();
 	let treeData: Tree = { header:{} };
 
 	treeData.header.id = treeDB.id;
@@ -144,7 +144,7 @@ export namespace geneaDB {
   export async function getPersons(treeId: string): Person[] {
     let persons: Person[] = [];
 
-    const personsFromDB = await genea.Person.where({
+    const personsFromDB = await db.orm.genealogy.Person.where({
       treeId: treeId,
     })
       .select(
@@ -171,7 +171,7 @@ export namespace geneaDB {
   export async function getFamilies(treeId: string): Family[] {
     let families: Family[] = [];
 
-    const partnerships = await genea.Partnership.where({
+    const partnerships = await db.orm.genealogy.Partnership.where({
       treeId: treeId,
     })
       .include("partnerLinks", (partnerLinks) =>

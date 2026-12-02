@@ -14,6 +14,7 @@
 <div class="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border">
 	<div class="flex shrink-0 items-center justify-between p-4">
 		<h2 class="font-semibold">Tree selection</h2>
+		<Button variant="ghost" href="/import">Import</Button>
 	</div>
 
 	<div class="divide-y rounded-md">
