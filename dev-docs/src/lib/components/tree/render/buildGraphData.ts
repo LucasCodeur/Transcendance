@@ -81,7 +81,7 @@ function getParentNodes(focused: Person, index: TreeIndex, depth: number): TreeN
 
 		for (const person of current)
 		{
-			// nodes fmaille
+			// nodes famille
 			const family = index.parentFamilyByChildId.get(person.gedcomId);
 			if (!family || nodeMap.has(family.gedcomId))
 				continue;
