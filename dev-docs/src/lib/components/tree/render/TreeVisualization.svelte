@@ -13,7 +13,7 @@ type Props = {
 
 let { tree, focusedIndividual, interactive }: Props = $props();
 
-let depth = $state(1);
+let depth = $state(3);
 const graph = $derived(buildGraphData(tree, focusedIndividual, depth));
 
 let width = $state(0);
@@ -49,6 +49,8 @@ function syncGraph(nodes: TreeNode[], links: TreeLink[])
 $effect(() => {
 	const nodes: TreeNode[] = graph.nodes.map((n) => ({ ...n }));
 	const links: TreeLink[] = graph.links.map((l) => ({ ...l }));
+	const linkDistances = { parent: 80, child: 80 };
+	const linkStrengths = { parent: 5, child: 3 };
 
 	for (const node of nodes)
 	{
@@ -59,12 +61,13 @@ $effect(() => {
 	}
 
 	const simulation = d3.forceSimulation<TreeNode, TreeLink>(nodes)
+		.alpha(0.3)
 		.force('link', d3.forceLink<TreeNode, TreeLink>(links)
 			.id((d) => d.id)
-			.distance((l) => (l.type === 'parent' ? 80 : 120))
-			.strength((l) => (l.type === 'parent' ? 1 : 2)))
+			.distance((l) => linkDistances[l.type])
+			.strength((l) => linkStrengths[l.type]))
 		.force('charge', d3.forceManyBody<TreeNode>()
-			.strength(-300))
+			.strength(-100))
 		.force('collide', d3.forceCollide<TreeNode>((d) => (d.type === 'person' ? 70 : 30)))
 		.force('y', d3.forceY<TreeNode>((d) => d.generation * rowGap)
 			.strength(1))
