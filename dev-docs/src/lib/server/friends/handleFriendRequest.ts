@@ -1,12 +1,21 @@
 import { friendRequestScheme } from "#lib/schemas/friend.ts";
+import type { FriendRequest } from "#lib/schemas/friend.ts";
 import { db } from "#lib/server/db/client.ts";
 import { fail } from "@sveltejs/kit";
 import { z } from "zod";
+import type { Socket } from "socket.io";
+import type { Server } from "socket.io";
+import type { LocalsUser } from "#lib/localsUser.ts";
 
 // media is used to know if the function is called
 // from the backend handling POST trough from no js or
 // from the the websocket server
-export async function handleFriendRequest(data, client, io, media, authoredUser) {
+export async function handleFriendRequest(
+	data: FriendRequest,
+	client: Socket,
+	io: Server,
+	media: "websocket" | "form",
+	authoredUser: LocalsUser) {
 	const parsed = friendRequestScheme.safeParse(data);
 	if (!parsed.success) {
 		const errObj = {errors:z.flattenError(parsed.error).fieldErrors};

@@ -5,10 +5,11 @@
 	import SelectRole from "./SelectRole.svelte";
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
-	import { changeRoleScheme, memberInviteScheme } from '#lib/schemas/orga.ts';
+	import { memberInviteScheme } from '#lib/schemas/orga.ts';
 	import { z } from "zod";
+	import type { PageProps } from "./$types";
 
-	let { data, form } = $props();
+	let { data, form }: PageProps = $props();
 
 	let webSocketErrors = $state({});
 	let clientErrors = $state<Record<string, string[] | undefined>>({});
@@ -34,7 +35,7 @@
 				<li class="flex flex-wrap justify-between items-center gap-3 py-3">
 
 					<p>
-					{#if user.name === data.me.name}
+					{#if data.me && user.name === data.me.name}
 						<span class="underline font-bold">
 							{user.name}</span> (you) are currently <span class="underline font-bold">{user.role}</span>
 					{:else}
@@ -42,7 +43,7 @@
 							{user.name}</span> is currently <span class="underline font-bold">{user.role}</span>
 					{/if}
 					</p>
-					{#if user.name !== data.me.name && ( data.me.role === "owner" )}
+					{#if data.me && (user.name !== data.me.name && ( data.me.role === "owner" ))}
 						<div class="flex gap-2">
 							{#if user.role !== "invited"}
 							<form class="flex" method="POST" action="?/changeRole" use:enhance={({formData, cancel})=>{
@@ -70,7 +71,7 @@
 		<Card.Description>Here are the trees in this organization:</Card.Description>
 	</Card.Header>
 
-	{#if data.me.role === "owner" || data.me.role === "editor"}
+	{#if data.me && (data.me.role === "owner" || data.me.role === "editor")}
 	<Card.Root class="m-4 border-4">
 		<Card.Header>
 			<Card.Title>New Tree:</Card.Title>
@@ -93,7 +94,7 @@
 
 {console.log("errors:")}
 {console.log(errors)}
-{#if data.me.role === "owner" || data.me.role === "editor"}
+{#if data.me && (data.me.role === "owner" || data.me.role === "editor")}
 <Card.Root class="mb-4">
 	<Card.Header>
 		<Card.Title>Invite members:</Card.Title>

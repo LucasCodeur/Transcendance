@@ -100,7 +100,7 @@ export const actions = {
 		if (!parsed.success)
 			return fail(400, {errors: z.flattenError(parsed.error).fieldErrors});
 
-		const userToInvite = await db.orm.public.User.where({displayName: form.newMemberName}).first();
+		const userToInvite = await db.orm.public.User.where({displayName: parsed.data.newMemberName}).first();
 		if (userToInvite === null) {
 			return fail(400, {errors: {newMemberName: "User does not exists"}});
 		}
@@ -131,7 +131,7 @@ export const actions = {
 			return fail(400, {errors: { role: "organization does not exists or you are not part of it"}});
 
 		const memberId = await getUserIdFrom(parsed.data.memberName);
-		if (!orgaId)
+		if (!memberId)
 			return fail(400, {errors: { memberName: "member does not exits"}});
 
 		const resp = await tryChangeRole(locals.user.id, orgaId, memberId, parsed.data.role);
@@ -155,7 +155,7 @@ export const actions = {
 			return fail(400, {errors: { memberName: "organization does not exists or you are not part of it"}});
 
 		const memberId = await getUserIdFrom(parsed.data.memberName);
-		if (!orgaId)
+		if (!memberId)
 			return fail(400, {errors: { memberName: "member does not exits"}});
 
 		const resp = await tryRemoveMember(locals.user.id, orgaId, memberId);

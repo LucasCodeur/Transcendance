@@ -1,9 +1,18 @@
 import { removeFriendScheme } from "#lib/schemas/friend.ts";
+import type { RemoveFriend } from "#lib/schemas/friend.ts";
 import { db } from "#lib/server/db/client.ts";
 import { fail } from "@sveltejs/kit";
 import { z } from "zod";
+import type { Socket } from "socket.io";
+import type { Server } from "socket.io";
+import type { LocalsUser } from "#lib/localsUser.ts";
 
-export async function handleFriendRemove(data, client, io, media, authoredUser) {
+export async function handleFriendRemove(
+	data: RemoveFriend,
+	client: Socket,
+	io: Server,
+	media: "websocket" | "form",
+	authoredUser: LocalsUser) {
 	const parsed = removeFriendScheme.safeParse(data);
 	if (!parsed.success) {
 		const errObj = { errors: z.flattenError(parsed.error).fieldErrors };

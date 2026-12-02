@@ -5,7 +5,16 @@ import { websocketServerAuth } from './websocketServerAuth.ts';
 import { handleFriendRequest } from '#lib/server/friends/handleFriendRequest.ts';
 import { handleFriendAcceptDeny } from '#lib/server/friends/handleFriendAcceptDeny.ts';
 import { handleFriendRemove } from '#lib/server/friends/handleFriendRemove.ts';
-import { sendMessageScheme } from "#lib/schemas/friend.ts";
+import { sendMessageScheme, type SendMessage } from "#lib/schemas/friend.ts";
+import type { Socket } from "socket.io";
+import type { LocalsUser } from "#lib/localsUser.ts";
+
+// Extend the interface
+declare module 'socket.io' {
+    interface Socket {
+        user: LocalsUser;
+    }
+}
 
 export const websocketServer = {
         name: "ahah",
@@ -14,7 +23,7 @@ export const websocketServer = {
 
 			io.use(websocketServerAuth);
 
-			io.on('connection', (client) => {
+			io.on('connection', (client: Socket) => {
 
 				displayConnectedClients(io);
 
@@ -40,7 +49,7 @@ export const websocketServer = {
 };
 
 
-function displayConnectedClients(io) {
+function displayConnectedClients(io: Server) {
 	console.log("~~~~~~~~~~~~~~~~~~~~~~");
 	for (let [id, socket] of io.of("/").sockets) {
 		console.log(`socket.user.displayName: ${socket.user.displayName}`);
@@ -48,7 +57,7 @@ function displayConnectedClients(io) {
 	console.log("~~~~~~~~~~~~~~~~~~~~~~");
 }
 
-async function handleIncomingMessage(data, client, io) {
+async function handleIncomingMessage(data: SendMessage, client: Socket, io: Server) {
 	console.log("in handleIncomingMessage");
 
 	const parsed = sendMessageScheme.safeParse(data);
@@ -69,8 +78,8 @@ async function handleIncomingMessage(data, client, io) {
 		return;
 
 	// add the message to the db
-	let time = new Date();
-	time = time.toISOString();
+	let timeAsDate: Date = new Date();
+	let time: string = timeAsDate.toISOString();
 	await db.orm.public.User.where({id: client.user.id}).update({
 		messages: (m) => m.create({
 				receiverId: userToSendMessage.id,

@@ -1,9 +1,17 @@
 import { fail } from "@sveltejs/kit";
 import { db } from "#lib/server/db/client.ts";
-import { friendAcceptDenyScheme } from "#lib/schemas/friend.ts";
+import { friendAcceptDenyScheme, FriendAcceptDeny } from "#lib/schemas/friend.ts";
 import { z } from "zod";
+import type { Socket } from "socket.io";
+import type { Server } from "socket.io";
+import type { LocalsUser } from "#lib/localsUser.ts";
 
-export async function handleFriendAcceptDeny(data, client, io, media, authoredUser) {
+export async function handleFriendAcceptDeny(
+	data: FriendAcceptDeny,
+	client: Socket, 
+	io: Server, 
+	media: "websocket" | "form", 
+	authoredUser:LocalsUser) {
 		console.log("in handleFriendAcceptDeny");
 		const parsed = friendAcceptDenyScheme.safeParse(data);
 		if (!parsed.success) {
@@ -91,7 +99,7 @@ export async function handleFriendAcceptDeny(data, client, io, media, authoredUs
 }
 
 
-function choseReturnMethodError(media, errObj, errCode, client) {
+function choseReturnMethodError(media:"websocket" | "form", errObj, errCode:Number, client) {
 	if (media === "websocket") {
 		console.log("will send an 'friend_accept_deny_error' event back to client");
 		client.emit("friend_accept_deny_error", errObj.errors);

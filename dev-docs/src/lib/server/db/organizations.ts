@@ -1,5 +1,7 @@
 import { db } from "#lib/server/db/client.ts"
 
+export type Role = "owner" | "editor" | "contributor" | "viewer" | undefined;
+
 interface CustomResponse {
 	status: boolean,
 	message: string | undefined,
@@ -73,7 +75,7 @@ export async function inviteMember(userId: string, orgaId: string) {
 	});
 }
 
-export async function tryChangeRole(callerId: string, orgaId: string, memberId: string, newRole: string) {
+export async function tryChangeRole(callerId: string, orgaId: string, memberId: string, newRole: Role) {
 	const resp: CustomResponse = {
 		status: false,
 		message: undefined,

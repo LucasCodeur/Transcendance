@@ -25,27 +25,35 @@ export async function POST({request, locals}) {
 								.first();
 		if (!friendStatus || friendStatus.type !== "accepted")
 			return Response.json({status:403, errors: 'can not get message with a non friend user'});
-		const messages1 = await db.orm.public.Message.where({
-			senderId: locals.user.id,
-			receiverId: otherId,
+
+		type ExtentdedMessage = {
+			content: string;
+    		timestamp: string;
+			sender?: string;
+			receiver?: string;
+		}
+
+		const messages1: ExtentdedMessage[] = await db.orm.public.Message.where({
+				senderId: locals.user.id,
+				receiverId: otherId,
 			}).select("timestamp", "content").all();
 		for (const message of messages1) {
 			message.sender = locals.user.displayName;
 			message.receiver = other.displayName;
 		}
 
-		const messages2 = await db.orm.public.Message.where({
-			senderId: otherId,
-			receiverId: locals.user.id,
+		const messages2: ExtentdedMessage[] = await db.orm.public.Message.where({
+				senderId: otherId,
+				receiverId: locals.user.id,
 			}).select("timestamp", "content").all();
 		for (const message of messages2) {
 			message.sender = other.displayName;
 			message.receiver = locals.user.displayName;
 		}
-		const messages = [...messages1, ...messages2];
+		const messages: ExtentdedMessage[] = [...messages1, ...messages2];
 
 		messages.sort((a,b) => {
-			return  new Date(a.timestamp) - new Date(b.timestamp);
+			return  new Date(a.timestamp).valueOf() - new Date(b.timestamp).valueOf();
 		});
 
 		console.log("messages :");
