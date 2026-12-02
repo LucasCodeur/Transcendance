@@ -79,3 +79,10 @@ export const familySchema = z.object({
 });
 
 export type Family = z.infer<typeof familySchema>;
+
+export const gedcomFileSchema = z
+  .file()
+  .min(1)
+  .refine((file) => file.name.toLowerCase().endsWith(".ged"), {
+    error: "Expected a GEDCOM (.ged) file",
+  });

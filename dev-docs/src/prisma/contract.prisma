@@ -45,16 +45,11 @@ model Person {
   resiCity	String?
   resiPost	String?
   resiCountry	String?
-  // resiFamilyGedcomIdsAsSpouse  String?
-  // resiFamilyGedcomIdsAsChild  String?
 
   medias        Media[]?
 
   partnerLinks  PartnerLink[]?
   childLinks    ChildLink[]?
-
-  familyGedcomIdsAsSpouse String[]?
-  familyGedcomIdsAsChild String[]?
 }
 
 // Partnership between individuals, including type and start/end dates

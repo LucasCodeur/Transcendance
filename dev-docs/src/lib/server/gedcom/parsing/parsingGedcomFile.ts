@@ -12,22 +12,8 @@ import type { Person, Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode, GedcomError } from "@domorium/validator";
 import type { ImportResult } from "#lib/../routes/import/+page.server.ts";
 
-let genea = db.orm.genealogy;
-
 export async function importGedcomFile(gedcomFile: FormDataEntryValue | null) {
   const fileName = gedcomFile.name;
-  if (!fileName.toLowerCase().endsWith(".ged")) {
-    return {
-      success: false,
-      kind: "input",
-      errors: [
-        {
-          code: "WRONG_EXTENSION",
-          message: "Wrong extension file: " + fileName,
-        },
-      ],
-    };
-  }
 
   const gedcomString: string | null = await gedcomFile.text();
 
@@ -38,7 +24,6 @@ export async function importGedcomFile(gedcomFile: FormDataEntryValue | null) {
 
     const gedcomErrors: string[] | undefined = validateGedcomFile(document);
     if (gedcomErrors.length > 0) {
-      console.log("gedcomErrors: ", gedcomErrors);
       return {
         success: false,
         kind: "validation",
@@ -67,12 +52,6 @@ async function parseAST(nodes: ASTNode[], fileName: string) {
   let persons: Person[] = [];
   let families: Family[] = [];
 
-  const name: string = fileName + " Family";
-
-  const tree = await genea.Tree.create({
-    name: name,
-  });
-
   while (i < max) {
     let tag = nodes[i].tokens.TAG?.value;
     let value = nodes[i].tokens.VALUE?.value;
@@ -94,10 +73,22 @@ async function parseAST(nodes: ASTNode[], fileName: string) {
     if (res && !res.success) return res;
     i++;
   }
-  res = await geneaDB.addToDB(persons, families, tree.id);
-  if (res && !res.success) return res;
 
-  await testDbToZod(persons, tree.id);
+  const name: string = fileName + " Family";
+  let treeId = "";
+
+  await db.transaction(async (tx) => {
+    let genea = tx.orm.genealogy;
+    const tree = await genea.Tree.create({
+      name: name,
+    });
+
+    res = await geneaDB.addToDB(genea, persons, families, tree.id);
+    if (res && !res.success) return res;
+    treeId = tree.id;
+  });
+
+  await testDbToZod(persons, treeId);
 }
 
 async function testDbToZod(persons: Person[], treeId: string) {

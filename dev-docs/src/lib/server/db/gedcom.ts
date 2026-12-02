@@ -1,10 +1,6 @@
 import { db } from "./client.ts";
 
-import {
-  type Person,
-  type Family,
-  familySchema,
-} from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import { type Person, type Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 
 type TreeData = {
   persons: Person[];
@@ -12,15 +8,14 @@ type TreeData = {
 };
 
 export namespace geneaDB {
-  export const genea = db.orm.genealogy;
-
   export async function addToDB(
+    genea: any,
     persons: Person,
     families: Family[],
     treeId: String,
   ) {
     for (let person of persons) {
-      await addPerson(person, treeId);
+      await addPerson(genea, person, treeId);
     }
 
     for (let family of families) {
@@ -37,7 +32,7 @@ export namespace geneaDB {
           gedcomId: family.gedcomId,
         });
 
-        await addRelations(family, treeId, partnerShip.id);
+        await addRelations(genea, family, treeId, partnerShip.id);
       }
     }
 
@@ -47,7 +42,7 @@ export namespace geneaDB {
     };
   }
 
-  export async function addPerson(person: Person, treeId: string) {
+  export async function addPerson(genea: any, person: Person, treeId: string) {
     const newPerson = await genea.Person.create({
       gedcomId: person.id,
       fullName: person.fullname,
@@ -73,6 +68,7 @@ export namespace geneaDB {
   }
 
   export async function addRelations(
+    genea: any,
     family: Family,
     treeId: String,
     partnershipId: String,

@@ -419,26 +419,6 @@
                   "kind": "scalar"
                 }
               },
-              "familyGedcomIdsAsChild": {
-                "many": {
-                  "elementNullable": false
-                },
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "familyGedcomIdsAsSpouse": {
-                "many": {
-                  "elementNullable": false
-                },
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "fullName": {
                 "nullable": true,
                 "type": {
@@ -655,12 +635,6 @@
                 },
                 "deceased": {
                   "column": "deceased"
-                },
-                "familyGedcomIdsAsChild": {
-                  "column": "familyGedcomIdsAsChild"
-                },
-                "familyGedcomIdsAsSpouse": {
-                  "column": "familyGedcomIdsAsSpouse"
                 },
                 "fullName": {
                   "column": "fullName"
@@ -2017,18 +1991,6 @@
               "uniques": []
             },
             "Person": {
-              "checks": [
-                {
-                  "expression": "array_position(\"familyGedcomIdsAsChild\", NULL) IS NULL",
-                  "name": "Person_familyGedcomIdsAsChild_elem_not_null_83aa029b",
-                  "prefix": "Person_familyGedcomIdsAsChild_elem_not_null"
-                },
-                {
-                  "expression": "array_position(\"familyGedcomIdsAsSpouse\", NULL) IS NULL",
-                  "name": "Person_familyGedcomIdsAsSpouse_elem_not_null_b9bfd709",
-                  "prefix": "Person_familyGedcomIdsAsSpouse_elem_not_null"
-                }
-              ],
               "columns": {
                 "birthAdress": {
                   "codecId": "pg/text@1",
@@ -2058,22 +2020,6 @@
                 "deceased": {
                   "codecId": "pg/bool@1",
                   "dataType": "pg/bool",
-                  "nullable": true
-                },
-                "familyGedcomIdsAsChild": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "many": {
-                    "elementNullable": false
-                  },
-                  "nullable": true
-                },
-                "familyGedcomIdsAsSpouse": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "many": {
-                    "elementNullable": false
-                  },
                   "nullable": true
                 },
                 "fullName": {
@@ -3021,7 +2967,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "1005696cacaf2ea32e27f7c853a9d9d0983de4998e62b73d98593cef10e03482"
+    "storageHash": "b05eb64fb2421b512ff30ad6db19b8062101b620cd000e5312f8b67bdf0367c5"
   },
   "execution": {
     "executionHash": "1eabe3c3d4b6d43a80371e9e5f0ba712e0661a84080f93f7eada6f01dacb571d",

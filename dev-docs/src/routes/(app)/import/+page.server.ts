@@ -1,5 +1,6 @@
 import { importGedcomFile } from "#lib/server/gedcom/parsing/parsingGedcomFile.ts";
 import { fail, error } from "@sveltejs/kit";
+import { gedcomFileSchema } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 
 import type { Actions } from "./$types";
 import type { GedcomError } from "@domorium/validator";
@@ -30,7 +31,6 @@ export const actions: Actions = {
     if (
       Number(request.headers.get("content-length") ?? 0) > MAX_GED_REQUEST_BYTES
     ) {
-      console.log("INSIDE IF ERRORS FILE TO LARGE");
       return fail(413, {
         action: "gedcom file",
         errors: { file: ["Gedcom file is too large"] },
@@ -38,25 +38,30 @@ export const actions: Actions = {
     }
 
     const data: FormData = await request.formData();
+
     const gedcomFile: FormDataEntryValue | null = data.get("file");
 
-    // if (!(gedcomFile instanceof gedcomFile) || gedcomFile.size === 0) {
-    //   return fail(400, { error: "Please select a gedcomFile." });
-    // }
-
-    let gedcomErrors: ImportResult<void> = await importGedcomFile(gedcomFile);
-    // console.log("actions gedcomErrors: ", gedcomErrors);
-    if (gedcomErrors) {
-      // console.log("server : errors: ", gedcomErrors.errors.message);
-      const messages = gedcomErrors.errors.map((error) =>
-        error.message.join("\n"),
-      );
+    const res = gedcomFileSchema.safeParse(gedcomFile);
+    if (!res.success) {
+      let messages: string[] = res.error.issues.map((issue) => issue.message);
       return fail(400, {
         errors: {
           file: messages,
         },
       });
     }
+
+    let gedcomErrors: ImportResult<void> = await importGedcomFile(gedcomFile);
+    if (gedcomErrors) {
+      const messages: string[] = [];
+      for (let error of gedcomErrors.errors) messages.push(error.message);
+      return fail(400, {
+        errors: {
+          file: messages,
+        },
+      });
+    }
+
     return { success: true };
   },
 };
