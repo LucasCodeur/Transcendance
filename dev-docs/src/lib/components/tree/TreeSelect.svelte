@@ -27,7 +27,7 @@
 					Modification allowed
 					</span>
 				{:else}
-					<span class="text-xs text-muted-foreground mr-1 rounded-md bg-yellow-200 text-yellow-500 p-1">
+					<span class="text-xs text-muted-foreground mr-1 rounded-md bg-gray-500 text-white p-1">
 					Read-only
 					</span>
 				{/if}
