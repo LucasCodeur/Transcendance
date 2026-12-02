@@ -1,8 +1,11 @@
 import { importGedcomFile } from "#lib/server/gedcom/parsing/parsingGedcomFile.ts";
-import { fail } from "@sveltejs/kit";
+import { fail, error } from "@sveltejs/kit";
+import { gedcomFileSchema } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 
 import type { Actions } from "./$types";
 import type { GedcomError } from "@domorium/validator";
+
+const MAX_GED_REQUEST_BYTES = 2 * 1024 * 1024 + 64 * 1024;
 
 export type ImportError = {
   code: string;
@@ -22,27 +25,43 @@ export type ImportResult<T> =
     };
 
 export const actions: Actions = {
-  upload: async ({ request }) => {
+  upload: async ({ request, locals }) => {
+    if (!locals.user) error(401);
+
+    if (
+      Number(request.headers.get("content-length") ?? 0) > MAX_GED_REQUEST_BYTES
+    ) {
+      return fail(413, {
+        action: "gedcom file",
+        errors: { file: ["Gedcom file is too large"] },
+      });
+    }
+
     const data: FormData = await request.formData();
+
     const gedcomFile: FormDataEntryValue | null = data.get("file");
 
-    // if (!(gedcomFile instanceof gedcomFile) || gedcomFile.size === 0) {
-    //   return fail(400, { error: "Please select a gedcomFile." });
-    // }
-
-    let gedcomErrors: ImportResult<void> = await importGedcomFile(gedcomFile);
-    console.log("actions gedcomErrors: ", gedcomErrors);
-    if (gedcomErrors) {
-      // console.log("server : errors: ", gedcomErrors.errors.message);
-      const messages = gedcomErrors.errors.map((error) =>
-        error.message.join("\n"),
-      );
+    const res = gedcomFileSchema.safeParse(gedcomFile);
+    if (!res.success) {
+      let messages: string[] = res.error.issues.map((issue) => issue.message);
       return fail(400, {
         errors: {
           file: messages,
         },
       });
     }
+
+    let gedcomErrors: ImportResult<void> = await importGedcomFile(gedcomFile);
+    if (gedcomErrors) {
+      const messages: string[] = [];
+      for (let error of gedcomErrors.errors) messages.push(error.message);
+      return fail(400, {
+        errors: {
+          file: messages,
+        },
+      });
+    }
+
     return { success: true };
   },
 };

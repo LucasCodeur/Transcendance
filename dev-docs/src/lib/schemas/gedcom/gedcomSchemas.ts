@@ -46,6 +46,7 @@ export const personSchema = z.object({
 
   id: z.string().min(1).optional(),
   gedcomId: z.string().min(1).optional(),
+
   familyAsSpouseIds: z.array(z.string()).default([]).optional(),
   familyAsChildIds: z.array(z.string()).default([]).optional(),
 
@@ -78,3 +79,10 @@ export const familySchema = z.object({
 });
 
 export type Family = z.infer<typeof familySchema>;
+
+export const gedcomFileSchema = z
+  .file()
+  .min(1)
+  .refine((file) => file.name.toLowerCase().endsWith(".ged"), {
+    error: "Expected a GEDCOM (.ged) file",
+  });
