@@ -1,5 +1,6 @@
 import { Server } from "socket.io";
 import { db } from "#lib/server/db/client.ts";
+import { z } from "zod";
 import { websocketServerAuth } from './websocketServerAuth.ts';
 import { handleFriendRequest } from '#lib/server/friends/handleFriendRequest.ts';
 import { handleFriendAcceptDeny } from '#lib/server/friends/handleFriendAcceptDeny.ts';
@@ -53,6 +54,8 @@ async function handleIncomingMessage(data, client, io) {
 	if (!parsed.success) {
 		// TODO: should send back an error here !
 		// and tell to the client if ok or if it failed
+		const errObj = { errors: z.flattenError(parsed.error).fieldErrors };
+		client.emit("new_message_error", errObj.errors);
 		return;
 	}
 
@@ -77,7 +80,7 @@ async function handleIncomingMessage(data, client, io) {
 
 	// send message to both ends !
 	// send message back to client
-	client.emit("new_message", {
+	client.emit("new_message_success", {
 		timestamp: time,
 		receiver: userToSendMessage.displayName, 
 		sender: client.user.displayName, 
@@ -86,7 +89,7 @@ async function handleIncomingMessage(data, client, io) {
 	// send message to corresponding friend !
 	for (let [id, socket] of io.of("/").sockets) {
 		if (socket.user.id === userToSendMessage.id) {
-			socket.emit("new_message", {
+			socket.emit("new_message_success", {
 				timestamp: time,
 				reciever: socket.user.displayName, 
 				sender: client.user.displayName, 

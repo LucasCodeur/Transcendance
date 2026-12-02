@@ -31,7 +31,7 @@ export const removeFriendScheme = z
 	});
 
 export const contentScheme = z.string()
-				.regex(/^[a-zA-Z0-9]+$/, 'Name must only contains A-Z and a-z letters')
+				.regex(/^.*$/, 'message must only contains A-Z and a-z letters') // change this to more permissive
 				.min(1, 'message must be at least 1 characters')
 				.max(255, 'message cannot exceed 255 characters');
 

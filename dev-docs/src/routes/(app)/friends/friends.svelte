@@ -26,6 +26,12 @@
 	let		splitted_messages: null | Messages[][] = $state([]);
 	let		align:string = "";
 
+	let websocketErrors = $state({});
+	let errors = $derived({
+		...websocketErrors
+	})
+
+
 	function toggle_chat_hidden() {
 		if (hidden === "hidden")
 			hidden = "";
@@ -73,15 +79,28 @@
 			splitted_messages.push(tmp_messages_block);
 	}
 
-	socket.on("new_message", (data) => {
-		if (data.sender === friendChat || data.receiver === friendChat) {
+	socket.on("new_message_success", (successData) => {
+		console.log("received event 'new_message_success'");
+		websocketErrors = {};
+		if (successData.sender === friendChat || successData.receiver === friendChat) {
 			if (chat) {
 				chat.scrollTo(0, chat.scrollHeight);
 			}
-			messages_data.push(data);
+			messages_data.push(successData);
 			split_messages(messages_data);
 		}
 	});
+
+	socket.on("new_message_error", (errorData) => {
+		console.log("received event 'new_message_error'");
+		websocketErrors = errorData;
+		console.log("errorData:");
+		console.log(errorData);
+		console.log("errors:");
+		console.log(errors);
+		console.log("errors.content:");
+		console.log(errors.content);
+	})
 
 	function align_to_empty() {
 		align = "";
@@ -142,6 +161,7 @@
 				class="w-80/100" 
 				variant="outline"
 				onclick={async () => {
+					errors = {};
 					handleMessages(friend);
 				}}>
 					{friend}
@@ -239,6 +259,8 @@
 	                send
 	        </Button>
 	</form>
-        
+    {#if errors.content}
+		<p class="text-red-600 m-3">Erros: {errors.content}</p>
+	{/if}
 </Card.Root>
 </div>
