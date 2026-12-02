@@ -1,5 +1,6 @@
 <script lang="ts">
 import { Button } from '#lib/components/ui/button'
+import type { Family, Person } from '#lib/schemas/gedcomSchemas.ts'
 import type {
 	Tree,
 	TreeNode,
@@ -13,6 +14,8 @@ import { buildGraphData } from '#lib/tree/graph.ts'
 import { computeSimulation } from '#lib/tree/simulation.ts';
 import { Viewport } from '#lib/tree/viewPort.svelte.ts';
 import { zoomStep } from '#lib/tree/constants.ts'
+import PersonNodeCard from './PersonNodeCard.svelte'
+import FamilyNodeCard from './FamilyNodeCard.svelte'
 
 
 type Props = {
@@ -69,22 +72,14 @@ const simulation = $derived(computeSimulation(graph, focusedIndividual.gedcomId)
 				<line x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke="#999" stroke-width="1.5" />
 			{/each}
 			{#each simulation.nodes as n (n.id)}
-				<g class="cursor-pointer" transform="translate({n.x}, {n.y})" data-node>
+				<g transform="translate({n.x}, {n.y})" data-node>
 					{#if n.type === 'person'}
-						<rect x="-55" y="-20" width="110" height="40" rx="6"
-							onclick={() => focusedIndividual = n.ref}
-							fill={n.id === focusedIndividual.gedcomId ? 'blue' : 'white'}
-							stroke="#333"/>
-						<text 
-							onclick={() => focusedIndividual = n.ref}
-							text-anchor="middle"
-							dy="0.35em"
-							font-size="12"
-							fill={ n.id === focusedIndividual.gedcomId ? 'white' : 'blue'}>
-								{n.label}
-						</text>
+						<PersonNodeCard
+							person={n.ref as Person}
+							focused={n.id === focusedIndividual.gedcomId}
+							onselect={focusOn} />
 					{:else if n.type === 'family'}
-						<circle r="5" fill="#333" />
+						<FamilyNodeCard family={n.ref as Family} />
 					{/if}
 				</g>
 			{/each}
