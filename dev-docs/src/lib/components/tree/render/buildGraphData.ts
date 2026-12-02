@@ -176,7 +176,7 @@ function getChildNodes(focused: Person, index: TreeIndex, depth: number): TreeNo
 }
 
 
-export function buildGraphData(tree: Tree, focused: Person, depth: number): graphData | any // TODO: remove any
+export function buildGraphData(tree: Tree, focused: Person, depth: number): graphData
 {
 	const index: TreeIndex = buildTreeIndex(tree); // a passer en parametre a la place de tree!! comme ca on le $derived en bueno
 

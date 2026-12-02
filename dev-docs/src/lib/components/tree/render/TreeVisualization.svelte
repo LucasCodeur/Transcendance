@@ -13,7 +13,7 @@ type Props = {
 
 let { tree, focusedIndividual, interactive }: Props = $props();
 
-let depth = $state(3);
+let depth = $state(1);
 const graph = $derived(buildGraphData(tree, focusedIndividual, depth));
 
 let width = $state(0);
@@ -61,7 +61,7 @@ $effect(() => {
 	}
 
 	const simulation = d3.forceSimulation<TreeNode, TreeLink>(nodes)
-		.alpha(0.3)
+		.alpha(.3)
 		.force('link', d3.forceLink<TreeNode, TreeLink>(links)
 			.id((d) => d.id)
 			.distance((l) => linkDistances[l.type])
