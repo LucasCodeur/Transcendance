@@ -5,7 +5,7 @@ import { gedcomFileSchema } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { Actions } from "./$types";
 import type { GedcomError } from "@domorium/validator";
 
-const MAX_GED_REQUEST_BYTES = 2 * 1024 * 1024 + 64 * 1024;
+const MAX_GED_REQUEST_BYTES = 20000000;
 
 export type ImportError = {
   code: string;

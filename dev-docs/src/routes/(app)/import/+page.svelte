@@ -2,8 +2,11 @@
   import type { PageProps } from './$types';
   import { enhance } from '$app/forms';
   import type { PageData, ActionData } from '.$types';
+  import { Input } from '#lib/components/ui/input/index.ts';
+  import { Button } from '#lib/components/ui/button'
 
-  let files = $state(null);
+  let files = $state<FileList | null>(null);
+  let uploading = $state(false);
   let { form }: { form: ActionData } = $props();
 
   let clientErrors = $state<Record<string, string[] | undefined>>({});
@@ -12,26 +15,51 @@
       ...clientErrors
   });
 
+const MAX_GED_REQUEST_BYTES = 20000000;
+
 </script>
+<div class="flex-column my-auto mx-auto">
+	<div class="flex justify-around my-auto">
+	<!-- <label for="file">Upload file:</label> -->
 
-<label for="file">Upload file:</label>
-<input type="file" id="file" bind:files />
+		<form 
+		  method="POST" 
+		  action="?/upload" 
+		  enctype="multipart/form-data"
+		  class="flex"
+		  use:enhance={() => {
+			uploading = true;
 
-{#if files && files.length > 0}
-  <p>Selected: {files[0].name} ({files[0].size} bytes)</p>
-{/if}
-
-<form 
-  method="POST" 
-  action="?/upload" 
-  enctype="multipart/form-data"
-  use:enhance
->
-  <input type="file" name="file" />
-  <button type="submit">Upload</button>
-
-</form>
-
+			return async ({ update }) => {
+				await update();
+				uploading = false;
+		  	};
+			}}
+		>
+		<Input type="file" name="file" bind:files class="mr-10" multiple/>
+			<Button type="submit" disabled={!files?.length || uploading}>
+      			{uploading ? 'Uploading...' : 'Upload file'}
+    		</Button>
+	</form>
+	</div>
+	{#if files && files.length > 0}
+		<div class="mt-2 align-center">
+			{#each Array.from(files) as file}
+				<div>
+					<li>
+						<span class="font-bold">{file.name}: </span>
+						<span class="{file.size <= MAX_GED_REQUEST_BYTES
+							? 'text-green-500'
+							: 'text-red-500'}">
+							{file.size / 1000 } MB
+						</span>
+						<span> / {MAX_GED_REQUEST_BYTES / 1000000} MB</span>
+					</li>
+				</div>
+			{/each}
+		</div>
+	{/if}
+</div>
 {#if errors.file?.length}
   <ul>
   {#each errors.file as error}
