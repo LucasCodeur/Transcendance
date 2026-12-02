@@ -20,7 +20,7 @@
 	const divorced = $derived(divorceYear !== undefined);
 
 	const label = $derived(
-		divorced ? `${marriageYear ?? '?'} – ${divorceYear}` : (marriageYear ?? '')
+		divorced ? `${marriageYear ?? '?'} - ${divorceYear}` : (marriageYear ?? '')
 	);
 </script>
 
