@@ -42,6 +42,10 @@ function focusOn(person: Person): void
 }
 
 const simulation = $derived(computeSimulation(graph, focusedIndividual.gedcomId));
+const linkStrokeColor: Record<TreeLink['type'], string> = {
+	parent: "blue",
+	child: 'green'
+}
 
 </script>
 
@@ -67,9 +71,10 @@ const simulation = $derived(computeSimulation(graph, focusedIndividual.gedcomId)
 		viewBox="{-width / 2} {-height / 2} {width} {height}"
 		{@attach viewport.attach}>
 
+
 		<g transform={viewport.transform}>
 			{#each simulation.links as l (l.key)}
-				<line x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke="#999" stroke-width="1.5" />
+				<line x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke="{ linkStrokeColor[l.type] }" stroke-width="1.5" />
 			{/each}
 			{#each simulation.nodes as n (n.id)}
 				<g transform="translate({n.x}, {n.y})" data-node>
