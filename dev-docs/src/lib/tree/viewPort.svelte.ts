@@ -79,4 +79,19 @@ export class Viewport
 	{
 		this.#selection?.transition().duration(zoomTransitionMs).call(this.#behavior.scaleBy, factor);
 	};
+
+	slideTo = (x: number, y: number): void =>
+	{
+		const selection = this.#selection;
+		if (!selection)
+			return;
+
+		const current = untrack(() => this.#transform);
+
+		selection.call(this.#behavior.transform, current.translate(x, y));
+		selection
+			.transition()
+			.duration(zoomTransitionMs)
+			.call(this.#behavior.transform, zoomIdentity.scale(current.k));
+	};
 }

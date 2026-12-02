@@ -36,8 +36,14 @@ const viewport = new Viewport();
 
 function focusOn(person: Person): void
 {
+	const node = simulation.nodes.find((n) => n.id === person.gedcomId);
+
 	focusedIndividual = person;
-	viewport.reset();
+
+	if (node)
+		viewport.slideTo(node.x, node.y);
+	else
+		viewport.reset();
 }
 
 const simulation = $derived(computeSimulation(graph, focusedIndividual.gedcomId));
