@@ -1,8 +1,16 @@
 <script lang="ts">
 import * as d3 from 'd3-force';
-import type { Tree, TreeNode, TreeLink, RenderNode, RenderLink } from '#lib/server/tree/types.ts';
 import { Button } from '#lib/components/ui/button'
-import { buildGraphData } from './buildGraphData.ts'
+import type {
+	Tree,
+	TreeNode,
+	TreeLink,
+	RenderNode,
+	RenderLink
+} from '#lib/tree/types.ts';
+
+import { buildTreeIndex } from '#lib/tree/treeIndex.ts'
+import { buildGraphData } from '#lib/tree/graph.ts'
 
 
 type Props = {
@@ -14,7 +22,8 @@ type Props = {
 let { tree, focusedIndividual, interactive }: Props = $props();
 
 let depth = $state(1);
-const graph = $derived(buildGraphData(tree, focusedIndividual, depth));
+const index = $derived(buildTreeIndex(tree));
+const graph = $derived(buildGraphData(index, focusedIndividual, depth));
 
 let width = $state(0);
 let height = $state(0);
