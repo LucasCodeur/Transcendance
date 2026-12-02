@@ -88,7 +88,8 @@ const linkStrokeColor: Record<TreeLink['type'], string> = {
 						<PersonNodeCard
 							person={n.ref as Person}
 							focused={n.id === focusedIndividual.gedcomId}
-							onselect={focusOn} />
+							onselect={focusOn}
+							onmore={() => console.log("open card edit, New component ?")}/>
 					{:else if n.type === 'family'}
 						<FamilyNodeCard family={n.ref as Family} />
 					{/if}
