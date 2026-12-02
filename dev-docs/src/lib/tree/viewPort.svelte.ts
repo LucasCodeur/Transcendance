@@ -7,6 +7,7 @@ import {
 } from 'd3-zoom';
 import { select, type Selection } from 'd3-selection';
 import 'd3-transition';
+import { untrack } from 'svelte'
 import {
 	panThreshold,
 	minZoom,
@@ -52,16 +53,17 @@ export class Viewport
 
 	attach = (svg: SVGSVGElement): (() => void) =>
 	{
+		const initial = untrack(() => this.#transform);
+
 		this.#selection = select(svg);
 		this.#selection.call(this.#behavior);
-		this.#selection.call(this.#behavior.transform, this.#transform);
+		this.#selection.call(this.#behavior.transform, initial);
 
 		return () => {
 			this.#selection?.on('.zoom', null);
 			this.#selection = null;
 		};
 	};
-
 	reset = (animate = true): void =>
 	{
 		const selection = this.#selection;

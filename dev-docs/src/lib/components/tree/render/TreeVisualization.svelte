@@ -1,6 +1,5 @@
 <script lang="ts">
 import { Button } from '#lib/components/ui/button'
-import type { Family, Person } from '#lib/schemas/gedcomSchemas.ts'
 import type {
 	Tree,
 	TreeNode,
@@ -64,6 +63,7 @@ const linkStrokeColor: Record<TreeLink['type'], string> = {
 		{:else}
 			<p class="text-red-500">[NOT INTERACTIVE]</p>
 		{/if}
+		<Button variant="outline" onclick={ () => focusOn(focusedIndividual) } }>Focus</Button>
 	</div>
 
 	<svg class="absolute inset-0 block h-full w-full touch-none select-none
