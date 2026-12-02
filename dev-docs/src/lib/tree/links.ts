@@ -26,7 +26,6 @@ export function getLinks(nodeMap: Map<string, TreeNode>): TreeLink[]
 			}
 		}
 		
-		// famille vers enfant
 		for (const childId of family.childGedcomIds)
 		{
 			if (childId != null && nodeMap.has(childId))

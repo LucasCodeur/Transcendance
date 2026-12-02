@@ -1,15 +1,14 @@
 import type {
 	TreeIndex,
 	Tree,
-	TreeNode
 } from './types'
 
 export function buildTreeIndex(tree: Tree): TreeIndex
 {
-	const personById = new Map<string, Person>(tree.persons.map((person) => [person.gedcomId, person]));
-	const familyById = new Map<string, Family>(tree.families.map((family) => [family.gedcomId, family]));
-	const parentFamilyByChildId = new Map<string, Family>();
-	const familiesByParentId = new Map<string, Family[]>();
+	const personById: Map<string, Person> = new Map<string, Person>(tree.persons.map((person) => [person.gedcomId, person]));
+	const familyById: Map<string, Family> = new Map<string, Family>(tree.families.map((family) => [family.gedcomId, family]));
+	const parentFamilyByChildId: Map<string, Family> = new Map<string, Family>();
+	const familiesByParentId: Map<string, Family[]> = new Map<string, Family[]>();
 
 	for (const family of tree.families)
 	{
@@ -25,7 +24,7 @@ export function buildTreeIndex(tree: Tree): TreeIndex
 			.filter((id): id is string => id != null);
 		for (const parentId of parentIds)
 		{
-			const families = familiesByParentId.get(parentId) ?? [];
+			const families: Families[] = familiesByParentId.get(parentId) ?? [];
 			families.push(family);
 			familiesByParentId.set(parentId, families);
 		}
