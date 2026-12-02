@@ -1,11 +1,14 @@
+export const personCardWidth = 180;
+export const personCardHeight = 56;
+
 export const siblingLevelDifference = 0.5;
 export const familyLevelDifference = 0.25;
 export const rowGap = 260;
-export const columnGap = 140;
+export const columnGap = personCardWidth + 40;
 
 // d3 forces settings
 export const fCharge = -100;
-export const fCollidePersonRadius = 70;
+export const fCollidePersonRadius = columnGap / 2;
 export const fCollideFamilyRadius = 30;
 
 // d3 simulation ticks

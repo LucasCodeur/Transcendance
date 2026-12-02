@@ -8,6 +8,7 @@ import type {
 } from './types.ts';
 import { 
 	rowGap,
+	columnGap,
 	familyLevelDifference,
 	fCharge,
 	fCollidePersonRadius,
@@ -18,7 +19,7 @@ import {
 import { seedPositions } from './seed.ts';
 
 const linkDistance: Record<TreeLink['type'], number> = {
-	parent: Math.hypot(70, familyLevelDifference * rowGap),
+	parent: Math.hypot(columnGap / 2, familyLevelDifference * rowGap),
 	child: (1 - familyLevelDifference) * rowGap
 };
 
