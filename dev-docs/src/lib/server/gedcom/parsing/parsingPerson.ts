@@ -150,15 +150,12 @@ function parseEvent(
   if (eventType === "birth") {
     person.birth.date = event.date;
     person.birth.place = event.place;
-    person.birth.address = event.address;
   } else if (eventType === "death") {
     person.death.date = event.date;
     person.death.place = event.place;
-    person.death.address = event.address;
   } else if (eventType === "burial") {
     person.burial.date = event.date;
     person.burial.place = event.place;
-    person.burial.address = event.address;
   }
 }
 
@@ -179,10 +176,8 @@ export async function parseSubmitter(node: ASTNode) {
 
     if (tag === "NAME") {
       let parts: string[] = value.split(" ");
-	  if (parts.length === 2)
-		  surname = parts[1];
-	  else if (parts.length === 1)
-		  surname = parts[0];
+      if (parts.length === 2) surname = parts[1];
+      else if (parts.length === 1) surname = parts[0];
       break;
     }
   }

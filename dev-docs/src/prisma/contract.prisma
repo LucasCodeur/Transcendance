@@ -28,12 +28,10 @@ model Person {
 
   birthDate     TimestamptzString?
   birthPlace    String?
-  birthAdress   String?
 
   deceased      Boolean?
 
   deathDate     TimestamptzString?
-  deathAddress	String? 
   deathPlace    String?
 
   occupation	String?
@@ -58,6 +56,12 @@ model Partnership {
   id              String        @id @default(cuid(2))
   treeId          String
   gedcomId        String?
+
+  marriageDate     TimestamptzString?
+  marriagePlace    String?
+
+  divorceDate     TimestamptzString?
+  divorcePlace    String?
 
   partnerLinks    PartnerLink[]
   childLinks      ChildLink[]
