@@ -1,5 +1,6 @@
 import { db } from "#prisma";
 import { familySchema } from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import { parseEvent } from "#lib/server/gedcom/parsing/parsingUtils.ts";
 
 import type { Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode } from "@domorium/validator";
@@ -26,6 +27,9 @@ export async function parseFamily(
     notes: [],
   };
 
+  // 1 DIV
+  // 2 DATE 10 OCT 1975
+  // 2 PLAC Lyon, Rhône, France
   for (let node of nodes) {
     let value = node.tokens.XREF?.value;
     let tag = node.tokens?.TAG?.value;
@@ -34,7 +38,9 @@ export async function parseFamily(
     else if (tag === "WIFE") family.wifeGedcomId = value;
     else if (tag === "CHIL") {
       family.childGedcomIds.push(value);
-    }
+    } else if (tag === "DIV") {
+      family.divorce = parseEvent(node.children);
+    } else if (tag === "MARR") family.marriage = parseEvent(node.children);
   }
 
   let errors: String = validateFamily(family);

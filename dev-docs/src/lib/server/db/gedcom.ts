@@ -26,6 +26,12 @@ export namespace geneaDB {
         partnerShip = await genea.Partnership.create({
           treeId: treeId,
           gedcomId: family.gedcomId,
+
+          marriageDate: family.marriage?.date,
+          marriagePlace: family.marriage?.place,
+
+          divorceDate: family.divorce?.date,
+          divorcePlace: family.divorce?.place,
         });
 
         await addRelations(genea, family, treeId, partnerShip.id);
@@ -188,7 +194,16 @@ export namespace geneaDB {
       .include("childLinks", (childLinks) =>
         childLinks.select("id", "personId", "partnershipId", "personGedcomId"),
       )
-      .select("id", "gedcomId")
+      .select(
+        "id",
+        "gedcomId",
+
+        "marriageDate",
+        "marriagePlace",
+
+        "divorceDate",
+        "divorcePlace",
+      )
       .all();
 
     for (let partnership of partnerships) {
@@ -206,8 +221,14 @@ export namespace geneaDB {
         childIds: [],
         childGedcomIds: [],
 
-        marriage: {},
-        divorce: {},
+        marriage: {
+          date: partnership.marriageDate,
+          place: partnership.marriagePlace,
+        },
+        divorce: {
+          date: partnership.divorceDate,
+          place: partnership.divorcePlace,
+        },
 
         sourceIds: [],
         notes: [],

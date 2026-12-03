@@ -57,6 +57,12 @@ model Partnership {
   treeId          String
   gedcomId        String?
 
+  marriageDate     TimestamptzString?
+  marriagePlace    String?
+
+  divorceDate     TimestamptzString?
+  divorcePlace    String?
+
   partnerLinks    PartnerLink[]
   childLinks      ChildLink[]
   sources	  Source[]

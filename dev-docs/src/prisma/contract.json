@@ -313,6 +313,20 @@
           },
           "Partnership": {
             "fields": {
+              "divorceDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "divorcePlace": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "gedcomId": {
                 "nullable": true,
                 "type": {
@@ -322,6 +336,20 @@
               },
               "id": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "marriageDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "marriagePlace": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -384,11 +412,23 @@
             },
             "storage": {
               "fields": {
+                "divorceDate": {
+                  "column": "divorceDate"
+                },
+                "divorcePlace": {
+                  "column": "divorcePlace"
+                },
                 "gedcomId": {
                   "column": "gedcomId"
                 },
                 "id": {
                   "column": "id"
+                },
+                "marriageDate": {
+                  "column": "marriageDate"
+                },
+                "marriagePlace": {
+                  "column": "marriagePlace"
                 },
                 "treeId": {
                   "column": "treeId"
@@ -400,13 +440,6 @@
           },
           "Person": {
             "fields": {
-              "birthAdress": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "birthDate": {
                 "nullable": true,
                 "type": {
@@ -415,13 +448,6 @@
                 }
               },
               "birthPlace": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "deathAddress": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -648,17 +674,11 @@
             },
             "storage": {
               "fields": {
-                "birthAdress": {
-                  "column": "birthAdress"
-                },
                 "birthDate": {
                   "column": "birthDate"
                 },
                 "birthPlace": {
                   "column": "birthPlace"
-                },
-                "deathAddress": {
-                  "column": "deathAddress"
                 },
                 "deathDate": {
                   "column": "deathDate"
@@ -2249,6 +2269,16 @@
             },
             "Partnership": {
               "columns": {
+                "divorceDate": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true
+                },
+                "divorcePlace": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "gedcomId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -2258,6 +2288,16 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "marriageDate": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true
+                },
+                "marriagePlace": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "treeId": {
                   "codecId": "pg/text@1",
@@ -2276,22 +2316,12 @@
             },
             "Person": {
               "columns": {
-                "birthAdress": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
                 "birthDate": {
                   "codecId": "pg/timestamptz-string@1",
                   "dataType": "pg/timestamptz",
                   "nullable": true
                 },
                 "birthPlace": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "deathAddress": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
@@ -3430,7 +3460,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "aa69add006fb4da87445ec88f32358d3ffe539508dc1d9fcdcaf7e7d31cb4c5c"
+    "storageHash": "58759f87544f206b59cabc8862c29952e1403a0a9d512f003f19335c6493e513"
   },
   "execution": {
     "executionHash": "2e4703c1db31da64d5dcda7ecd962af4be8eed459e7b7ed64eb839d71e025768",
