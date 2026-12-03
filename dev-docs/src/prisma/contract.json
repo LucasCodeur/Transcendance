@@ -1435,7 +1435,7 @@
                 }
               },
               "tag": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -2792,7 +2792,7 @@
                 "tag": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "totpLastStep": {
                   "codecId": "pg/int4@1",
@@ -2984,7 +2984,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "fb48269f822fda74fe9008851ed128fc6e5bd266b4410788b87d24ed220ea0d7"
+    "storageHash": "bef6129f6e37356f18eb19bf3a17a4caad6112c5542cbff2e42f01598459bf93"
   },
   "execution": {
     "executionHash": "1eabe3c3d4b6d43a80371e9e5f0ba712e0661a84080f93f7eada6f01dacb571d",

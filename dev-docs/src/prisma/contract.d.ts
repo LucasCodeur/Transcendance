@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'fb48269f822fda74fe9008851ed128fc6e5bd266b4410788b87d24ed220ea0d7'>;
+  StorageHashBase<'bef6129f6e37356f18eb19bf3a17a4caad6112c5542cbff2e42f01598459bf93'>;
 export type ExecutionHash =
   ExecutionHashBase<'1eabe3c3d4b6d43a80371e9e5f0ba712e0661a84080f93f7eada6f01dacb571d'>;
 export type ProfileHash =
@@ -344,7 +344,7 @@ export type FieldOutputTypes = {
       readonly email: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly passwordHash: CodecTypes['pg/text@1']['output'] | null;
-      readonly tag: CodecTypes['pg/text@1']['output'];
+      readonly tag: CodecTypes['pg/text@1']['output'] | null;
       readonly totpLastStep: CodecTypes['pg/int4@1']['output'] | null;
       readonly totpSecret: CodecTypes['pg/text@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -468,7 +468,7 @@ export type FieldInputTypes = {
       readonly email: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly passwordHash: CodecTypes['pg/text@1']['input'] | null;
-      readonly tag: CodecTypes['pg/text@1']['input'];
+      readonly tag: CodecTypes['pg/text@1']['input'] | null;
       readonly totpLastStep: CodecTypes['pg/int4@1']['input'] | null;
       readonly totpSecret: CodecTypes['pg/text@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -592,7 +592,7 @@ export type StorageColumnTypes = {
       readonly email: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly passwordHash: CodecTypes['pg/text@1']['output'] | null;
-      readonly tag: CodecTypes['pg/text@1']['output'];
+      readonly tag: CodecTypes['pg/text@1']['output'] | null;
       readonly totpLastStep: CodecTypes['pg/int4@1']['output'] | null;
       readonly totpSecret: CodecTypes['pg/text@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -716,7 +716,7 @@ export type StorageColumnInputTypes = {
       readonly email: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly passwordHash: CodecTypes['pg/text@1']['input'] | null;
-      readonly tag: CodecTypes['pg/text@1']['input'];
+      readonly tag: CodecTypes['pg/text@1']['input'] | null;
       readonly totpLastStep: CodecTypes['pg/int4@1']['input'] | null;
       readonly totpSecret: CodecTypes['pg/text@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -878,7 +878,7 @@ export namespace Models {
     email: CodecTypes['pg/text@1']['output'];
     id: CodecTypes['pg/text@1']['output'];
     passwordHash: CodecTypes['pg/text@1']['output'] | null;
-    tag: CodecTypes['pg/text@1']['output'];
+    tag: CodecTypes['pg/text@1']['output'] | null;
     totpLastStep: CodecTypes['pg/int4@1']['output'] | null;
     totpSecret: CodecTypes['pg/text@1']['output'] | null;
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -1842,7 +1842,7 @@ type ContractBase = Omit<
                 readonly tag: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly totpLastStep: {
@@ -2861,7 +2861,7 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly tag: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly totpLastStep: {

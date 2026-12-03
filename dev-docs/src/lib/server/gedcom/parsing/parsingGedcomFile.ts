@@ -98,11 +98,11 @@ async function testDbToZod(persons: Person[], treeId: string) {
   //
   // let zodPerson = await geneaDB.getPersonFromDb(person);
   // console.log("ZOD PERSON: ", zodPerson);
-  // let treeData = await geneaDB.getTree(treeId);
+  let treeData = await geneaDB.getTree(treeId);
   // console.log("TREE DATA: ", treeData);
-  // console.log("TREE DATA persons: ", treeData.persons);
+  console.log("TREE DATA persons: ", treeData.persons);
   // console.log("TREE DATA families: ", treeData.families);
-  await utilsGedcom.printTrees();
+  // await utilsGedcom.printTrees();
 }
 
 function validateGedcomFile(document: GedcomDocument): string[] {
