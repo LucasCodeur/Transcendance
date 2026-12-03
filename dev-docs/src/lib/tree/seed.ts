@@ -5,6 +5,10 @@ export function seedPositions(nodes: TreeNode[], links: TreeLink[]): void
 {
 	const parentsOfFamily: Map<string, string[]> = new Map<string, string[]>();
 	const familyOfChild: Map<string, string> = new Map<string, string>();
+
+	const childrenOfFamily: Map<string, string[]> = new Map<string, string[]>();
+	const familiesOfParent: Map<string, string[]> = new Map<string, string[]>();
+
 	const childIndex: Map<string, number> = new Map<string, number>();
 	const childCount: Map<string, number> = new Map<string, number>();
 
@@ -13,19 +17,38 @@ export function seedPositions(nodes: TreeNode[], links: TreeLink[]): void
 		const source = link.source as string;
 		const target = link.target as string;
 		if (link.type === 'parent')
+
 		{
 			const parents = parentsOfFamily.get(target) ?? [];
 			parents.push(source);
 			parentsOfFamily.set(target, parents);
+
+			const families = familiesOfParent.get(source) ?? [];
+			families.push(target);
+			familiesOfParent.set(source, families);
+
 		}
 		else if (link.type === 'child')
 		{
+			const children = childrenOfFamily.get(source) ?? [];
+			children.push(target);
+			childrenOfFamily.set(source, children);
+
 			const index = childCount.get(source) ?? 0;
+
 			childIndex.set(target, index);
 			childCount.set(source, index + 1);
+
 			familyOfChild.set(target, source);
 		}
 	}
+
+	const familyById: Map<string, Family> = new Map<string, Family>(
+		nodes
+			.filter((n): n is FamilyNode => n.type === 'family')
+			.map((n) => [n.id, n.ref])
+	);
+
 	const partnerOf = new Map<string, string>();
 	for (const parents of parentsOfFamily.values())
 	{
