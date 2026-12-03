@@ -25,7 +25,7 @@ const linkDistance: Record<TreeLink['type'], number> = {
 
 const linkStrength: Record<TreeLink['type'], number> = {
 	parent: 1,
-	child: 1
+	child: 0.5
 }
 
 function toRenderNodes(nodes: TreeNode[]): RenderNode[]
@@ -62,6 +62,10 @@ export function computeSimulation(graph: GraphData, focusId: string):
 
 	seedPositions(nodes, links);
 
+	const focusX = nodes.find((n) => n.id === focusId)?.x ?? 0;
+	for (const node of nodes)
+		node.x = (node.x ?? 0) - focusX;
+
 	for (const node of nodes)
 	{
 		node.y = node.generation * rowGap;
@@ -76,10 +80,11 @@ export function computeSimulation(graph: GraphData, focusId: string):
 		.strength((l) => linkStrength[l.type]))
 	.force('charge', d3.forceManyBody<TreeNode>().strength(fCharge))
 	.force('collide', d3.forceCollide<TreeNode>((d) => (d.type === 'person' ? fCollidePersonRadius : fCollideFamilyRadius)))
-	.force('x', d3.forceX<TreeNode>(0).strength(0.05))
-	.alpha(0.3)
+	.alpha(0.1)
 	.stop()
 	.tick(ticksPerSim);
+
+	// .force('x', d3.forceX<TreeNode>(0).strength(0.05))
 
 	return { nodes: toRenderNodes(nodes), links: toRenderLinks(links) };
 }

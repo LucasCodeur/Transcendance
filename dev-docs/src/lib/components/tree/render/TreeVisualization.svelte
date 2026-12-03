@@ -25,7 +25,7 @@ type Props = {
 
 let { tree, focusedIndividual, interactive }: Props = $props();
 
-let depth = $state(1);
+let depth = $state(3);
 const index = $derived(buildTreeIndex(tree));
 const graph = $derived(buildGraphData(index, focusedIndividual, depth));
 

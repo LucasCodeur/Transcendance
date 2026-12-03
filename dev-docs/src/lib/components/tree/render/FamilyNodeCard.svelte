@@ -2,6 +2,11 @@
 
 <script lang="ts">
 	import type { Family } from '#lib/schemas/gedcomSchema.ts';
+	import {
+		familyCardWidth,
+		familyCardHeight
+	} from '#lib/tree/constants.ts';
+
 	import { Button } from '#lib/components/ui/button';
 	import { cn } from '#lib/utils';
 
@@ -13,10 +18,10 @@
 		onmore?: (family: Family) => void;
 	};
 
-	let { family, width = 130, height = 32, onselect, onmore }: Props = $props();
+	let { family, width = familyCardWidth, height = familyCardHeight, onselect, onmore }: Props = $props();
 
 	const marriageYear = $derived(family.marriage?.date?.slice(0, 4));
-	const divorceYear = $derived(family.divorce?.place?.slice(0, 4));
+	const divorceYear = $derived(family.divorce?.date?.slice(0, 4));
 	const divorced = $derived(divorceYear !== undefined);
 
 	const label = $derived(
