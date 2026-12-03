@@ -8,7 +8,7 @@ export const genea = db.orm.genealogy;
 export namespace utilsGedcom {
   const MONTHS: Record<string, string> = {
     JAN: "01",
-    FEB: "03",
+    FEB: "02",
     MAR: "03",
     APR: "04",
     MAY: "05",

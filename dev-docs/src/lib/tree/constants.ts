@@ -6,7 +6,7 @@ export const familyCardHeight = 32;
 
 export const siblingLevelDifference = 0.5;
 export const familyLevelDifference = 0.25;
-export const rowGap = 220;
+export const rowGap = 320;
 export const columnGap = personCardWidth + 40;
 
 // d3 forces settings

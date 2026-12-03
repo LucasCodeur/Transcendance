@@ -92,16 +92,8 @@ async function parseAST(nodes: ASTNode[], fileName: string) {
 }
 
 async function testDbToZod(persons: Person[], treeId: string) {
-  // const person = await genea.Person.where({
-  //   fullName: persons[0].fullname,
-  // }).first();
-  //
-  // console.log("ZOD PERSON: ", zodPerson);
   let treeData = await geneaDB.getTree(treeId);
-  // console.log("TREE DATA: ", JSON.stringify(treeData));
-  // console.log("TREE DATA persons: ", treeData.persons);
   console.log("TREE DATA families: ", treeData.families);
-  // await utilsGedcom.printTrees();
   for (let family of treeData.families) {
     console.log("TREE DATA families marriage: ", family.marriage);
     console.log("TREE DATA families divorce: ", family.divorce);
