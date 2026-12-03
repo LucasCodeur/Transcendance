@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { userScheme } from './friend.ts';
 
+const allowedRoles = ["owner", "editor", "contributor", "viewer", "invited"] as const;
+const roleScheme = z.enum(allowedRoles);
+//export type Role = "owner" | "editor" | "contributor" | "viewer" | undefined;
+export type Role = z.infer<typeof roleScheme>;
+
 const organame = z
 	.string()
 	.regex(/^[a-zA-Z]+$/, 'organization name can only can contain only letter from a-z and A-Z')
@@ -27,8 +32,7 @@ export const orgaAcceptDenyScheme = z
 export const changeRoleScheme = z
 		.object({
 			memberName: userScheme,
-			role: z.string().trim().regex(/^(owner|editor|contributor|viewer)$/, 
-					'type must be either \'owner\', \'editor\', \'contributor\' or \'viewer\''),
+			role: roleScheme,
 		});
 
 export const removeMemberScheme = z

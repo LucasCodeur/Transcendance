@@ -10,27 +10,38 @@
 	import { Button } from "#lib/components/ui/button/index.ts";
 	import { sendMessageScheme } from "#lib/schemas/friend.ts";
 	import { z } from "zod" ;
+    import type { Socket } from 'socket.io-client';
 
 	interface Messages {
 		sender: string;
 		receiver: string;
 		date: string;
+		content: string;
 	}
 
-	let { me, friends, socket, url } = $props();
+	type MyProps = {
+		me: string;
+		friends: string[];
+		url: string;
+	}
+
+	let { me, friends, url }: MyProps = $props();
+	import { getContext } from 'svelte';
+	const socket: Socket = getContext('friendSocket');
 
 	let hidden=$state("hidden");
 	let friendChat=$state("");
 	let chat: HTMLElement | null;
-	let chat_content: null | string = $state();
+	let chat_content: string = $state("");
 
-	let		messages_data: null | Messages[] = $state([]);
-	let		splitted_messages: null | Messages[][] = $state([]);
-	let		align:string = "";
+	let		messages_data: Messages[] = $state([]);
+	let		splitted_messages: Messages[][] = $state([]);
+	let		align:"end" | "start" | undefined = $state(undefined);
 
 	let clientErrors = $state({});
 	let websocketErrors = $state({});
-	let errors = $derived({
+	// is any ok there ?
+	let errors = $derived<Record<string, string[] | undefined>>({
 		...websocketErrors,
 		...clientErrors,
 	})
@@ -60,8 +71,7 @@
 
 	// function which split message per sender group
 	// for displaying purposes
-	function split_messages(messages_data) {
-
+	function split_messages(messages_data: Messages[]) {
 		if (messages_data.length === 0)
 			return ;
 		splitted_messages = [];
@@ -82,7 +92,7 @@
 			splitted_messages.push(tmp_messages_block);
 	}
 
-	socket.on("new_message_success", (successData) => {
+	socket.on("new_message_success", (successData:Messages) => {
 		console.log("received event 'new_message_success'");
 		websocketErrors = {};
 		if (successData.sender === friendChat || successData.receiver === friendChat) {
@@ -95,25 +105,18 @@
 	});
 
 	socket.on("new_message_error", (errorData) => {
-		console.log("received event 'new_message_error'");
 		websocketErrors = errorData;
-		console.log("errorData:");
-		console.log(errorData);
-		console.log("errors:");
-		console.log(errors);
-		console.log("errors.content:");
-		console.log(errors.content);
 	})
 
 	function align_to_empty() {
-		align = "";
+		align = "start";
 	}
 	function align_to_end(){
 		align = "end";
 	}
 
-	async function handleMessages(friend) {
-		const options  = {
+	async function handleMessages(friend: string) {
+		const options: RequestInit = {
 			method:"POST",
 			credentials: "same-origin",
 			headers: {
@@ -137,6 +140,22 @@
 			console.log(`received a message from ${friendChat}`);
 		});
 	}
+
+	/*
+	async function getMessages<T>(): Promise<T> {
+		const options  = {
+			method:"POST",
+			credentials: "same-origin",
+			headers: {
+				"Content-type": "application/json",
+			},
+			body: JSON.stringify({from:me, to:friend}),
+		};
+
+		const response = await fetch(url + "/getMessages", options);
+		return await response.json() as T;
+	}
+	*/
 </script>
 
 <Card.Root class="mt-4">

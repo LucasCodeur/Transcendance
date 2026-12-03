@@ -5,8 +5,12 @@
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import QuestionMark from '@lucide/svelte/icons/question-mark';
 	import { enhance } from '$app/forms';
+    import { getContext } from "svelte";
+    import type { Socket } from "socket.io-client";
 
-	let { pending, socket } = $props();
+	let { pending } = $props();
+
+	const socket: Socket = getContext('friendSocket');
 
 </script>
 

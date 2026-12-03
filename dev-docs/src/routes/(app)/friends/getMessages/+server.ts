@@ -3,6 +3,13 @@ import { messagesRequestScheme } from '#lib/schemas/friend.ts';
 import { z } from 'zod';
 import { db } from '#lib/server/db/client.ts';
 
+export type ExtentdedMessage = {
+	content: string;
+	timestamp: string;
+	sender?: string;
+	receiver?: string;
+}
+
 export async function POST({request, locals}) {
 		console.log("locals user");
 		if (!locals.user)
@@ -25,13 +32,6 @@ export async function POST({request, locals}) {
 								.first();
 		if (!friendStatus || friendStatus.type !== "accepted")
 			return Response.json({status:403, errors: 'can not get message with a non friend user'});
-
-		type ExtentdedMessage = {
-			content: string;
-    		timestamp: string;
-			sender?: string;
-			receiver?: string;
-		}
 
 		const messages1: ExtentdedMessage[] = await db.orm.public.Message.where({
 				senderId: locals.user.id,

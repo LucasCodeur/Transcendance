@@ -1,12 +1,14 @@
 <script lang="ts">
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Label } from '#lib/components/ui/label/index.ts';
+    import { Socket } from 'socket.io-client';
+    import { getContext } from 'svelte';
 
-	let { sent, socket } = $props();
+	let { sent } = $props();
 
-	//let sent_state = $state(sent);
+	const socket: Socket = getContext('friendSocket');
 
-	socket.on("friend_request_success", async(successData) => {
+	socket.on("friend_request_success", async(successData:{friendName: string, newFriend: string}) => {
 		// only push if newFriend no in list)
 		if (sent.includes(successData.newFriend) === false) {
 			sent.push(successData.newFriend);

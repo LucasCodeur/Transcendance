@@ -4,20 +4,10 @@ import { fail} from "@sveltejs/kit";
 import { memberInviteScheme, changeRoleScheme, removeMemberScheme } from "#lib/schemas/orga.ts";
 import { z } from "zod";
 import { getOrgaIdFrom, getUserIdFrom, tryChangeRole, tryRemoveMember, tryInviteMember } from "#lib/server/db/organizations.ts";
-
-interface OrgaUser {
-	name: string,
-	role: string,
-}
-
-interface Orga {
-	me: OrgaUser | undefined,
-	name: string | undefined,
-	users: OrgaUser[],
-}
+import { type OneOrganizationData } from "./types.ts"
 
 export async function load({params, locals}) {
-	const orga_data: Orga = {
+	const orga_data: OneOrganizationData = {
 		me: undefined,
 		name:undefined,
 		users: [],
@@ -44,17 +34,6 @@ export async function load({params, locals}) {
 	const orga_members = await db.orm.public.UserOrganizations.
 		where({organizationId:orga_id}).include("user").select("role").all();
 
-
-	//console.log(`orga_id = ${orga_id}`);
-	// const second = await db.orm.public.Organization.where({name: "second_org"}).first();
-	// await db.orm.public.User.
-	// 	where({displayName: "jules"}).
-	// 	update({organizations: (orga) => orga.connect([{id: second.id}])});
-
-	// await db.orm.public.User.
-	// 	where({email: "enzo@mail.com"}).
-	// 	update({organizations: (orga) => orga.connect([{id: orga_id}])});
-
 	for (const member of orga_members){
 		if (member.user.displayName === locals.user.displayName) {
 			const me = {
@@ -69,23 +48,6 @@ export async function load({params, locals}) {
 		});
 	}
 			
-
-	// const orga_all = await db.orm.public.UserOrganizations.
-	// 	where({userId = locals.
-	/*
-	const orga_all = await db.orm.public.Organization.
-		where({name: params.orga_name}).
-		include("users").all();
-	if (orga_all.length !== 1)
-		error(404, "Not Found");
-	const orga_db = orga_all[0];
-	orga_data.name = orga_db.name;
-	console.log(orga_db);
-	for (const user of orga_db.users) {
-		console.log(`coucou: ${user.displayName}`);
-		orga_data.users.push(user.displayName);
-	}
-	*/
 	orga_data.name =  params.orga_name
 	return (orga_data);
 }
@@ -113,8 +75,6 @@ export const actions = {
 			console.log("something failed !");
 			return fail(400, {errors: {newMemberName: resp.message} });
 		}
-		// ok so here, user made a request from params.orga_name to invite friend newMemberName
-		// so, first, check if user is in the organizations
 	},
 
 	changeRole: async ({request, locals, params}) => {

@@ -7,11 +7,15 @@
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import { memberInviteScheme } from '#lib/schemas/orga.ts';
 	import { z } from "zod";
-	import type { PageProps } from "./$types";
+	import { type OneOrganizationData } from "./types.ts";
 
-	let { data, form }: PageProps = $props();
+	type Props = {
+		data: OneOrganizationData;
+		form: any;
+	}
+	let { data, form }: Props = $props();
 
-	let webSocketErrors = $state({});
+	let webSocketErrors = $state<Record<string, string[] | undefined>>({});
 	let clientErrors = $state<Record<string, string[] | undefined>>({});
 	let errors = $derived<Record<string, string[] | undefined>>({
 		...(form?.errors ?? {}),

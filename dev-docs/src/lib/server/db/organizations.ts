@@ -1,6 +1,5 @@
 import { db } from "#lib/server/db/client.ts"
-
-export type Role = "owner" | "editor" | "contributor" | "viewer" | undefined;
+import { type Role } from "#lib/schemas/orga.ts";
 
 interface CustomResponse {
 	status: boolean,
@@ -112,7 +111,7 @@ export async function getNbOwner(orgaId: string) {
 	return arr.length;
 }
 
-export async function changeRole(userId: string, orgaId: string, newRole: string) {
+export async function changeRole(userId: string, orgaId: string, newRole: Role) {
 	await db.orm.public.UserOrganizations.where({userId: userId, organizationId: orgaId}).update({
 		role: newRole,
 	});

@@ -1,18 +1,11 @@
-import { friendRequestScheme, friendAcceptDenyScheme, removeFriendScheme } from "#lib/schemas/friend.ts";
+import { friendRequestScheme, friendAcceptDenyScheme, removeFriendScheme, type FriendRequest } from "#lib/schemas/friend.ts";
 import { fail } from "@sveltejs/kit";
 import { z } from 'zod';
 import { db } from '#lib/server/db/client.ts'
 import { handleFriendRequest } from "#lib/server/friends/handleFriendRequest.ts";
+import { type FriendData } from "./types";
 
-interface FriendData {
-	me: undefined | string,
-	pending: string[],
-	friends: string[],
-	sent: string[],
-	url: string | undefined;
-}
-
-export async function load ({url, locals}){
+export async function load({url, locals}) {
 	let data: FriendData = {
 		me: undefined,
 		pending: [],
@@ -55,7 +48,7 @@ export const actions = {
 	create: async ({request, locals}) => {
 		if (!locals.user)
 			return fail(400, {errors:"not logged in!"});
-		const form = Object.fromEntries(await request.formData());
+		const form: any = Object.fromEntries(await request.formData());
 		return handleFriendRequest(form, null, null, "form", locals.user);
 	},
 

@@ -7,6 +7,10 @@
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import { z } from 'zod';
 	import { friendRequestScheme } from '#lib/schemas/friend.ts' 
+    import type { Socket } from "socket.io-client";
+    import { getContext } from "svelte";
+
+	let { form } = $props();
 
 	let webSocketErrors = $state({});
 	let clientErrors = $state<Record<string, string[] | undefined>>({});
@@ -25,14 +29,14 @@
 
 	let inputFriend = $state("");
 
-	let { form, socket } = $props();
+	const socket: Socket = getContext('friendSocket');
 
-	socket.on("friend_request_error", async(errorData) => {
+	socket.on("friend_request_error", async(errorData: {friendName: string[] | string | undefined}) => {
 		webSocketSuccess = {};
 		webSocketErrors = errorData;
 	})
 
-	socket.on("friend_request_success", async(successData) => {
+	socket.on("friend_request_success", async(successData: {friendName: string, newFriend: string}) => {
 		inputFriend = "";
 		webSocketErrors = {};
 		webSocketSuccess = successData;

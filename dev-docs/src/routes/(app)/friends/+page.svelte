@@ -1,22 +1,20 @@
 <script lang="ts">
-	import { Button } from "#lib/components/ui/button/index.ts";
 	import Friends from "./friends.svelte"
 	import AddFriends from "./addFriends.svelte"
 	import Pending from "./pending.svelte"
 	import Sent from "./sent.svelte"
+	import { type FriendData } from "./types"
 
 	import { io } from 'socket.io-client';
 
-	interface Friend {
-		pending: string[],
-		friends: string[],
-		sent: string[],
-	}
 
 	import type { PageProps } from './$types';
+
 	let { data, form }: PageProps = $props();
 
-	const	socket = $state(io());
+	import { setContext } from "svelte";
+	const	socket = io();
+	setContext('friendSocket', socket);
 
 	// A PROBLEM HERE, if it goes not through
 	// websocket, forced to refresh to have updated data
@@ -25,7 +23,7 @@
 	// friendData with websocket or button,
 	// or it does not get rendered...
 	// no clue how to solve this 
-	let friendData = $state(data);
+	let friendData: FriendData = $state(data);
 
 	socket.on("pending_friend_request_success", (successData) => {
 		if (friendData.pending.includes(successData.newFriend) === false) {
@@ -59,16 +57,18 @@
 	function removeElem(arr: string[], elem: string) {
 		const index = arr.indexOf(elem);
 		if (index > -1) {
-			arr.splice(elem, 1);
+			arr.splice(index, 1);
 		}
 	}
 </script>
 
 
-<Pending class="mb-3" socket={socket} pending={friendData.pending}/>
+<Pending pending={friendData.pending}/>
 
-<Friends class="mt-3 mb-3" me={data.me} url={data.url} socket={socket} friends={friendData.friends} />
+{#if data.me && data.url}
+<Friends me={data.me} url={data.url} friends={friendData.friends} />
+{/if}
 
-<Sent socket={socket} sent={friendData.sent} />
+<Sent sent={friendData.sent} />
 
-<AddFriends form={form} socket={socket}/>
+<AddFriends form={form}/>

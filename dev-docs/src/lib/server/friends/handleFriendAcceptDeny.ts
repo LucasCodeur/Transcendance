@@ -1,21 +1,29 @@
 import { fail } from "@sveltejs/kit";
 import { db } from "#lib/server/db/client.ts";
-import { friendAcceptDenyScheme, FriendAcceptDeny } from "#lib/schemas/friend.ts";
+import { friendAcceptDenyScheme } from "#lib/schemas/friend.ts";
+import type {  FriendAcceptDeny } from "#lib/schemas/friend.ts";
 import { z } from "zod";
 import type { Socket } from "socket.io";
 import type { Server } from "socket.io";
 import type { LocalsUser } from "#lib/localsUser.ts";
 
+type ErrObj = {
+	errors: {
+		type?: string[] | string | undefined,
+		friend?: string[] | string | undefined,
+	};
+}
+
 export async function handleFriendAcceptDeny(
 	data: FriendAcceptDeny,
-	client: Socket, 
-	io: Server, 
+	client: Socket | null, 
+	io: Server | null, 
 	media: "websocket" | "form", 
 	authoredUser:LocalsUser) {
 		console.log("in handleFriendAcceptDeny");
 		const parsed = friendAcceptDenyScheme.safeParse(data);
 		if (!parsed.success) {
-			const errObj = { errors: z.flattenError(parsed.error).fieldErrors };
+			const errObj: ErrObj = { errors: z.flattenError(parsed.error).fieldErrors };
 			return choseReturnMethodError(media, errObj, 400, client);
 		}
 
@@ -23,7 +31,7 @@ export async function handleFriendAcceptDeny(
 		// retrieving user 
 		const userToAccept = await db.orm.public.User.where({displayName: parsed.data.friend}).first();
 		if (userToAccept === null) {
-			const errObj = { errors: { friend: "user to accept not found" } };
+			const errObj: ErrObj = { errors: { friend: "user to accept not found" } };
 			return choseReturnMethodError(media, errObj, 400, client);
 		}
 
@@ -33,7 +41,7 @@ export async function handleFriendAcceptDeny(
 						.where({userId: userToAccept.id})
 						.first();
 		if (matchingPendingRequest === null) {
-			const errObj = {errors: { friend: `${userToAccept.displayName} did not sent a request`}};
+			const errObj: ErrObj = {errors: { friend: `${userToAccept.displayName} did not sent a request`}};
 			return choseReturnMethodError(media, errObj, 400, client);
 		}
 
@@ -55,7 +63,7 @@ export async function handleFriendAcceptDeny(
 				.where({userId: authoredUser.id})
 				.update({type:"accepted"});
 
-			if ( media === "websocket") {
+			if ( media === "websocket" && client && io) {
 
 				client.emit("friend_accept_deny_success", {
 					type: 'accept',
@@ -80,7 +88,7 @@ export async function handleFriendAcceptDeny(
 						.where({userId: userToAccept.id})
 						.delete();
 
-			if (media === "websocket") {
+			if (media === "websocket" && client && io) {
 				client.emit("friend_accept_deny_success", {
 					type: 'deny',
 					friendName: userToAccept.displayName,
@@ -99,8 +107,8 @@ export async function handleFriendAcceptDeny(
 }
 
 
-function choseReturnMethodError(media:"websocket" | "form", errObj, errCode:Number, client) {
-	if (media === "websocket") {
+function choseReturnMethodError(media:"websocket" | "form", errObj: ErrObj, errCode: number, client: Socket | null) {
+	if (media === "websocket" && client) {
 		console.log("will send an 'friend_accept_deny_error' event back to client");
 		client.emit("friend_accept_deny_error", errObj.errors);
 		return ;
