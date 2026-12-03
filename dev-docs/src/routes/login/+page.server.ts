@@ -12,7 +12,8 @@ const OAUTH_ERRORS: Record<string, string> = {
 	oauth_cancelled: 'Login cancelled',
 	oauth_failed: 'The provider could not be reached. Please try again.',
 	email_missing: 'Your provider account has no verified email address.',
-	email_taken: 'An account already uses this email. Log in with your password, then link this provider from your account page.'
+	email_taken: 'An account already uses this email. Log in with your password, then link this provider from your account page.',
+	name_unavailable: 'Too many users already have the name of your provider account. Register with another name, then link this provider from your account page.'
 }
 
 export const load: PageServerLoad = ({ locals, url }) => {

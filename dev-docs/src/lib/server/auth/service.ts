@@ -1,11 +1,11 @@
 import type { LoginInput, RegisterInput } from '#lib/schemas/auth.js';
-import { createUser, findUserByEmail, isUniqueViolation } from '#lib/server/db/users.js';
+import { NameUnavailableError, createUser, findUserByEmail, isUniqueViolation } from '#lib/server/db/users.js';
 import { getDummyHash, hashPassword, verifyPassword } from './password.js';
 import { createSession, startSession } from './session.js';
 
 type AuthSuccess = { ok: true; token: string; expiresAt: Date, totpRequired: boolean };
 
-export type RegisterResult = AuthSuccess | { ok: false; code: 'EMAIL_TAKEN' };
+export type RegisterResult = AuthSuccess | { ok: false; code: 'EMAIL_TAKEN' | 'NAME_UNAVAILABLE' };
 export type LoginResult = AuthSuccess | { ok: false; code: 'INVALID_CREDENTIALS' };
 
 export async function registerUser(input: RegisterInput): Promise<RegisterResult> {
@@ -19,6 +19,8 @@ export async function registerUser(input: RegisterInput): Promise<RegisterResult
 			passwordHash: await hashPassword(input.password)
 		});
 	} catch (error) {
+		if (error instanceof NameUnavailableError)
+			return { ok: false, code: 'NAME_UNAVAILABLE' };
 		if (isUniqueViolation(error)) return {ok: false, code: 'EMAIL_TAKEN'}; // change for confirmation email
 		throw error;
 	}

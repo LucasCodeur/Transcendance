@@ -1,9 +1,10 @@
 import { error, fail, redirect } from '@sveltejs/kit';
+import { formatHandle } from '#lib/handle.ts';
 import { z } from 'zod';
 import { profileSchema } from '#lib/schemas/account.ts';
 import { AVATAR_MAX_BYTES, avatarSchema } from '#lib/schemas/avatar.ts';
 import { OAUTH_PROVIDER_LABELS, oauthProviderSchema } from '#lib/schemas/oauth.ts'; 
-import { removeAvatar, updateAvatar, updateProfile } from '#lib/server/account/service.ts';
+import { getProfileBio, removeAvatar, updateAvatar, updateProfile } from '#lib/server/account/service.ts';
 import { beginOAuthFlow } from '#lib/server/auth/oauth-flow.ts';
 import { getLoginMethods, unlinkOAuthAccount } from '#lib/server/auth/oauth.ts';
 import type {Actions, PageServerLoad } from './$types';
@@ -34,11 +35,13 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const loginMethods = await getLoginMethods(locals.user.id);
 	const code = url.searchParams.get('error');
 	const parsed = oauthProviderSchema.safeParse(url.searchParams.get('linked'));
+	const bio = await getProfileBio(locals.user.id);
 
 	return {
 		loginMethods,
 		message: code ? (ACCOUNT_MESSAGES[code] ?? null) : null,
-		linked: parsed.data ?? null
+		linked: parsed.data ?? null,
+		bio
 	};
 }
 
@@ -48,12 +51,22 @@ export const actions: Actions = {
 
 		const form = Object.fromEntries(await request.formData());
 		const displayName = String(form.displayName ?? ''); 
+		const bio = String(form.bio ?? '');
 		const parsed = profileSchema.safeParse(form);
 
-		if (!parsed.success) return fail(400, { action: 'profile', displayName, errors: z.flattenError(parsed.error).fieldErrors });
+		if (!parsed.success) return fail(400, { action: 'profile', displayName, bio, errors: z.flattenError(parsed.error).fieldErrors });
 		
-		await updateProfile(locals.user.id, parsed.data);
+		const result = await updateProfile(locals.user.id, locals.user.tag, parsed.data);
+
+		if (!result.ok)
+			return fail(409, { action: 'profile', displayName, bio, errors: {
+				displayName: ['Too many users already have this name. Please choose another one.']
+			}})
 		
+		if (result.tag !== locals.user.tag) {
+			const taken = formatHandle({ displayName: parsed.data.displayName, tag: locals.user.tag });
+			return { action: 'profile', message: `Profile updated. ${taken} was already taken, so your tag is now #${result.tag}.` };
+		}
 		return { action: 'profile', message: 'Profile updated.'};
 	},
 	avatar: async ({ request, locals }) => {

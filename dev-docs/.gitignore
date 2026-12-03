@@ -27,6 +27,7 @@ vite.config.ts.timestamp-*
 
 # prisma
 prisma-8.md
+migrations/
 .gitattributes
 
 # others
@@ -34,3 +35,4 @@ prisma-8.md
 *.log
 node_modules/
 dist/
+
