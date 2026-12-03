@@ -251,8 +251,9 @@ export namespace geneaDB {
     res.birth.place = person.birthPlace;
     res.birth.address = person.birthAdress;
 
-    res.death.address = person.deathDate;
-    res.death.place = person.deathDate;
+    res.death.date = person.deathDate;
+    res.death.place = person.deathPlace;
+    res.death.address = person.deathAddress;
 
     return res;
   }

@@ -96,7 +96,6 @@ async function testDbToZod(persons: Person[], treeId: string) {
   //   fullName: persons[0].fullname,
   // }).first();
   //
-  // let zodPerson = await geneaDB.getPersonFromDb(person);
   // console.log("ZOD PERSON: ", zodPerson);
   let treeData = await geneaDB.getTree(treeId);
   // console.log("TREE DATA: ", treeData);
