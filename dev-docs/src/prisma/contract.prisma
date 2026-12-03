@@ -1,6 +1,6 @@
-// use prisma-8
-namespace genealogy {
+// use prisma-8 namespace genealogy
 
+namespace genealogy {
 // Family tree belonging to an organization
 model Tree {
   id      String   @id @default(cuid(2))
@@ -33,6 +33,7 @@ model Person {
   deceased      Boolean?
 
   deathDate     TimestamptzString?
+  deathAddress	String? 
   deathPlace    String?
 
   occupation	String?
@@ -60,6 +61,7 @@ model Partnership {
 
   partnerLinks    PartnerLink[]
   childLinks      ChildLink[]
+  sources	  Source[]
 }
 
 // Links a person to a partnership
@@ -94,6 +96,38 @@ model Media {
   id              String @id @default(cuid(2))
   personId        String
   person          Person @relation(fields: [personId], references: [id])
+}
+
+model Source {
+  id		String @id @default(cuid(2))
+  treeId        String
+  gedcomId	String
+  
+  title		String?
+  author	String?
+  callNumber	String?
+
+  partnershipId   String
+  partnerShip     Partnership @relation(fields: [partnershipId], references: [id])
+
+  Repositories	Repository[]
+}
+
+model Repository {
+  id		String @id @default(cuid(2))
+  treeId        String
+  gedcomId	String
+
+  name		String?
+  address	String?
+  city		String?
+  zipCode	String?
+  country	String?
+
+  website	String?
+
+  sourceId	String
+  source	Source	@relation(fields: [sourceId], references: [id])
 }
 
 }
