@@ -1,8 +1,7 @@
 import { db } from "./client.ts";
-import type { Tree, TreeHeader } from '#lib/server/tree/types.ts'
+import type { Tree, TreeHeader } from "#lib/server/tree/types.ts";
 
 import { type Person, type Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
-
 
 export namespace geneaDB {
   export async function addToDB(
@@ -51,12 +50,11 @@ export namespace geneaDB {
 
       birthDate: dateOrNull(person.birth?.date),
       birthPlace: person.birth?.place ?? null,
-      birthAdress: person.birth?.address ?? null,
 
       deceased: person.deceased ?? false,
 
       deathDate: dateOrNull(person.death?.date),
-      deathPlace: person.death?.place ?? null,
+      deathPlace: person.death?.place,
 
       treeId: treeId,
     });
@@ -130,11 +128,11 @@ export namespace geneaDB {
   }
 
   export async function getTree(treeId: String): Tree {
-	let treeDB = await db.orm.genealogy.Tree.where({ id:treeId }).first();
-	let treeData: Tree = { header:{} };
+    let treeDB = await db.orm.genealogy.Tree.where({ id: treeId }).first();
+    let treeData: Tree = { header: {} };
 
-	treeData.header.id = treeDB.id;
-	treeData.header.name = treeDB.name;
+    treeData.header.id = treeDB.id;
+    treeData.header.name = treeDB.name;
     treeData.persons = await getPersons(treeId);
     treeData.families = await getFamilies(treeId);
 
@@ -150,14 +148,18 @@ export namespace geneaDB {
       .select(
         "id",
         "gedcomId",
+
         "givenName",
         "surName",
         "fullName",
+
         "gender",
+
         "birthDate",
         "birthPlace",
-        "birthAdress",
+
         "deceased",
+
         "deathDate",
         "deathPlace",
       )
@@ -249,11 +251,9 @@ export namespace geneaDB {
 
     res.birth.date = person.birthDate;
     res.birth.place = person.birthPlace;
-    res.birth.address = person.birthAdress;
 
     res.death.date = person.deathDate;
     res.death.place = person.deathPlace;
-    res.death.address = person.deathAddress;
 
     return res;
   }

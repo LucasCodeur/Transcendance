@@ -28,12 +28,10 @@ model Person {
 
   birthDate     TimestamptzString?
   birthPlace    String?
-  birthAdress   String?
 
   deceased      Boolean?
 
   deathDate     TimestamptzString?
-  deathAddress	String? 
   deathPlace    String?
 
   occupation	String?
