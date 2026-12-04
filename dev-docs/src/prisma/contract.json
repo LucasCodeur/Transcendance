@@ -713,9 +713,32 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "organizationId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
+              "organization": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organizationId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Organization",
+                  "namespace": "public"
+                }
+              },
               "persons": {
                 "cardinality": "1:N",
                 "on": {
@@ -739,6 +762,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "organizationId": {
+                  "column": "organizationId"
                 }
               },
               "namespaceId": "genealogy",
@@ -1199,6 +1225,21 @@
               }
             },
             "relations": {
+              "trees": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "organizationId"
+                  ]
+                },
+                "to": {
+                  "model": "Tree",
+                  "namespace": "genealogy"
+                }
+              },
               "users": {
                 "cardinality": "N:M",
                 "on": {
@@ -2181,10 +2222,44 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "organizationId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Tree_organizationId_idx_2e17ef41"
+                  },
+                  "source": {
+                    "columns": [
+                      "organizationId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Tree"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Organization"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "organizationId"
+                  ],
+                  "name": "Tree_organizationId_idx_2e17ef41",
+                  "prefix": "Tree_organizationId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2989,7 +3064,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "cae6dbf1b30e90cd326147641c12be1c312e63ac6a57a9f69aa838c4e9a9fd02"
+    "storageHash": "cb3442587eca0c0f32200bd26bfaa225a1e30d5670fb8ec94a1ac5a7f4c8cb14"
   },
   "execution": {
     "executionHash": "1eabe3c3d4b6d43a80371e9e5f0ba712e0661a84080f93f7eada6f01dacb571d",

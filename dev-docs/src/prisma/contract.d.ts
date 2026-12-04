@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'cae6dbf1b30e90cd326147641c12be1c312e63ac6a57a9f69aa838c4e9a9fd02'>;
+  StorageHashBase<'cb3442587eca0c0f32200bd26bfaa225a1e30d5670fb8ec94a1ac5a7f4c8cb14'>;
 export type ExecutionHash =
   ExecutionHashBase<'1eabe3c3d4b6d43a80371e9e5f0ba712e0661a84080f93f7eada6f01dacb571d'>;
 export type ProfileHash =
@@ -286,6 +286,7 @@ export type FieldOutputTypes = {
     readonly Tree: {
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
+      readonly organizationId: CodecTypes['pg/text@1']['output'];
     };
   };
   readonly public: {
@@ -410,6 +411,7 @@ export type FieldInputTypes = {
     readonly Tree: {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
+      readonly organizationId: CodecTypes['pg/text@1']['input'];
     };
   };
   readonly public: {
@@ -534,6 +536,7 @@ export type StorageColumnTypes = {
     readonly Tree: {
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
+      readonly organizationId: CodecTypes['pg/text@1']['output'];
     };
   };
   readonly public: {
@@ -658,6 +661,7 @@ export type StorageColumnInputTypes = {
     readonly Tree: {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
+      readonly organizationId: CodecTypes['pg/text@1']['input'];
     };
   };
   readonly public: {
@@ -798,8 +802,10 @@ export namespace Models {
   export type genealogy_Tree = {
     id: CodecTypes['pg/text@1']['output'];
     name: CodecTypes['pg/text@1']['output'];
+    organizationId: CodecTypes['pg/text@1']['output'];
+    organization: public_Organization;
     persons: genealogy_Person[];
-    readonly [RelationKeys]?: 'persons';
+    readonly [RelationKeys]?: 'organization' | 'persons';
   };
   export type public_Conversation = {
     id: CodecTypes['pg/text@1']['output'];
@@ -850,8 +856,9 @@ export namespace Models {
   export type public_Organization = {
     id: CodecTypes['pg/text@1']['output'];
     name: CodecTypes['pg/text@1']['output'];
+    trees: genealogy_Tree[];
     users: public_User[];
-    readonly [RelationKeys]?: 'users';
+    readonly [RelationKeys]?: 'trees' | 'users';
   };
   export type public_RecoveryCode = {
     codeHash: CodecTypes['pg/text@1']['output'];
@@ -1356,11 +1363,37 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly organizationId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Tree_organizationId_idx_2e17ef41';
+                  readonly prefix: 'Tree_organizationId_idx';
+                  readonly columns: readonly ['organizationId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'genealogy' & NamespaceId;
+                    readonly tableName: 'Tree';
+                    readonly columns: readonly ['organizationId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Organization';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
           };
         };
@@ -2428,8 +2461,24 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly organizationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
             };
             readonly relations: {
+              readonly organization: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Organization';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['organizationId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly persons: {
                 readonly to: {
                   readonly namespace: 'genealogy' & NamespaceId;
@@ -2448,6 +2497,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
+                readonly organizationId: { readonly column: 'organizationId' };
               };
             };
           };
@@ -2706,6 +2756,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly trees: {
+                readonly to: {
+                  readonly namespace: 'genealogy' & NamespaceId;
+                  readonly model: 'Tree';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['organizationId'];
+                };
+              };
               readonly users: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:M';
