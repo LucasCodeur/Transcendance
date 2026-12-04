@@ -25,11 +25,13 @@ export namespace utilsGedcom {
     let newDate: string = "";
     let parts: string[] = date.split(" ");
 
-    if (parts[0].length === 1) parts[0] = "0" + parts[0];
+    if (parts.length === 3) {
+      if (parts[0].length === 2) parts[0] = "0" + parts[0];
 
-    let month: string = MONTHS[parts[1]];
+      let month: string = MONTHS[parts[1]];
 
-    newDate = parts[2] + "-" + month + "-" + parts[0];
+      newDate = parts[2] + "-" + month + "-" + parts[0];
+    } else if (parts.length === 1) newDate = parts[0];
 
     return newDate;
   }
@@ -90,6 +92,11 @@ export namespace utilsGedcom {
     return node.tokens.XREF?.value;
   }
 
+  export async function printByPerson(person) {
+    console.log("PRINT BY PERSON");
+    console.log(person);
+  }
+
   export async function printTrees() {
     const trees = await genea.Tree.select("name")
       .include("persons", (persons) =>
@@ -109,7 +116,6 @@ export namespace utilsGedcom {
 
             "birthDate",
             "birthPlace",
-            "birthAdress",
 
             "deceased",
             "deathDate",
@@ -171,7 +177,6 @@ export namespace utilsGedcom {
 
     console.log("Birth date: ", person.birthDate);
     console.log("Birth place: ", person.birthPlace);
-    console.log("Birth address: ", person.birthAdress);
 
     console.log("Dead: ", person.deceased === true ? "Yes" : "No");
 

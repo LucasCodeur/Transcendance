@@ -55,9 +55,12 @@ async function parseAST(nodes: ASTNode[], fileName: string) {
   while (i < max) {
     let tag = nodes[i].tokens.TAG?.value;
     let value = nodes[i].tokens.VALUE?.value;
+    console.log("tag: ", tag);
+    console.log("value: ", value);
     switch (tag) {
       default:
         if (res != undefined && !res.success) return res;
+        break;
       // case "SUBM":
       //   console.log("SUBM CASE tag : ", tag, " VALUE: ", value);
       //   res = await parseSubmitter(nodes[i]);
@@ -70,7 +73,9 @@ async function parseAST(nodes: ASTNode[], fileName: string) {
         res = await parseFamily(nodes[i], families, value);
         break;
     }
-    if (res && !res.success) return res;
+    if (res && !res.success) {
+      return res;
+    }
     i++;
   }
 
@@ -92,20 +97,27 @@ async function parseAST(nodes: ASTNode[], fileName: string) {
 }
 
 async function testDbToZod(persons: Person[], treeId: string) {
-  // const person = await genea.Person.where({
-  //   fullName: persons[0].fullname,
-  // }).first();
-  //
+  console.log("persons: ", persons);
+  let genea = db.orm.genealogy;
+  const person = await genea.Person.where({
+    fullName: persons[2].fullname,
+  })
+    .include("partnerLinks")
+    .include("childLinks")
+    .first();
+
   // console.log("ZOD PERSON: ", zodPerson);
-  let treeData = await geneaDB.getTree(treeId);
-  // console.log("TREE DATA: ", JSON.stringify(treeData));
+  // let treeData = await geneaDB.getTree(treeId);
+  // console.log("TREE DATA: ", treeData);
   // console.log("TREE DATA persons: ", treeData.persons);
-  console.log("TREE DATA families: ", treeData.families);
+  // console.log("TREE DATA families: ", treeData.families);
   // await utilsGedcom.printTrees();
-  for (let family of treeData.families) {
-    console.log("TREE DATA families marriage: ", family.marriage);
-    console.log("TREE DATA families divorce: ", family.divorce);
-  }
+  // for (let family of treeData.families) {
+  //   console.log("TREE DATA families marriage: ", family.marriage);
+  //   console.log("TREE DATA families divorce: ", family.divorce);
+  // }
+
+  await utilsGedcom.printByPerson(person);
 }
 
 function validateGedcomFile(document: GedcomDocument): string[] {
