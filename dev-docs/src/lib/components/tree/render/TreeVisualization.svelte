@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Button } from '#lib/components/ui/button';
-	import { Crosshair, UserPlus, Pencil, Baby } from '@lucide/svelte';
+	import { Crosshair, UserPlus, Pencil, Baby, ArrowLeft } from '@lucide/svelte';
 	import type { Tree, TreeLink } from '#lib/tree/types.ts';
 	import type { Person, Family } from '#lib/schemas/gedcom/gedcomSchemas.ts';
 	import { buildTreeIndex } from '#lib/tree/treeIndex.ts';
@@ -36,8 +36,14 @@
 		child: 'green'
 	};
 
+	let lastFocused = $state<Person | null>(null);
+
 	function focusOn(person: Person): void {
 		const node = simulation.nodes.find((n) => n.id === person.gedcomId);
+		if (lastFocused === person)
+			lastFocused = null
+		else
+			lastFocused = focusedIndividual;
 		focusedIndividual = person;
 		if (node) viewport.slideTo(node.x, node.y);
 		else viewport.reset();
@@ -48,12 +54,10 @@
 	const paletteNode = $derived(simulation.nodes.find((n) => n.id === paletteNodeId));
 
 	const palettePosition = $derived(
-		paletteNode
-			? {
-					x: width / 2 + viewport.x + viewport.k * paletteNode.x,
-					y: height / 2 + viewport.y + viewport.k * paletteNode.y
-			}
-			: null
+		paletteNode ? {
+				x: width / 2 + viewport.x + viewport.k * paletteNode.x,
+				y: height / 2 + viewport.y + viewport.k * paletteNode.y
+		} : null
 	);
 
 	const paletteInner = $derived(viewport.k * (personCardWidth / 2) + 20);
@@ -97,6 +101,9 @@
 			<span class="text-sm">Depth {depth}</span>
 			<Button variant="outline" size="sm" onclick={() => (depth += 1)}>+</Button>
 			<Button variant="outline" size="sm" onclick={() => (depth = Math.max(1, depth - 1))}>-</Button>
+			{#if lastFocused}
+				<Button variant="outline" size="sm" onclick={() => focusOn(lastFocused)}><ArrowLeft/></Button>
+			{/if}
 		{:else}
 			<p class="text-red-500">NOT INTERACTIVE</p>
 		{/if}
