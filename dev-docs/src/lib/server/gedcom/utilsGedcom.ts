@@ -24,6 +24,9 @@ export namespace utilsGedcom {
   export function formatDate(date: string): string {
     let newDate: string = "";
     let parts: string[] = date.split(" ");
+
+    if (parts[0].length === 1) parts[0] = "0" + parts[0];
+
     let month: string = MONTHS[parts[1]];
 
     newDate = parts[2] + "-" + month + "-" + parts[0];
