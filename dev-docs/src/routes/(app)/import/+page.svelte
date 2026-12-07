@@ -4,10 +4,11 @@
   import type { PageData, ActionData } from '.$types';
   import { Input } from '#lib/components/ui/input/index.ts';
   import { Button } from '#lib/components/ui/button'
+  import SelectOrga from "./SelectOrga.svelte";
 
   let files = $state<FileList | null>(null);
   let uploading = $state(false);
-  let { form }: { form: ActionData } = $props();
+  let { data, form }: { form: ActionData } = $props();
 
   let clientErrors = $state<Record<string, string[] | undefined>>({});
   const errors = $derived<Record<string, string[] | undefined>>({
@@ -18,6 +19,9 @@
 const MAX_GED_REQUEST_BYTES = 20000000;
 
 </script>
+
+{console.log("Data:")}
+{console.log(data.orgaData)}
 <div class="flex-column my-auto mx-auto">
 	<div class="flex justify-around my-auto">
 	<!-- <label for="file">Upload file:</label> -->
@@ -26,7 +30,7 @@ const MAX_GED_REQUEST_BYTES = 20000000;
 		  method="POST" 
 		  action="?/upload" 
 		  enctype="multipart/form-data"
-		  class="flex"
+		  class="flex flex-col gap-3"
 		  use:enhance={() => {
 			uploading = true;
 
@@ -36,11 +40,12 @@ const MAX_GED_REQUEST_BYTES = 20000000;
 		  	};
 			}}
 		>
-		<Input type="file" name="file" bind:files class="mr-10" multiple/>
+			<Input type="file" name="file" bind:files class="mr-10" multiple/>
+			<SelectOrga orgasData={data.orgaData}/>
 			<Button type="submit" disabled={!files?.length || uploading}>
       			{uploading ? 'Uploading...' : 'Upload file'}
     		</Button>
-	</form>
+		</form>
 	</div>
 	{#if files && files.length > 0}
 		<div class="mt-2 align-center">
