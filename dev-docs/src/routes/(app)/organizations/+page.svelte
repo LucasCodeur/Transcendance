@@ -30,16 +30,16 @@
 		<Card.Description>Here you can see organizations you are part of !</Card.Description>
 	</Card.Header>
 
-	{#each data.organizations as organization}
-			<Card.Content class="flex flex-col gap-4">
-				<ul class="flex flex-col divide-y">
+	<Card.Content class="flex flex-col gap-4">
+		<ul class="flex flex-col divide-y">
+			{#each data.organizations as organization}
 					<li class="flex flex-wrap items-center gap-3 py-3">
 						<Button href="/organizations/{organization}">{organization}</Button>
 						<!-- <Badge>coucou</Badge> -->
 					</li>
-				</ul>
-			</Card.Content>
-	{/each}
+			{/each}
+		</ul>
+	</Card.Content>
 </Card.Root>
 
 <!-- <div class="mb-5 rounded-sm p-2  border border-black"> -->
