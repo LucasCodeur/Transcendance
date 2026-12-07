@@ -92,17 +92,12 @@ async function parseAST(nodes: ASTNode[], fileName: string) {
 }
 
 async function testDbToZod(persons: Person[], treeId: string) {
-  // const person = await genea.Person.where({
-  //   fullName: persons[0].fullname,
-  // }).first();
-  //
-  // let zodPerson = await geneaDB.getPersonFromDb(person);
-  // console.log("ZOD PERSON: ", zodPerson);
-  // let treeData = await geneaDB.getTree(treeId);
-  // console.log("TREE DATA: ", treeData);
-  // console.log("TREE DATA persons: ", treeData.persons);
-  // console.log("TREE DATA families: ", treeData.families);
-  await utilsGedcom.printTrees();
+  let treeData = await geneaDB.getTree(treeId);
+  console.log("TREE DATA families: ", treeData.families);
+  for (let family of treeData.families) {
+    console.log("TREE DATA families marriage: ", family.marriage);
+    console.log("TREE DATA families divorce: ", family.divorce);
+  }
 }
 
 function validateGedcomFile(document: GedcomDocument): string[] {
