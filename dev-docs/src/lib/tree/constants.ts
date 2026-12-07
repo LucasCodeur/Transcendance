@@ -18,6 +18,7 @@ export const fCollideFamilyRadius = familyCardWidth / 2;
 export const ticksPerSim = 50;
 
 // view
+export const paletteZoom = 1.2;
 export const panThreshold = 4;
 export const minZoom = 0.1;
 export const maxZoom = 3;
