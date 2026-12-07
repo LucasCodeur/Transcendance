@@ -11,8 +11,11 @@ import { db } from "#prisma";
 import type { Person, Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode, GedcomError } from "@domorium/validator";
 import type { ImportResult } from "#lib/../routes/import/+page.server.ts";
+import type { ImportGed } from "#lib/schemas/import.js";
+import type { LocalsUser } from "#lib/localsUser.js";
 
-export async function importGedcomFile(gedcomFile: FormDataEntryValue | null) {
+export async function importGedcomFile(caller: LocalsUser, parsed: ImportGed) {
+  const gedcomFile: FormDataEntryValue | null = parsed.file
   const fileName = gedcomFile.name;
 
   const gedcomString: string | null = await gedcomFile.text();
@@ -36,7 +39,9 @@ export async function importGedcomFile(gedcomFile: FormDataEntryValue | null) {
       };
     } else {
       const res: ImportResult = parseAST(
+		caller,
         document.getNodes(),
+		parsed,
         fileName.split(".")[0],
       );
       if (!res.success) return res;
@@ -44,7 +49,7 @@ export async function importGedcomFile(gedcomFile: FormDataEntryValue | null) {
   }
 }
 
-async function parseAST(nodes: ASTNode[], fileName: string) {
+async function parseAST(caller: LocalsUser, nodes: ASTNode[], parsed: ImportGed, fileName: string) {
   let res;
   let i = 0;
   let max = nodes.length;
@@ -78,6 +83,12 @@ async function parseAST(nodes: ASTNode[], fileName: string) {
   let treeId = "";
 
   await db.transaction(async (tx) => {
+	if (parsed.orgaOption === "new") {
+		// caller want to create a new organization
+		tryCreateNewOrga(tx, caller.id, parsed.orgaName);
+	}
+	else {
+	}
     let genea = tx.orm.genealogy;
     const tree = await genea.Tree.create({
       name: name,
