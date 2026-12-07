@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-const optionalText = z.string().trim().min(1).max(200);
+const optionalText = z.string().trim().max(200);
 
 const addressSchema = z.object({
   value: optionalText,

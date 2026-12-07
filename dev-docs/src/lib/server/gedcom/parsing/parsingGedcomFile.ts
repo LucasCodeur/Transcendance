@@ -55,8 +55,6 @@ async function parseAST(nodes: ASTNode[], fileName: string) {
   while (i < max) {
     let tag = nodes[i].tokens.TAG?.value;
     let value = nodes[i].tokens.VALUE?.value;
-    console.log("tag: ", tag);
-    console.log("value: ", value);
     switch (tag) {
       default:
         if (res != undefined && !res.success) return res;
@@ -97,10 +95,10 @@ async function parseAST(nodes: ASTNode[], fileName: string) {
 }
 
 async function testDbToZod(persons: Person[], treeId: string) {
-  console.log("persons: ", persons);
+  // console.log("persons: ", persons);
   let genea = db.orm.genealogy;
   const person = await genea.Person.where({
-    fullName: persons[2].fullname,
+    fullName: "Lucas D'adamo",
   })
     .include("partnerLinks")
     .include("childLinks")
@@ -117,7 +115,10 @@ async function testDbToZod(persons: Person[], treeId: string) {
   //   console.log("TREE DATA families divorce: ", family.divorce);
   // }
 
-  await utilsGedcom.printByPerson(person);
+  // await utilsGedcom.printByPerson(person);
+  // let test = await utilsGedcom.getFamilyByPerson(person);
+  // console.log("test: ", test);
+  await utilsGedcom.getTreeByGeneration(person.id, 1);
 }
 
 function validateGedcomFile(document: GedcomDocument): string[] {

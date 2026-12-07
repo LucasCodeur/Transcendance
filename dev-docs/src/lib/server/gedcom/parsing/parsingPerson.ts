@@ -161,8 +161,10 @@ function parseEvent(
 
 export function validateIndividual(persons: Person[], person: Person) {
   const validPerson = personSchema.safeParse(person);
-  if (!validPerson.success)
+  if (!validPerson.success) {
+    console.log("person not validate :", person);
     return validPerson.error.issues.map((issue) => issue.message);
+  }
 
   persons.push(validPerson.data);
 }

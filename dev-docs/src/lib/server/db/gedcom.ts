@@ -89,6 +89,7 @@ export namespace geneaDB {
         });
       }
     }
+
     if (family.wifeGedcomId != undefined) {
       const person = await genea.Person.where({
         treeId: treeId,

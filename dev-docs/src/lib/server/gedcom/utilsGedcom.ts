@@ -2,7 +2,12 @@ import { GedcomDocument } from "@domorium/validator";
 import { db } from "#prisma";
 
 import type { ASTNode } from "@domorium/validator";
-import type { Person } from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import type { Person, Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import {
+  personSchema,
+  familySchema,
+} from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import { int32 } from "zod";
 
 export const genea = db.orm.genealogy;
 export namespace utilsGedcom {
@@ -93,8 +98,277 @@ export namespace utilsGedcom {
   }
 
   export async function printByPerson(person) {
-    console.log("PRINT BY PERSON");
-    console.log(person);
+    // console.log(person);
+
+    const partnershipId = person.childLinks[0].partnershipId;
+
+    const partnership = await genea.Partnership.where({
+      id: partnershipId,
+    })
+      .include("partnerLinks")
+      .include("childLinks")
+      .first();
+
+    for (let link of partnership?.partnerLinks) {
+      const person = await genea.Person.where({
+        id: link.personId,
+      }).first();
+    }
+
+    for (let link of partnership?.childLinks) {
+      const person = await genea.Person.where({
+        id: link.personId,
+      }).first();
+    }
+  }
+
+  export async function getTreeByGeneration(
+    personId: String,
+    generation: number,
+  ) {
+    let persons = new Map<string, Person>();
+    let families = new Map<string, Family>();
+
+    let currentPersons: Person[] = [];
+    let nextPersons: Person[] = [];
+
+    const person = await genea.Person.where({
+      id: personId,
+    }).first();
+    if (person === null) return;
+
+    const personMapped: Person = mapPerson(person);
+    // persons.set(person.id, personMapped);
+    // console.log("person.id: ", person.id);
+    // console.log("persons first person set: ", persons);
+
+    currentPersons.push(personMapped);
+
+    let i = 0;
+    while (i < generation) {
+      for (let person of currentPersons) {
+        const res = await getFamiliesByPerson(person.id);
+
+        const { families: familiesObtained, persons: personsObtained } = res;
+        console.log(
+          "families: ",
+          familiesObtained,
+          "persons: ",
+          personsObtained,
+        );
+
+        // console.log("personsObtained: ", personsObtained);
+        // for (let personObtained of personsObtained) {
+        //   // console.log("personObtained: ", personObtained);
+        //   // console.log("personObtained id: ", personObtained.id);
+        //   if (!persons.has(personObtained.id)) {
+        //     persons.set(personObtained.id, personObtained);
+        //     nextPersons.push(personObtained);
+        //   }
+        // }
+        let i = 0;
+        while (i < personsObtained.length) {
+          console.log("personsObtained[i]: ", personsObtained[i]);
+          if (!persons.has(personsObtained[i].id)) {
+            persons.set(personsObtained[i].id, personsObtained[i]);
+            nextPersons.push(personsObtained[i]);
+          }
+          console.log("i: ", i);
+          i++;
+        }
+
+        // console.log("NEXT PERSONS: ", nextPersons);
+        for (let familyObtained of familiesObtained)
+          families.set(familyObtained.id, familyObtained);
+      }
+      currentPersons = nextPersons;
+      nextPersons = [];
+      i++;
+    }
+
+    console.log("GET TREE: ");
+    console.log("persons: ", persons);
+    // console.log("families: ", families);
+  }
+
+  export async function getFamiliesByPerson(
+    personId: string,
+  ): Promise<{ family: Family[]; persons: Person[] } | null> {
+    const person = await genea.Person.where({
+      id: personId,
+    })
+      .include("partnerLinks")
+      .include("childLinks")
+      .first();
+
+    if (!person) return null;
+
+    let persons: Person[] = [];
+    let families: Family[] = [];
+
+    if (person.partnerLinks) {
+      for (let link of person.partnerLinks) {
+        const res = getFamilyByPerson(link.partnershipId);
+        if (!res) return;
+
+        const { family, persons: personsFamily } = res;
+        persons.push(personsFamily);
+        families.push(family);
+      }
+    }
+
+    if (person.childLinks) {
+      for (let link of person.childLinks) {
+        const res = await getFamilyByPerson(link.partnershipId);
+        if (!res) return;
+
+        const { family, persons: personsFamily } = res;
+        persons.push(personsFamily);
+        families.push(family);
+      }
+    }
+
+    return { families, persons };
+  }
+
+  export async function getFamilyByPerson(
+    partnershipId: string,
+  ): Promise<{ family: Family; persons: Person[] } | null> {
+    if (!partnershipId) return null;
+
+    const partnership = await genea.Partnership.where({
+      id: partnershipId,
+    })
+      .include("partnerLinks")
+      .include("childLinks")
+      .first();
+
+    if (!partnership) return null;
+
+    const family: Family = {
+      id: partnership.id,
+      childIds: [],
+      childGedcomIds: [],
+      sourceIds: [],
+      notes: [],
+    };
+
+    const persons: Person[] = [];
+
+    for (const link of partnership.partnerLinks) {
+      const parent = await genea.Person.where({
+        id: link.personId,
+      }).first();
+
+      if (!parent) continue;
+
+      persons.push(mapPerson(parent));
+
+      if (link.role === "HUSB") {
+        family.husbandId = parent.id;
+        family.husbandGedcomId = parent.gedcomId ?? undefined;
+      }
+
+      if (link.role === "WIFE") {
+        family.wifeId = parent.id;
+        family.wifeGedcomId = parent.gedcomId ?? undefined;
+      }
+    }
+
+    for (const link of partnership.childLinks) {
+      const child = await genea.Person.where({
+        id: link.personId,
+      }).first();
+
+      if (!child) continue;
+
+      persons.push(mapPerson(child));
+
+      family.childIds.push(child.id);
+
+      if (child.gedcomId) family.childGedcomIds.push(child.gedcomId);
+    }
+
+    return { family, persons };
+  }
+
+  export function mapPerson(person): Person {
+    const result: Person = {
+      id: person.id,
+      occupations: [],
+      education: [],
+      deceased: false,
+    };
+
+    if (person.gedcomId) result.gedcomId = person.gedcomId;
+
+    if (person.gender) result.gender = person.gender;
+
+    if (person.fullName) result.fullname = person.fullName;
+
+    if (person.givenName) result.givenname = person.givenName;
+
+    if (person.surName) result.surname = person.surName;
+
+    if (person.nickName) result.nickname = person.nickName;
+
+    if (person.marriedName) result.marriedname = person.marriedName;
+
+    if (person.deceased) result.deceased = person.deceased;
+
+    if (person.birthDate || person.birthPlace) {
+      result.birth = {};
+
+      if (person.birthDate) result.birth.date = person.birthDate;
+      if (person.birthPlace) result.birth.place = person.birthPlace;
+    }
+
+    if (person.deathDate || person.deathPlace) {
+      result.death = {};
+
+      if (person.deathDate) result.death.date = person.deathDate;
+      if (person.deathPlace) result.death.place = person.deathPlace;
+    }
+
+    return personSchema.parse(result);
+  }
+
+  export function mapFamily(partnership): Family {
+    const family: Family = {
+      id: partnership.id,
+      childIds: [],
+      childGedcomIds: [],
+      sourceIds: [],
+      notes: [],
+    };
+
+    if (partnership.gedcomId) family.gedcomId = partnership.gedcomId;
+
+    for (const link of partnership.partnerLinks) {
+      if (link.role === "HUSB") family.husbandId = link.personId;
+
+      if (link.role === "WIFE") family.wifeId = link.personId;
+    }
+
+    for (const link of partnership.childLinks) {
+      family.childIds.push(link.personId);
+    }
+
+    if (partnership.marriageDate || partnership.marriagePlace) {
+      family.marriage = {
+        date: partnership.marriageDate ?? undefined,
+        place: partnership.marriagePlace ?? undefined,
+      };
+    }
+
+    if (partnership.divorceDate || partnership.divorcePlace) {
+      family.divorce = {
+        date: partnership.divorceDate ?? undefined,
+        place: partnership.divorcePlace ?? undefined,
+      };
+    }
+
+    return familySchema.parse(family);
   }
 
   export async function printTrees() {
@@ -189,6 +463,7 @@ export namespace utilsGedcom {
       fullName: person.fullname,
       givenName: person.givenname,
       surName: person.surname,
+      rsonnelles,
     })
       .select("id")
       .first();
@@ -204,6 +479,7 @@ export namespace utilsGedcom {
     personId: String,
     partnerLinks: PartnerLink[],
   ) {
+    if (partnerLinks === undefined) return;
     for (const partnerLink of partnerLinks) {
       console.log("--------------------------------");
       console.log("Partnership");
@@ -252,6 +528,7 @@ export namespace utilsGedcom {
     personId: Person,
     childLinks: ChildLink[],
   ) {
+    if (childLinks === undefined) return;
     for (const childLink of childLinks) {
       const child = await genea.Person.where({
         id: childLink.personId,
