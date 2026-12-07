@@ -1,19 +1,31 @@
+// ************************************************************************** //
+//                                                                            //
+//                                                        :::      ::::::::   //
+//   utilsGedcom.ts                                     :+:      :+:    :+:   //
+//                                                    +:+ +:+         +:+     //
+//   By: lud-adam <>                                +#+  +:+       +#+        //
+//                                                +#+#+#+#+#+   +#+           //
+//   Created: 2026/12/07 18:56:31 by lud-adam          #+#    #+#             //
+//   Updated: 2026/12/07 19:10:43 by lud-adam         ###   ########.fr       //
+//                                                                            //
+// ************************************************************************** //
+
 import { GedcomDocument } from "@domorium/validator";
 import { db } from "#prisma";
 
 import type { ASTNode } from "@domorium/validator";
 import type { Person, Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import type { Tree } from "#lib/server/tree/types.ts";
 import {
   personSchema,
   familySchema,
 } from "#lib/schemas/gedcom/gedcomSchemas.ts";
-import { int32 } from "zod";
 
 export const genea = db.orm.genealogy;
 export namespace utilsGedcom {
   const MONTHS: Record<string, string> = {
     JAN: "01",
-    FEB: "03",
+    FEB: "02",
     MAR: "03",
     APR: "04",
     MAY: "05",
@@ -98,8 +110,6 @@ export namespace utilsGedcom {
   }
 
   export async function printByPerson(person) {
-    // console.log(person);
-
     const partnershipId = person.childLinks[0].partnershipId;
 
     const partnership = await genea.Partnership.where({
@@ -126,8 +136,8 @@ export namespace utilsGedcom {
     personId: String,
     generation: number,
   ) {
-    let persons = new Map<string, Person>();
-    let families = new Map<string, Family>();
+    let resPersons = new Map<string, Person>();
+    let resFamilies = new Map<string, Family>();
 
     let currentPersons: Person[] = [];
     let nextPersons: Person[] = [];
@@ -138,62 +148,48 @@ export namespace utilsGedcom {
     if (person === null) return;
 
     const personMapped: Person = mapPerson(person);
-    // persons.set(person.id, personMapped);
-    // console.log("person.id: ", person.id);
-    // console.log("persons first person set: ", persons);
 
     currentPersons.push(personMapped);
+    resPersons.set(personMapped.id, personMapped);
 
     let i = 0;
     while (i < generation) {
       for (let person of currentPersons) {
-        const res = await getFamiliesByPerson(person.id);
+        const res: Tree | null = await getFamiliesByPerson(person.id);
 
-        const { families: familiesObtained, persons: personsObtained } = res;
-        console.log(
-          "families: ",
-          familiesObtained,
-          "persons: ",
-          personsObtained,
-        );
-
-        // console.log("personsObtained: ", personsObtained);
-        // for (let personObtained of personsObtained) {
-        //   // console.log("personObtained: ", personObtained);
-        //   // console.log("personObtained id: ", personObtained.id);
-        //   if (!persons.has(personObtained.id)) {
-        //     persons.set(personObtained.id, personObtained);
-        //     nextPersons.push(personObtained);
-        //   }
-        // }
-        let i = 0;
-        while (i < personsObtained.length) {
-          console.log("personsObtained[i]: ", personsObtained[i]);
-          if (!persons.has(personsObtained[i].id)) {
-            persons.set(personsObtained[i].id, personsObtained[i]);
-            nextPersons.push(personsObtained[i]);
+        if (res?.persons != undefined) {
+          for (let person of res.persons) {
+            if (!resPersons.has(person.id)) {
+              resPersons.set(person.id, person);
+              nextPersons.push(person);
+            }
           }
-          console.log("i: ", i);
-          i++;
         }
-
-        // console.log("NEXT PERSONS: ", nextPersons);
-        for (let familyObtained of familiesObtained)
-          families.set(familyObtained.id, familyObtained);
+        if (res?.families != undefined) {
+          for (let family of res.families) {
+            if (!resFamilies.has(family.id)) {
+              resFamilies.set(family.id, family);
+            }
+          }
+        }
       }
       currentPersons = nextPersons;
       nextPersons = [];
       i++;
     }
 
-    console.log("GET TREE: ");
-    console.log("persons: ", persons);
-    // console.log("families: ", families);
+    let tree: Tree = {
+      header: { id: "", name: "", writePerm: false },
+      persons: resPersons,
+      families: resFamilies,
+    };
+
+    return tree;
   }
 
   export async function getFamiliesByPerson(
     personId: string,
-  ): Promise<{ family: Family[]; persons: Person[] } | null> {
+  ): Promise<Tree | null> {
     const person = await genea.Person.where({
       id: personId,
     })
@@ -203,32 +199,38 @@ export namespace utilsGedcom {
 
     if (!person) return null;
 
-    let persons: Person[] = [];
-    let families: Family[] = [];
+    let resultPersons: Person[] = [];
+    let resultFamilies: Family[] = [];
 
     if (person.partnerLinks) {
       for (let link of person.partnerLinks) {
-        const res = getFamilyByPerson(link.partnershipId);
-        if (!res) return;
+        const res = await getFamilyByPerson(link.partnershipId);
+        if (!res) return null;
 
-        const { family, persons: personsFamily } = res;
-        persons.push(personsFamily);
-        families.push(family);
+        const { family, persons } = res;
+        if (persons != undefined) resultPersons.push(...persons);
+        if (family != undefined) resultFamilies.push(family);
       }
     }
 
     if (person.childLinks) {
       for (let link of person.childLinks) {
         const res = await getFamilyByPerson(link.partnershipId);
-        if (!res) return;
+        if (!res) return null;
 
-        const { family, persons: personsFamily } = res;
-        persons.push(personsFamily);
-        families.push(family);
+        const { family, persons } = res;
+        resultPersons.push(...persons);
+        resultFamilies.push(family);
       }
     }
 
-    return { families, persons };
+    let tree: Tree = {
+      header: { id: "", name: "", writePerm: false },
+      persons: resultPersons,
+      families: resultFamilies,
+    };
+
+    return tree;
   }
 
   export async function getFamilyByPerson(

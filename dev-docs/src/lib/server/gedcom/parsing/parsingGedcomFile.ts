@@ -118,7 +118,8 @@ async function testDbToZod(persons: Person[], treeId: string) {
   // await utilsGedcom.printByPerson(person);
   // let test = await utilsGedcom.getFamilyByPerson(person);
   // console.log("test: ", test);
-  await utilsGedcom.getTreeByGeneration(person.id, 1);
+  const tree = await utilsGedcom.getTreeByGeneration(person.id, 20);
+  // console.log("tree: ", tree);
 }
 
 function validateGedcomFile(document: GedcomDocument): string[] {
