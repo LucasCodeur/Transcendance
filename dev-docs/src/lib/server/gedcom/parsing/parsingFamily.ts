@@ -41,6 +41,10 @@ export async function parseFamily(
     } else if (tag === "DIV") {
       family.divorce = parseEvent(node.children);
     } else if (tag === "MARR") family.marriage = parseEvent(node.children);
+      family.divorce? = parseEvent(node.children());
+      else if (tag === "MARR")
+        family.marriage = parseEvent(node.children());
+    }
   }
 
   let errors: String = validateFamily(family);

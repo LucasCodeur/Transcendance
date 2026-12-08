@@ -121,12 +121,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "partnershipId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["partnershipId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "Partnership",
@@ -137,12 +133,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "personId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["personId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "Person",
@@ -191,12 +183,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "personId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["personId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "Person",
@@ -260,12 +248,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "partnershipId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["partnershipId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "Partnership",
@@ -276,12 +260,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "personId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["personId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "Person",
@@ -367,12 +347,8 @@
               "childLinks": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "partnershipId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["partnershipId"]
                 },
                 "to": {
                   "model": "ChildLink",
@@ -382,12 +358,8 @@
               "partnerLinks": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "partnershipId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["partnershipId"]
                 },
                 "to": {
                   "model": "PartnerLink",
@@ -397,12 +369,8 @@
               "sources": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "partnershipId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["partnershipId"]
                 },
                 "to": {
                   "model": "Source",
@@ -613,12 +581,8 @@
               "childLinks": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "personId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["personId"]
                 },
                 "to": {
                   "model": "ChildLink",
@@ -628,12 +592,8 @@
               "medias": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "personId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["personId"]
                 },
                 "to": {
                   "model": "Media",
@@ -643,12 +603,8 @@
               "partnerLinks": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "personId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["personId"]
                 },
                 "to": {
                   "model": "PartnerLink",
@@ -659,12 +615,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "treeId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["treeId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "Tree",
@@ -829,12 +781,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "sourceId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["sourceId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "Source",
@@ -935,12 +883,8 @@
               "Repositories": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "sourceId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["sourceId"]
                 },
                 "to": {
                   "model": "Repository",
@@ -951,12 +895,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "partnershipId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["partnershipId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "Partnership",
@@ -1013,12 +953,8 @@
               "persons": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "treeId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["treeId"]
                 },
                 "to": {
                   "model": "Person",
@@ -1135,12 +1071,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "friendId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["friendId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "User",
@@ -1151,12 +1083,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "userId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["userId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "User",
@@ -1237,12 +1165,8 @@
                 "cardinality": "1:1",
                 "nullable": true,
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "avatarId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["avatarId"]
                 },
                 "to": {
                   "model": "User",
@@ -1253,12 +1177,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "ownerId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["ownerId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "User",
@@ -1337,12 +1257,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "senderId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["senderId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "User",
@@ -1436,12 +1352,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "userId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["userId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "User",
@@ -1492,25 +1404,15 @@
               "users": {
                 "cardinality": "N:M",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "organizationId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["organizationId"]
                 },
                 "through": {
-                  "childColumns": [
-                    "userId"
-                  ],
+                  "childColumns": ["userId"],
                   "namespaceId": "public",
-                  "parentColumns": [
-                    "organizationId"
-                  ],
+                  "parentColumns": ["organizationId"],
                   "table": "UserOrganizations",
-                  "targetColumns": [
-                    "id"
-                  ]
+                  "targetColumns": ["id"]
                 },
                 "to": {
                   "model": "User",
@@ -1567,12 +1469,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "userId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["userId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "User",
@@ -1642,12 +1540,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "userId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["userId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "User",
@@ -1762,12 +1656,8 @@
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
-                  "localFields": [
-                    "avatarId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["avatarId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "Media",
@@ -1777,25 +1667,15 @@
               "friends": {
                 "cardinality": "N:M",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "userId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["userId"]
                 },
                 "through": {
-                  "childColumns": [
-                    "friendId"
-                  ],
+                  "childColumns": ["friendId"],
                   "namespaceId": "public",
-                  "parentColumns": [
-                    "userId"
-                  ],
+                  "parentColumns": ["userId"],
                   "table": "Friend",
-                  "targetColumns": [
-                    "id"
-                  ]
+                  "targetColumns": ["id"]
                 },
                 "to": {
                   "model": "User",
@@ -1805,12 +1685,8 @@
               "media": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "ownerId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["ownerId"]
                 },
                 "to": {
                   "model": "Media",
@@ -1820,12 +1696,8 @@
               "messages": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "senderId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["senderId"]
                 },
                 "to": {
                   "model": "Message",
@@ -1835,12 +1707,8 @@
               "oauthAccounts": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "userId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["userId"]
                 },
                 "to": {
                   "model": "OAuthAccount",
@@ -1850,25 +1718,15 @@
               "organizations": {
                 "cardinality": "N:M",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "userId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["userId"]
                 },
                 "through": {
-                  "childColumns": [
-                    "organizationId"
-                  ],
+                  "childColumns": ["organizationId"],
                   "namespaceId": "public",
-                  "parentColumns": [
-                    "userId"
-                  ],
+                  "parentColumns": ["userId"],
                   "table": "UserOrganizations",
-                  "targetColumns": [
-                    "id"
-                  ]
+                  "targetColumns": ["id"]
                 },
                 "to": {
                   "model": "Organization",
@@ -1878,12 +1736,8 @@
               "recoveryCodes": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "userId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["userId"]
                 },
                 "to": {
                   "model": "RecoveryCode",
@@ -1893,12 +1747,8 @@
               "sessions": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "userId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["userId"]
                 },
                 "to": {
                   "model": "Session",
@@ -1981,12 +1831,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "organizationId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["organizationId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "Organization",
@@ -1997,12 +1843,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "userId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["userId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "User",
@@ -2064,16 +1906,12 @@
                     "name": "ChildLink_personId_idx_e5e06b80"
                   },
                   "source": {
-                    "columns": [
-                      "personId"
-                    ],
+                    "columns": ["personId"],
                     "namespaceId": "genealogy",
                     "tableName": "ChildLink"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "genealogy",
                     "tableName": "Person"
                   }
@@ -2083,16 +1921,12 @@
                     "name": "ChildLink_partnershipId_idx_23b13417"
                   },
                   "source": {
-                    "columns": [
-                      "partnershipId"
-                    ],
+                    "columns": ["partnershipId"],
                     "namespaceId": "genealogy",
                     "tableName": "ChildLink"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "genealogy",
                     "tableName": "Partnership"
                   }
@@ -2100,26 +1934,20 @@
               ],
               "indexes": [
                 {
-                  "columns": [
-                    "partnershipId"
-                  ],
+                  "columns": ["partnershipId"],
                   "name": "ChildLink_partnershipId_idx_23b13417",
                   "prefix": "ChildLink_partnershipId_idx",
                   "unique": false
                 },
                 {
-                  "columns": [
-                    "personId"
-                  ],
+                  "columns": ["personId"],
                   "name": "ChildLink_personId_idx_e5e06b80",
                   "prefix": "ChildLink_personId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": []
             },
@@ -2142,16 +1970,12 @@
                     "name": "Media_personId_idx_e5e06b80"
                   },
                   "source": {
-                    "columns": [
-                      "personId"
-                    ],
+                    "columns": ["personId"],
                     "namespaceId": "genealogy",
                     "tableName": "Media"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "genealogy",
                     "tableName": "Person"
                   }
@@ -2159,18 +1983,14 @@
               ],
               "indexes": [
                 {
-                  "columns": [
-                    "personId"
-                  ],
+                  "columns": ["personId"],
                   "name": "Media_personId_idx_e5e06b80",
                   "prefix": "Media_personId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": []
             },
@@ -2208,16 +2028,12 @@
                     "name": "PartnerLink_partnershipId_idx_23b13417"
                   },
                   "source": {
-                    "columns": [
-                      "partnershipId"
-                    ],
+                    "columns": ["partnershipId"],
                     "namespaceId": "genealogy",
                     "tableName": "PartnerLink"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "genealogy",
                     "tableName": "Partnership"
                   }
@@ -2227,16 +2043,12 @@
                     "name": "PartnerLink_personId_idx_e5e06b80"
                   },
                   "source": {
-                    "columns": [
-                      "personId"
-                    ],
+                    "columns": ["personId"],
                     "namespaceId": "genealogy",
                     "tableName": "PartnerLink"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "genealogy",
                     "tableName": "Person"
                   }
@@ -2244,26 +2056,20 @@
               ],
               "indexes": [
                 {
-                  "columns": [
-                    "partnershipId"
-                  ],
+                  "columns": ["partnershipId"],
                   "name": "PartnerLink_partnershipId_idx_23b13417",
                   "prefix": "PartnerLink_partnershipId_idx",
                   "unique": false
                 },
                 {
-                  "columns": [
-                    "personId"
-                  ],
+                  "columns": ["personId"],
                   "name": "PartnerLink_personId_idx_e5e06b80",
                   "prefix": "PartnerLink_personId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": []
             },
@@ -2308,9 +2114,7 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": []
             },
@@ -2443,16 +2247,12 @@
                     "name": "Person_treeId_idx_b6ba669b"
                   },
                   "source": {
-                    "columns": [
-                      "treeId"
-                    ],
+                    "columns": ["treeId"],
                     "namespaceId": "genealogy",
                     "tableName": "Person"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "genealogy",
                     "tableName": "Tree"
                   }
@@ -2460,18 +2260,14 @@
               ],
               "indexes": [
                 {
-                  "columns": [
-                    "treeId"
-                  ],
+                  "columns": ["treeId"],
                   "name": "Person_treeId_idx_b6ba669b",
                   "prefix": "Person_treeId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": []
             },
@@ -2534,16 +2330,12 @@
                     "name": "Repository_sourceId_idx_d92a2571"
                   },
                   "source": {
-                    "columns": [
-                      "sourceId"
-                    ],
+                    "columns": ["sourceId"],
                     "namespaceId": "genealogy",
                     "tableName": "Repository"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "genealogy",
                     "tableName": "Source"
                   }
@@ -2551,18 +2343,14 @@
               ],
               "indexes": [
                 {
-                  "columns": [
-                    "sourceId"
-                  ],
+                  "columns": ["sourceId"],
                   "name": "Repository_sourceId_idx_d92a2571",
                   "prefix": "Repository_sourceId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": []
             },
@@ -2610,16 +2398,12 @@
                     "name": "Source_partnershipId_idx_23b13417"
                   },
                   "source": {
-                    "columns": [
-                      "partnershipId"
-                    ],
+                    "columns": ["partnershipId"],
                     "namespaceId": "genealogy",
                     "tableName": "Source"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "genealogy",
                     "tableName": "Partnership"
                   }
@@ -2627,18 +2411,14 @@
               ],
               "indexes": [
                 {
-                  "columns": [
-                    "partnershipId"
-                  ],
+                  "columns": ["partnershipId"],
                   "name": "Source_partnershipId_idx_23b13417",
                   "prefix": "Source_partnershipId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": []
             },
@@ -2658,9 +2438,7 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": []
             }
@@ -2683,9 +2461,7 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": []
             },
@@ -2730,16 +2506,12 @@
                     "name": "Friend_userId_idx_a489d58a"
                   },
                   "source": {
-                    "columns": [
-                      "userId"
-                    ],
+                    "columns": ["userId"],
                     "namespaceId": "public",
                     "tableName": "Friend"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -2749,16 +2521,12 @@
                     "name": "Friend_friendId_idx_7ad40ec8"
                   },
                   "source": {
-                    "columns": [
-                      "friendId"
-                    ],
+                    "columns": ["friendId"],
                     "namespaceId": "public",
                     "tableName": "Friend"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -2766,27 +2534,20 @@
               ],
               "indexes": [
                 {
-                  "columns": [
-                    "friendId"
-                  ],
+                  "columns": ["friendId"],
                   "name": "Friend_friendId_idx_7ad40ec8",
                   "prefix": "Friend_friendId_idx",
                   "unique": false
                 },
                 {
-                  "columns": [
-                    "userId"
-                  ],
+                  "columns": ["userId"],
                   "name": "Friend_userId_idx_a489d58a",
                   "prefix": "Friend_userId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": [
-                  "userId",
-                  "friendId"
-                ]
+                "columns": ["userId", "friendId"]
               },
               "uniques": []
             },
@@ -2839,16 +2600,12 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": [
-                      "ownerId"
-                    ],
+                    "columns": ["ownerId"],
                     "namespaceId": "public",
                     "tableName": "Media"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -2856,24 +2613,18 @@
               ],
               "indexes": [
                 {
-                  "columns": [
-                    "ownerId"
-                  ],
+                  "columns": ["ownerId"],
                   "name": "Media_ownerId_idx_e2d0c1ef",
                   "prefix": "Media_ownerId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": [
                 {
-                  "columns": [
-                    "storageKey"
-                  ]
+                  "columns": ["storageKey"]
                 }
               ]
             },
@@ -2915,16 +2666,12 @@
                     "name": "Message_senderId_idx_4689c490"
                   },
                   "source": {
-                    "columns": [
-                      "senderId"
-                    ],
+                    "columns": ["senderId"],
                     "namespaceId": "public",
                     "tableName": "Message"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -2932,18 +2679,14 @@
               ],
               "indexes": [
                 {
-                  "columns": [
-                    "senderId"
-                  ],
+                  "columns": ["senderId"],
                   "name": "Message_senderId_idx_4689c490",
                   "prefix": "Message_senderId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": [
-                  "messageId"
-                ]
+                "columns": ["messageId"]
               },
               "uniques": []
             },
@@ -2958,9 +2701,7 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": []
             },
@@ -3003,16 +2744,12 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": [
-                      "userId"
-                    ],
+                    "columns": ["userId"],
                     "namespaceId": "public",
                     "tableName": "OAuthAccount"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -3020,31 +2757,21 @@
               ],
               "indexes": [
                 {
-                  "columns": [
-                    "userId"
-                  ],
+                  "columns": ["userId"],
                   "name": "OAuthAccount_userId_idx_a489d58a",
                   "prefix": "OAuthAccount_userId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": [
                 {
-                  "columns": [
-                    "provider",
-                    "providerUserId"
-                  ]
+                  "columns": ["provider", "providerUserId"]
                 },
                 {
-                  "columns": [
-                    "userId",
-                    "provider"
-                  ]
+                  "columns": ["userId", "provider"]
                 }
               ]
             },
@@ -3064,15 +2791,11 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": [
                 {
-                  "columns": [
-                    "name"
-                  ]
+                  "columns": ["name"]
                 }
               ]
             },
@@ -3110,16 +2833,12 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": [
-                      "userId"
-                    ],
+                    "columns": ["userId"],
                     "namespaceId": "public",
                     "tableName": "RecoveryCode"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -3127,25 +2846,18 @@
               ],
               "indexes": [
                 {
-                  "columns": [
-                    "userId"
-                  ],
+                  "columns": ["userId"],
                   "name": "RecoveryCode_userId_idx_a489d58a",
                   "prefix": "RecoveryCode_userId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": [
                 {
-                  "columns": [
-                    "userId",
-                    "codeHash"
-                  ]
+                  "columns": ["userId", "codeHash"]
                 }
               ]
             },
@@ -3192,16 +2904,12 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": [
-                      "userId"
-                    ],
+                    "columns": ["userId"],
                     "namespaceId": "public",
                     "tableName": "Session"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -3209,18 +2917,14 @@
               ],
               "indexes": [
                 {
-                  "columns": [
-                    "userId"
-                  ],
+                  "columns": ["userId"],
                   "name": "Session_userId_idx_a489d58a",
                   "prefix": "Session_userId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": []
             },
@@ -3289,22 +2993,16 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "unique": [
-                      "avatarId"
-                    ]
+                    "unique": ["avatarId"]
                   },
                   "onDelete": "setNull",
                   "source": {
-                    "columns": [
-                      "avatarId"
-                    ],
+                    "columns": ["avatarId"],
                     "namespaceId": "public",
                     "tableName": "User"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "public",
                     "tableName": "Media"
                   }
@@ -3312,26 +3010,17 @@
               ],
               "indexes": [],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": [
                 {
-                  "columns": [
-                    "email"
-                  ]
+                  "columns": ["email"]
                 },
                 {
-                  "columns": [
-                    "avatarId"
-                  ]
+                  "columns": ["avatarId"]
                 },
                 {
-                  "columns": [
-                    "displayName",
-                    "tag"
-                  ]
+                  "columns": ["displayName", "tag"]
                 }
               ]
             },
@@ -3376,16 +3065,12 @@
                     "name": "UserOrganizations_userId_idx_a489d58a"
                   },
                   "source": {
-                    "columns": [
-                      "userId"
-                    ],
+                    "columns": ["userId"],
                     "namespaceId": "public",
                     "tableName": "UserOrganizations"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -3395,16 +3080,12 @@
                     "name": "UserOrganizations_organizationId_idx_2e17ef41"
                   },
                   "source": {
-                    "columns": [
-                      "organizationId"
-                    ],
+                    "columns": ["organizationId"],
                     "namespaceId": "public",
                     "tableName": "UserOrganizations"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "public",
                     "tableName": "Organization"
                   }
@@ -3412,27 +3093,20 @@
               ],
               "indexes": [
                 {
-                  "columns": [
-                    "organizationId"
-                  ],
+                  "columns": ["organizationId"],
                   "name": "UserOrganizations_organizationId_idx_2e17ef41",
                   "prefix": "UserOrganizations_organizationId_idx",
                   "unique": false
                 },
                 {
-                  "columns": [
-                    "userId"
-                  ],
+                  "columns": ["userId"],
                   "name": "UserOrganizations_userId_idx_a489d58a",
                   "prefix": "UserOrganizations_userId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": [
-                  "userId",
-                  "organizationId"
-                ]
+                "columns": ["userId", "organizationId"]
               },
               "uniques": []
             }
@@ -3440,19 +3114,11 @@
           "valueSet": {
             "FriendStatus": {
               "kind": "valueSet",
-              "values": [
-                "pending",
-                "accepted"
-              ]
+              "values": ["pending", "accepted"]
             },
             "Role": {
               "kind": "valueSet",
-              "values": [
-                "owner",
-                "editor",
-                "contributor",
-                "viewer"
-              ]
+              "values": ["owner", "editor", "contributor", "viewer"]
             }
           }
         },
@@ -3460,7 +3126,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "58759f87544f206b59cabc8862c29952e1403a0a9d512f003f19335c6493e513"
+    "storageHash": "e0d93fbcbd0d5c141877319b97d99cf49f1b1f7cca23414fd91febc60c752cee"
   },
   "execution": {
     "executionHash": "2e4703c1db31da64d5dcda7ecd962af4be8eed459e7b7ed64eb839d71e025768",

@@ -1,7 +1,11 @@
 import { db } from "./client.ts";
 import type { Tree, TreeHeader } from "#lib/server/tree/types.ts";
 
-import { type Person, type Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import {
+  type Person,
+  type Family,
+  Repository,
+} from "#lib/schemas/gedcom/gedcomSchemas.ts";
 
 export namespace geneaDB {
   export async function addToDB(
@@ -67,6 +71,13 @@ export namespace geneaDB {
 
     return newPerson;
   }
+
+  // export async function addRepository(
+  //   genea: any,
+  //   repository: Repository,
+  //   treeId: string,
+  //   repositoryId: string,
+  // ) {}
 
   export async function addRelations(
     genea: any,
