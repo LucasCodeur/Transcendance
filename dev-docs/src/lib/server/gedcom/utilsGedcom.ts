@@ -2,7 +2,7 @@ import { GedcomDocument } from "@domorium/validator";
 import { db } from "#prisma";
 
 import type { ASTNode } from "@domorium/validator";
-import type { Person } from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import type { Person, GeneaDate } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 
 export const genea = db.orm.genealogy;
 export namespace utilsGedcom {
@@ -21,17 +21,45 @@ export namespace utilsGedcom {
     DEC: "12",
   };
 
-  export function formatDate(date: string): string {
-    let newDate: string = "";
+  export function fillDate(date: string): GeneaDate {
+    const geneaDate: GeneaDate = {
+      raw: date,
+      qualifier: "EXACT",
+      calendar: "GREGORIAN",
+
+      day: null,
+      month: null,
+      year: null,
+
+      endDay: null,
+      endMonth: null,
+      endYear: null,
+
+      phrase: null,
+    };
+
     let parts: string[] = date.split(" ");
 
-    if (parts[0].length === 1) parts[0] = "0" + parts[0];
+    if (parts.length === 3) {
+      geneaDate.day = Number(parts[0]);
+      geneaDate.month = Number(MONTHS[parts[1]]);
+      geneaDate.year = Number(parts[2]);
+    } else if (parts.length === 2) {
+      const res = geneaDateSchema.shape.qualifier.safeParse(parts[0]);
+      if (res.success) {
+        geneaDate.qualifier = res.data;
+        geneaDate.year = Number(parts[1]);
+      }
+    } else if (parts.length === 4) {
+      const res = geneaDateSchema.shape.qualifier.safeParse(parts[0]);
+      if (res.success) {
+        geneaDate.qualifier = res.data;
+        geneaDate.year = Number(parts[1]);
+        geneaDate.endYear = Number(parts[3]);
+      }
+    }
 
-    let month: string = MONTHS[parts[1]];
-
-    newDate = parts[2] + "-" + month + "-" + parts[0];
-
-    return newDate;
+    return geneaDate;
   }
 
   export function printGedcomTree(document: GedcomDocument) {
