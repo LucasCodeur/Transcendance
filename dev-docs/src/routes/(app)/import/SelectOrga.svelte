@@ -1,6 +1,4 @@
-
 <script lang="ts">
-	import { Button } from "#lib/components/ui/button/index.ts";
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Select from '#lib/components/ui/select/index.ts' 
 	import * as Field from "#lib/components/ui/field/index.js";
@@ -8,12 +6,12 @@
 	import { Label } from "#lib/components/ui/label/index.ts";
 	import { Input } from "#lib/components/ui/input/index.ts";
 
-	const { orgasData } = $props();
+	const { errors, orgasData } = $props();
 
 	const orgas = [];
 	//orgas.push({value: "select an organization", label:"select an organization"});
 	for (const orgaData of orgasData) {
-		if (orgaData.role === "owner" || orgaData.role === "editor")
+		if (orgaData.role === "owner")
 			orgas.push({value: orgaData.orgaName, label: orgaData.orgaName});
 	};
 
@@ -23,14 +21,27 @@
 </script>
 
 
-<Label  for="treeName">New tree's name:</Label>
-<Input class="mb-5" type="text" name="treeName" id="treeName" placeholder="enter tree name here..."/>
+<div class="flex flex-col gap-3">
+<Label  for="newTreeName">New tree's name:</Label>
+<Input type="text" name="newTreeName" id="newTreeName" placeholder="enter tree name here..." />
+{#if errors.newTreeName}
+	<p class="w-100/100 text-red-600 mr-3 ml-3 mb-3">Error: {errors.newTreeName}</p>
+{/if}
+</div>
 
 
 
-<p>Chose an option between one of both:</p>
-<RadioGroup.Root bind:value={orgaOption} class="max-w-sm">
 <Card.Root class="mt-4">
+	<Card.Content class="flex flex-col gap-4">
+	<p>Chose an option between one of both bellow :</p>
+	{#if errors.orgaName}
+		<p class="text-red-600 m-3">Error: {errors.orgaName}</p>
+	{/if}
+	</Card.Content>
+</Card.Root>
+
+<RadioGroup.Root bind:value={orgaOption} class="w-full">
+<Card.Root class="w-100/100 mt-4">
 	<Card.Header>
 	<Field.Label for="newOrganization">
 		<Field.Field orientation="horizontal">
@@ -88,7 +99,7 @@
 {#if orgaOption === "existing"}
 <input class="hidden" type="text" name="orgaOption" bind:value={orgaOption} />
 <Select.Root type="single" name="orgaName" items={orgas} bind:value={selectedOrga}>
-	<Select.Trigger class="w-full max-w-48">
+	<Select.Trigger class="w-full">
 		<Select.Value placeholder="Select an organization" />
 	</Select.Trigger>
 	<Select.Content>
@@ -104,7 +115,7 @@
 </Select.Root>
 {:else}
 <Select.Root disabled type="single" name="orgaName" items={orgas} bind:value={selectedOrga}>
-	<Select.Trigger class="w-full max-w-48">
+	<Select.Trigger class="w-full">
 		<Select.Value placeholder="Select an organization" />
 	</Select.Trigger>
 	<Select.Content>
@@ -123,5 +134,3 @@
 
 </Card.Root>
 </RadioGroup.Root>
-
-
