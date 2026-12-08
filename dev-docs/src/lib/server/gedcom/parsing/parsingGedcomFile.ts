@@ -1,10 +1,15 @@
 import { GedcomDocument } from "@domorium/validator";
 import { parseIndividual } from "#lib/server/gedcom/parsing/parsingPerson.ts";
+import { parseRepository } from "#lib/server/gedcom/parsing/parsingRepository.ts";
 import { parseFamily } from "#lib/server/gedcom/parsing/parsingFamily.ts";
 import { geneaDB } from "#lib/server/db/gedcom.ts";
 import { db } from "#prisma";
 
-import type { Person, Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import type {
+  Person,
+  Family,
+  // Repository,
+} from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode, GedcomError } from "@domorium/validator";
 import type { ImportResult } from "#lib/../routes/import/+page.server.ts";
 
@@ -47,6 +52,7 @@ async function parseAST(nodes: ASTNode[], fileName: string) {
 
   let persons: Person[] = [];
   let families: Family[] = [];
+  let repositories: Repository[] = [];
 
   while (i < max) {
     let tag = nodes[i].tokens.TAG?.value;
@@ -65,6 +71,9 @@ async function parseAST(nodes: ASTNode[], fileName: string) {
         break;
       case "FAM":
         res = await parseFamily(nodes[i], families, value);
+        break;
+      case "REPO":
+        res = parseRepository(nodes[i], repositories);
         break;
     }
     if (res && !res.success) {
@@ -195,44 +204,6 @@ function validateGedcomFile(document: GedcomDocument): string[] {
  *
  */
 // parseSource()
-
-// ----------------------------------------------------------------------------------------------------------------------------------- //
-
-// TODO: to conform with my prisma schema.
-// 0 @R1@ REPO
-// 1 NAME Archives de Paris
-// 1 ADDR 18 Boulevard Sérurier
-// 2 ADR1 18 Boulevard Sérurier
-// 2 CITY Paris
-// 2 STAE Île-de-France
-// 2 POST 75019
-// 2 CTRY France
-// 1 PHON +33 1 53 72 41 23
-// 1 WWW https://archives.paris.fr
-
-//NOTE:
-//  NAME  Nom du dépôt
-//  ADDR  Adresse complète
-//  ADR1  Première ligne de l’adresse
-//  ADR2  Deuxième ligne de l’adresse
-//  CITY  Ville
-//  STAE  État, région ou département
-//  POST  Code postal
-//  CTRY  Pays
-//  PHON  Téléphone
-//  EMAIL  Adresse électronique
-//  WWW  Site internet
-//  NOTE  Remarque
-//  DATA  Informations complémentaires
-
-/**
- * @brief REPO refers to the repository where a source is stored: archives, library, city hall, court, etc.
- * @param
- * @param
- * @return
- *
- */
-// parseRepository()
 
 // ----------------------------------------------------------------------------------------------------------------------------------- //
 

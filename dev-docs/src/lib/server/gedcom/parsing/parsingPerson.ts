@@ -1,10 +1,10 @@
 import { utilsGedcom } from "#lib/server/gedcom/utilsGedcom";
 import { db } from "#prisma";
 import { personSchema } from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import { parseEvent } from "#lib/server/gedcom/parsing/parsingUtils.ts";
 
 import type { Person } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode } from "@domorium/validator";
-import type { ImportResult } from "../../../../routes/import/proxy+page.server";
 
 let genea = db.orm.genealogy;
 
@@ -64,13 +64,13 @@ function parsePerson(nodes: ASTNode[], person: Person) {
         person.gender = value;
         break;
       case "BIRT":
-        parseEvent(node.children ?? [], person, "birth");
+        person.birth = parseEvent(node.children);
         break;
       case "DEAT":
-        parseEvent(node.children ?? [], person, "death");
+        person.death = parseEvent(node.children);
         break;
       case "BURI":
-        parseEvent(node.children ?? [], person, "burial");
+        person.burial = parseEvent(node.children);
         break;
       case "FAMS":
         if (node.tokens?.XREF?.value) {
@@ -116,49 +116,6 @@ function parseName(nodeName: ASTNode, person: Person) {
       person.givenname = parts[0];
       person.surname = parts[1];
     }
-  }
-}
-
-type Event = {
-  date?: string;
-  place?: string;
-  address?: string;
-};
-
-function parseEvent(
-  nodes: ASTNode[],
-  person: Person,
-  eventType: "birth" | "death" | "burial",
-) {
-  const event: Event = {};
-
-  for (const node of nodes) {
-    const tag = node.tokens?.TAG?.value;
-    const value = node.tokens?.VALUE?.value;
-
-    if (!value) continue;
-
-    if (tag === "DATE") {
-      {
-        console.log("Date: ", value);
-        event.date = utilsGedcom.formatDate(value);
-      }
-    } else if (tag === "PLAC") {
-      event.place = value;
-    } else if (tag === "ADDR") {
-      event.address = value;
-    }
-  }
-
-  if (eventType === "birth") {
-    person.birth.date = event.date;
-    person.birth.place = event.place;
-  } else if (eventType === "death") {
-    person.death.date = event.date;
-    person.death.place = event.place;
-  } else if (eventType === "burial") {
-    person.burial.date = event.date;
-    person.burial.place = event.place;
   }
 }
 

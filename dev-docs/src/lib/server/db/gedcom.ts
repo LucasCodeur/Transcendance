@@ -75,6 +75,13 @@ export namespace geneaDB {
     return newPerson;
   }
 
+  // export async function addRepository(
+  //   genea: any,
+  //   repository: Repository,
+  //   treeId: string,
+  //   repositoryId: string,
+  // ) {}
+
   export async function addRelations(
     genea: any,
     family: Family,
