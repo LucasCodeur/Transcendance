@@ -1,6 +1,10 @@
 import { db } from "./client.ts";
-import type { Tree, TreeHeader } from "#lib/server/tree/types.ts";
+import {
+  personSchema,
+  familySchema,
+} from "#lib/schemas/gedcom/gedcomSchemas.ts";
 
+import type { Tree, TreeHeader } from "#lib/server/tree/types.ts";
 import { type Person, type Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 
 export namespace geneaDB {
@@ -45,6 +49,9 @@ export namespace geneaDB {
   }
 
   export async function addPerson(genea: any, person: Person, treeId: string) {
+    // const date = await genea.Date.create({
+    //   raw: person.birth.date?;
+    // });
     const newPerson = await genea.Person.create({
       gedcomId: person.id,
       fullName: person.fullname,

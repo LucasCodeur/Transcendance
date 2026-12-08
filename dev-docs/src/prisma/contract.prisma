@@ -26,19 +26,21 @@ model Person {
   maidenName    String?
   marriedName   String?
 
-  birthDate     TimestamptzString?
-  birthPlace    String?
+  birthDateId	String? @unique
+  birthDate	date	@relation(fields: [birthDateId], references: [id])
 
   deceased      Boolean?
 
-  deathDate     TimestamptzString?
+  deathDateId   String? @unique
+  deathDate	date	@relation(fields: [deathDateId], references: [id])
+
   deathPlace    String?
 
   occupation	String?
-  occuDate	String?
+  // occuDate	String?
   occuDeath	String?
 
-  resiDate	String?
+  // resiDate	String?
   resiPlace	String?
   resiAddress	String?
   resiCity	String?
@@ -115,6 +117,24 @@ model Source {
   partnerShip     Partnership @relation(fields: [partnershipId], references: [id])
 
   Repositories	Repository[]
+}
+
+model date {
+  id		String @id @default(cuid(2))
+
+  raw		String
+  qualifier	String?
+
+  day		int?
+  month		int?
+  year		int?
+
+  endDay	int?
+  endMonth	int?
+  endYear	int?
+  
+  calendar	String?
+
 }
 
 model Repository {

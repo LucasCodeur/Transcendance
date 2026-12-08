@@ -1,44 +1,29 @@
-// ************************************************************************** //
-//                                                                            //
-//                                                        :::      ::::::::   //
-//   utilsGedcom.ts                                     :+:      :+:    :+:   //
-//                                                    +:+ +:+         +:+     //
-//   By: lud-adam <>                                +#+  +:+       +#+        //
-//                                                +#+#+#+#+#+   +#+           //
-//   Created: 2026/12/07 18:56:31 by lud-adam          #+#    #+#             //
-//   Updated: 2026/12/07 19:10:43 by lud-adam         ###   ########.fr       //
-//                                                                            //
-// ************************************************************************** //
-
 import { GedcomDocument } from "@domorium/validator";
 import { db } from "#prisma";
+import { geneaDateSchema } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 
 import type { ASTNode } from "@domorium/validator";
-import type { Person, Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import type { Person, GeneaDate } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { Tree } from "#lib/server/tree/types.ts";
-import {
-  personSchema,
-  familySchema,
-} from "#lib/schemas/gedcom/gedcomSchemas.ts";
 
 export const genea = db.orm.genealogy;
 export namespace utilsGedcom {
   const MONTHS: Record<string, string> = {
-    JAN: "01",
-    FEB: "02",
-    MAR: "03",
-    APR: "04",
-    MAY: "05",
-    JUN: "06",
-    JUL: "07",
-    AUG: "08",
-    SEP: "09",
+    JAN: "1",
+    FEB: "2",
+    MAR: "3",
+    APR: "4",
+    MAY: "5",
+    JUN: "6",
+    JUL: "7",
+    AUG: "8",
+    SEP: "9",
     OCT: "10",
     NOV: "11",
     DEC: "12",
   };
 
-  export function formatDate(date: string): string {
+  export function convertDate(date: string): string {
     let newDate: string = "";
     let parts: string[] = date.split(" ");
 
@@ -51,6 +36,37 @@ export namespace utilsGedcom {
     } else if (parts.length === 1) newDate = parts[0];
 
     return newDate;
+  }
+
+  export function fillDate(date: string): GeneaDate {
+    const geneaDate: GeneaDate = {
+      raw: date,
+      qualifier: "EXACT",
+      calendar: "GREGORIAN",
+
+      day: null,
+      month: null,
+      year: null,
+
+      endDay: null,
+      endMonth: null,
+      endYear: null,
+
+      phrase: null,
+    };
+
+    let parts: string[] = date.split(" ");
+    if (parts.length === 3) {
+      geneaDate.day = Number(parts[0]);
+      geneaDate.month = Number(MONTHS[parts[1]]);
+      geneaDate.year = Number(parts[2]);
+    } else if (parts.length == 2) {
+      const res = geneaDateSchema.shape.qualifier.safeParse(parts[0]);
+      if (res.success) {
+        geneaDate.qualifier = res.data;
+        geneaDate.year = Number(parts[1]);
+      }
+    }
   }
 
   export function printGedcomTree(document: GedcomDocument) {

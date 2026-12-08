@@ -10,6 +10,41 @@ const addressSchema = z.object({
   country: optionalText,
 });
 
+export const geneaDateSchema = z.object({
+  raw: z.string().min(1),
+
+  qualifier: z
+    .enum([
+      "EXACT",
+      "ABT",
+      "CAL",
+      "EST",
+      "BEF",
+      "AFT",
+      "BET",
+      "FROM",
+      "TO",
+      "FROM_TO",
+      "INT",
+      "PHRASE",
+    ])
+    .default("EXACT"),
+
+  calendar: z.enum(["GREGORIAN"]),
+
+  day: z.number().int().min(1).max(31).nullish(),
+  month: z.number().int().min(1).max(12).nullish(),
+  year: z.number().int().nullish(),
+
+  endDay: z.number().int().min(1).max(31).nullish(),
+  endMonth: z.number().int().min(1).max(12).nullish(),
+  endYear: z.number().int().nullish(),
+
+  phrase: z.string().nullish(),
+});
+
+export type GeneaDate = z.infer<typeof geneaDateSchema>;
+
 const sourceReferenceSchema = z.object({
   gedcomId: z.string().min(1),
 
@@ -17,7 +52,7 @@ const sourceReferenceSchema = z.object({
 });
 
 const eventSchema = z.object({
-  date: optionalText.optional(),
+  date: geneaDateSchema.optional(),
   place: optionalText.optional(),
   address: addressSchema.optional(),
 

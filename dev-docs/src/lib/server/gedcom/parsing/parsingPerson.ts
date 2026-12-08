@@ -139,7 +139,10 @@ function parseEvent(
     if (!value) continue;
 
     if (tag === "DATE") {
-      event.date = utilsGedcom.formatDate(value);
+      {
+        console.log("Date: ", value);
+        event.date = utilsGedcom.formatDate(value);
+      }
     } else if (tag === "PLAC") {
       event.place = value;
     } else if (tag === "ADDR") {
