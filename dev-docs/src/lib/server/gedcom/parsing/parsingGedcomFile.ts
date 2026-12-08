@@ -101,29 +101,33 @@ async function parseAST(nodes: ASTNode[], fileName: string) {
 
 async function testDbToZod(persons: Person[], treeId: string) {
   // console.log("persons: ", persons);
-  let genea = db.orm.genealogy;
-  const person = await genea.Person.where({
-    fullName: "Lucas D'adamo",
-  })
-    .include("partnerLinks")
-    .include("childLinks")
-    .first();
-
+  // let genea = db.orm.genealogy;
+  // const person = await genea.Person.where({
+  //   fullName: "Lucas D'adamo",
+  // })
+  //   .include("partnerLinks")
+  //   .include("childLinks")
+  //   .first();
   // console.log("ZOD PERSON: ", zodPerson);
-  // let treeData = await geneaDB.getTree(treeId);
+  let treeData = await geneaDB.getTree(treeId);
   // console.log("TREE DATA: ", treeData);
   // console.log("TREE DATA persons: ", treeData.persons);
   // console.log("TREE DATA families: ", treeData.families);
   // await utilsGedcom.printTrees();
-  // for (let family of treeData.families) {
-  //   console.log("TREE DATA families marriage: ", family.marriage);
-  //   console.log("TREE DATA families divorce: ", family.divorce);
-  // }
-
+  for (let family of treeData.families) {
+    console.log("TREE DATA families marriage: ", family.marriage);
+    console.log("TREE DATA families divorce: ", family.divorce);
+  }
+  for (let person of treeData.persons) {
+    console.log("TREE DATE persons name", person.fullName);
+    console.log("TREE DATE persons birth", person.birth);
+    console.log("TREE DATE persons death", person.death);
+    console.log("TREE DATE persons burial", person.burial);
+  }
   // await utilsGedcom.printByPerson(person);
   // let test = await utilsGedcom.getFamilyByPerson(person);
   // console.log("test: ", test);
-  const tree = await geneaDB.getTreeByGeneration(person.id, 20);
+  // const tree = await geneaDB.getTreeByGeneration(person.id, 20);
   // console.log("tree: ", tree);
 }
 

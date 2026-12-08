@@ -2,6 +2,7 @@ import { db } from "./client.ts";
 import {
   personSchema,
   familySchema,
+  GeneaDate,
 } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 
 import type { Tree, TreeHeader } from "#lib/server/tree/types.ts";
@@ -31,11 +32,25 @@ export namespace geneaDB {
           treeId: treeId,
           gedcomId: family.gedcomId,
 
-          marriageDate: family.marriage?.date,
           marriagePlace: family.marriage?.place,
 
-          divorceDate: family.divorce?.date,
           divorcePlace: family.divorce?.place,
+        });
+
+        let divorceDate = {};
+        let marriageDate = {};
+
+        if (family.marriage != undefined && family.marriage.date != undefined)
+          marriageDate = await addDate(family.marriage.date);
+
+        if (family.divorce != undefined && family.divorce.date != undefined)
+          divorceDate = await addDate(family.divorce.date);
+
+        const updatePartnership = await genea.Partnership.where({
+          id: partnerShip.id,
+        }).update({
+          marriageDateId: marriageDate?.id,
+          divorceDateId: divorceDate?.id,
         });
 
         await addRelations(genea, family, treeId, partnerShip.id);
@@ -49,9 +64,23 @@ export namespace geneaDB {
   }
 
   export async function addPerson(genea: any, person: Person, treeId: string) {
-    // const date = await genea.Date.create({
-    //   raw: person.birth.date?;
-    // });
+    let birthDate = {};
+    let deathDate = {};
+    let burialDate = {};
+    // let occuDate = {};
+
+    if (person.birth != undefined && person.birth.date != undefined)
+      birthDate = await addDate(person.birth.date);
+
+    if (person.death != undefined && person.death.date != undefined)
+      deathDate = await addDate(person.death.date);
+
+    // if (person.occu != undefined && person.occu.date != undefined)
+    //   occuDate = await addDate(person.occu.date);
+
+    if (person.burial != undefined && person.burial.date != undefined)
+      burialDate = await addDate(person.burial.date);
+
     const newPerson = await genea.Person.create({
       gedcomId: person.id,
       fullName: person.fullname,
@@ -61,18 +90,41 @@ export namespace geneaDB {
 
       gender: person.gender ?? null,
 
-      birthDate: dateOrNull(person.birth?.date),
       birthPlace: person.birth?.place ?? null,
+      birthDateId: birthDate.id,
 
       deceased: person.deceased ?? false,
 
-      deathDate: dateOrNull(person.death?.date),
       deathPlace: person.death?.place,
+      deathDateId: deathDate.id,
+
+      burialDateId: burialDate.id,
 
       treeId: treeId,
     });
 
     return newPerson;
+  }
+
+  async function addDate(date: GeneaDate) {
+    if (date != undefined) {
+      const newDate = await genea.Date.create({
+        raw: date.raw,
+        qualifier: date.qualifier,
+
+        startDay: date.startDay,
+        startMonth: date.startMonth,
+        startYear: date.startYear,
+
+        endDay: date.endDay,
+        endMonth: date.endMonth,
+        endYear: date.endYear,
+
+        phrase: date.phrase,
+      });
+      return newDate;
+    }
+    return undefined;
   }
 
   // export async function addRepository(
@@ -176,18 +228,23 @@ export namespace geneaDB {
 
         "gender",
 
-        "birthDate",
         "birthPlace",
 
         "deceased",
 
-        "deathDate",
         "deathPlace",
       )
+      .include("birthDate")
+      .include("deathDate")
+      .include("burialDate")
+      .include("occuDate")
       .all();
 
-    for (let person of personsFromDB) persons.push(await getPerson(person));
-
+    for (let person of personsFromDB) {
+      console.log("person name: ", person.fullName);
+      console.log("person birthDate: ", person.birthDate);
+      persons.push(await getPerson(person));
+    }
     return persons;
   }
 
@@ -213,10 +270,8 @@ export namespace geneaDB {
         "id",
         "gedcomId",
 
-        "marriageDate",
         "marriagePlace",
 
-        "divorceDate",
         "divorcePlace",
       )
       .all();
@@ -285,7 +340,8 @@ export namespace geneaDB {
     res.surname = person.surName;
     res.givenname = person.givenName;
 
-    res.birth.date = person.birthDate;
+    // res.birth.date?.startDay = person.birthDate.startDay;
+
     res.birth.place = person.birthPlace;
 
     res.death.date = person.deathDate;

@@ -27,15 +27,22 @@ namespace genealogy {
     marriedName   String?
 
     birthDateId	  String? @unique
-    birthDate	  date	@relation(fields: [birthDateId], references: [id])
+    birthDate	  Date?	@relation(fields: [birthDateId], references: [id])
+    birthPlace	  String?
 
     deceased      Boolean?
 
-    deathDate     TimestamptzString?
+    deathDateId	  String? @unique
+    deathDate	  Date? @relation(fields: [deathDateId], references: [id])
     deathPlace    String?
 
+    burialDateId  String? @unique
+    burialDate	  Date? @relation(fields: [burialDateId], references: [id])
+
     occupation	String?
-    occuDate	String?
+
+    occuDateId	String? @unique
+    occuDate	Date? @relation(fields: [occuDateId], references: [id])
     occuDeath	String?
 
     resiDate	String?
@@ -56,6 +63,14 @@ namespace genealogy {
     id              String        @id @default(cuid(2))
     treeId          String
     gedcomId        String?
+
+    marriageDateId	String? @unique
+    marriageDate	Date? @relation(fields: [marriageDateId], references: [id])
+    marriagePlace	String?
+
+    divorceDateId	String? @unique
+    divorceDate	      	Date? @relation(fields: [divorceDateId], references: [id])
+    divorcePlace	String?
 
     partnerLinks    PartnerLink[]
     childLinks      ChildLink[]
@@ -111,32 +126,22 @@ namespace genealogy {
     Repositories	Repository[]
   }
 
-  model Repository {
-    id		String @id @default(cuid(2))
-    treeId      String
-    gedcomId	String
-
-    name	String?
-    address	String?
-    city      	String?
-    zipCode	String?
-    country	String?
-
-  model date {
+  model Date {
     id		String @id @default(cuid(2))
 
     raw		String
     qualifier	String?
 
-    day		int?
-    month	int?
-    year	int?
+    startDay	Int?
+    startMonth	Int?
+    startYear	Int?
 
-    endDay	int?
-    endMonth	int?
-    endYear	int?
+    endDay	Int?
+    endMonth	Int?
+    endYear	Int?
     
     calendar	String?
+    phrase	String?
   }
 
   model Repository {
@@ -144,11 +149,15 @@ namespace genealogy {
     treeId      String
     gedcomId	String
     website	String?
+    name	String?
+    address	String?
+    city      	String?
+    zipCode	String?
+    country	String?
 
     sourceId	String
     source	Source	@relation(fields: [sourceId], references: [id])
   }
-
 }
 
 // Family group chat or direct conversation

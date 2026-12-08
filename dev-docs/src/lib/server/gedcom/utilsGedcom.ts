@@ -93,6 +93,8 @@ export namespace utilsGedcom {
         geneaDate.year = Number(parts[1]);
       }
     }
+
+    return geneaDate;
   }
 
   export function printGedcomTree(document: GedcomDocument) {

@@ -12,6 +12,10 @@
       "model": "Conversation",
       "namespace": "public"
     },
+    "Date": {
+      "model": "Date",
+      "namespace": "genealogy"
+    },
     "Friend": {
       "model": "Friend",
       "namespace": "public"
@@ -121,8 +125,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["partnershipId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "partnershipId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Partnership",
@@ -133,8 +141,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["personId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "personId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Person",
@@ -161,6 +173,127 @@
               "table": "ChildLink"
             }
           },
+          "Date": {
+            "fields": {
+              "calendar": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "endDay": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "endMonth": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "endYear": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "phrase": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "qualifier": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "raw": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "startDay": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "startMonth": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "startYear": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "calendar": {
+                  "column": "calendar"
+                },
+                "endDay": {
+                  "column": "endDay"
+                },
+                "endMonth": {
+                  "column": "endMonth"
+                },
+                "endYear": {
+                  "column": "endYear"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "phrase": {
+                  "column": "phrase"
+                },
+                "qualifier": {
+                  "column": "qualifier"
+                },
+                "raw": {
+                  "column": "raw"
+                },
+                "startDay": {
+                  "column": "startDay"
+                },
+                "startMonth": {
+                  "column": "startMonth"
+                },
+                "startYear": {
+                  "column": "startYear"
+                }
+              },
+              "namespaceId": "genealogy",
+              "table": "Date"
+            }
+          },
           "Media": {
             "fields": {
               "id": {
@@ -183,8 +316,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["personId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "personId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Person",
@@ -248,8 +385,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["partnershipId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "partnershipId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Partnership",
@@ -260,8 +401,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["personId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "personId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Person",
@@ -293,10 +438,10 @@
           },
           "Partnership": {
             "fields": {
-              "divorceDate": {
+              "divorceDateId": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-string@1",
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -321,10 +466,10 @@
                   "kind": "scalar"
                 }
               },
-              "marriageDate": {
+              "marriageDateId": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-string@1",
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -347,19 +492,59 @@
               "childLinks": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["partnershipId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "partnershipId"
+                  ]
                 },
                 "to": {
                   "model": "ChildLink",
                   "namespace": "genealogy"
                 }
               },
+              "divorceDate": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "divorceDateId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Date",
+                  "namespace": "genealogy"
+                }
+              },
+              "marriageDate": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "marriageDateId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Date",
+                  "namespace": "genealogy"
+                }
+              },
               "partnerLinks": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["partnershipId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "partnershipId"
+                  ]
                 },
                 "to": {
                   "model": "PartnerLink",
@@ -369,8 +554,12 @@
               "sources": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["partnershipId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "partnershipId"
+                  ]
                 },
                 "to": {
                   "model": "Source",
@@ -380,8 +569,8 @@
             },
             "storage": {
               "fields": {
-                "divorceDate": {
-                  "column": "divorceDate"
+                "divorceDateId": {
+                  "column": "divorceDateId"
                 },
                 "divorcePlace": {
                   "column": "divorcePlace"
@@ -392,8 +581,8 @@
                 "id": {
                   "column": "id"
                 },
-                "marriageDate": {
-                  "column": "marriageDate"
+                "marriageDateId": {
+                  "column": "marriageDateId"
                 },
                 "marriagePlace": {
                   "column": "marriagePlace"
@@ -408,10 +597,10 @@
           },
           "Person": {
             "fields": {
-              "birthDate": {
+              "birthDateId": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-string@1",
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -422,10 +611,17 @@
                   "kind": "scalar"
                 }
               },
-              "deathDate": {
+              "burialDateId": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-string@1",
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "deathDateId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -499,7 +695,7 @@
                   "kind": "scalar"
                 }
               },
-              "occuDate": {
+              "occuDateId": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -578,33 +774,109 @@
               }
             },
             "relations": {
+              "birthDate": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "birthDateId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Date",
+                  "namespace": "genealogy"
+                }
+              },
+              "burialDate": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "burialDateId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Date",
+                  "namespace": "genealogy"
+                }
+              },
               "childLinks": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["personId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "personId"
+                  ]
                 },
                 "to": {
                   "model": "ChildLink",
                   "namespace": "genealogy"
                 }
               },
+              "deathDate": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "deathDateId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Date",
+                  "namespace": "genealogy"
+                }
+              },
               "medias": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["personId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "personId"
+                  ]
                 },
                 "to": {
                   "model": "Media",
                   "namespace": "genealogy"
                 }
               },
+              "occuDate": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "occuDateId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Date",
+                  "namespace": "genealogy"
+                }
+              },
               "partnerLinks": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["personId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "personId"
+                  ]
                 },
                 "to": {
                   "model": "PartnerLink",
@@ -615,8 +887,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["treeId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "treeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Tree",
@@ -626,14 +902,17 @@
             },
             "storage": {
               "fields": {
-                "birthDate": {
-                  "column": "birthDate"
+                "birthDateId": {
+                  "column": "birthDateId"
                 },
                 "birthPlace": {
                   "column": "birthPlace"
                 },
-                "deathDate": {
-                  "column": "deathDate"
+                "burialDateId": {
+                  "column": "burialDateId"
+                },
+                "deathDateId": {
+                  "column": "deathDateId"
                 },
                 "deathPlace": {
                   "column": "deathPlace"
@@ -665,8 +944,8 @@
                 "nickName": {
                   "column": "nickName"
                 },
-                "occuDate": {
-                  "column": "occuDate"
+                "occuDateId": {
+                  "column": "occuDateId"
                 },
                 "occuDeath": {
                   "column": "occuDeath"
@@ -781,8 +1060,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["sourceId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "sourceId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Source",
@@ -883,8 +1166,12 @@
               "Repositories": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["sourceId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "sourceId"
+                  ]
                 },
                 "to": {
                   "model": "Repository",
@@ -895,8 +1182,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["partnershipId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "partnershipId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Partnership",
@@ -953,8 +1244,12 @@
               "persons": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["treeId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "treeId"
+                  ]
                 },
                 "to": {
                   "model": "Person",
@@ -1071,8 +1366,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["friendId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "friendId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -1083,8 +1382,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["userId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -1165,8 +1468,12 @@
                 "cardinality": "1:1",
                 "nullable": true,
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["avatarId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "avatarId"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -1177,8 +1484,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["ownerId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "ownerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -1257,8 +1568,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["senderId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "senderId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -1352,8 +1667,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["userId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -1404,15 +1723,25 @@
               "users": {
                 "cardinality": "N:M",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["organizationId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "organizationId"
+                  ]
                 },
                 "through": {
-                  "childColumns": ["userId"],
+                  "childColumns": [
+                    "userId"
+                  ],
                   "namespaceId": "public",
-                  "parentColumns": ["organizationId"],
+                  "parentColumns": [
+                    "organizationId"
+                  ],
                   "table": "UserOrganizations",
-                  "targetColumns": ["id"]
+                  "targetColumns": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -1469,8 +1798,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["userId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -1540,8 +1873,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["userId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -1656,8 +1993,12 @@
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
-                  "localFields": ["avatarId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "avatarId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Media",
@@ -1667,15 +2008,25 @@
               "friends": {
                 "cardinality": "N:M",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["userId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
                 },
                 "through": {
-                  "childColumns": ["friendId"],
+                  "childColumns": [
+                    "friendId"
+                  ],
                   "namespaceId": "public",
-                  "parentColumns": ["userId"],
+                  "parentColumns": [
+                    "userId"
+                  ],
                   "table": "Friend",
-                  "targetColumns": ["id"]
+                  "targetColumns": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -1685,8 +2036,12 @@
               "media": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["ownerId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "ownerId"
+                  ]
                 },
                 "to": {
                   "model": "Media",
@@ -1696,8 +2051,12 @@
               "messages": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["senderId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "senderId"
+                  ]
                 },
                 "to": {
                   "model": "Message",
@@ -1707,8 +2066,12 @@
               "oauthAccounts": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["userId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
                 },
                 "to": {
                   "model": "OAuthAccount",
@@ -1718,15 +2081,25 @@
               "organizations": {
                 "cardinality": "N:M",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["userId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
                 },
                 "through": {
-                  "childColumns": ["organizationId"],
+                  "childColumns": [
+                    "organizationId"
+                  ],
                   "namespaceId": "public",
-                  "parentColumns": ["userId"],
+                  "parentColumns": [
+                    "userId"
+                  ],
                   "table": "UserOrganizations",
-                  "targetColumns": ["id"]
+                  "targetColumns": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Organization",
@@ -1736,8 +2109,12 @@
               "recoveryCodes": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["userId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
                 },
                 "to": {
                   "model": "RecoveryCode",
@@ -1747,8 +2124,12 @@
               "sessions": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["userId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
                 },
                 "to": {
                   "model": "Session",
@@ -1831,8 +2212,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["organizationId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "organizationId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Organization",
@@ -1843,8 +2228,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["userId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -1906,12 +2295,16 @@
                     "name": "ChildLink_personId_idx_e5e06b80"
                   },
                   "source": {
-                    "columns": ["personId"],
+                    "columns": [
+                      "personId"
+                    ],
                     "namespaceId": "genealogy",
                     "tableName": "ChildLink"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "genealogy",
                     "tableName": "Person"
                   }
@@ -1921,12 +2314,16 @@
                     "name": "ChildLink_partnershipId_idx_23b13417"
                   },
                   "source": {
-                    "columns": ["partnershipId"],
+                    "columns": [
+                      "partnershipId"
+                    ],
                     "namespaceId": "genealogy",
                     "tableName": "ChildLink"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "genealogy",
                     "tableName": "Partnership"
                   }
@@ -1934,20 +2331,93 @@
               ],
               "indexes": [
                 {
-                  "columns": ["partnershipId"],
+                  "columns": [
+                    "partnershipId"
+                  ],
                   "name": "ChildLink_partnershipId_idx_23b13417",
                   "prefix": "ChildLink_partnershipId_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["personId"],
+                  "columns": [
+                    "personId"
+                  ],
                   "name": "ChildLink_personId_idx_e5e06b80",
                   "prefix": "ChildLink_personId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "Date": {
+              "columns": {
+                "calendar": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "endDay": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "endMonth": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "endYear": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "phrase": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "qualifier": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "raw": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "startDay": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "startMonth": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "startYear": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -1970,12 +2440,16 @@
                     "name": "Media_personId_idx_e5e06b80"
                   },
                   "source": {
-                    "columns": ["personId"],
+                    "columns": [
+                      "personId"
+                    ],
                     "namespaceId": "genealogy",
                     "tableName": "Media"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "genealogy",
                     "tableName": "Person"
                   }
@@ -1983,14 +2457,18 @@
               ],
               "indexes": [
                 {
-                  "columns": ["personId"],
+                  "columns": [
+                    "personId"
+                  ],
                   "name": "Media_personId_idx_e5e06b80",
                   "prefix": "Media_personId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -2028,12 +2506,16 @@
                     "name": "PartnerLink_partnershipId_idx_23b13417"
                   },
                   "source": {
-                    "columns": ["partnershipId"],
+                    "columns": [
+                      "partnershipId"
+                    ],
                     "namespaceId": "genealogy",
                     "tableName": "PartnerLink"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "genealogy",
                     "tableName": "Partnership"
                   }
@@ -2043,12 +2525,16 @@
                     "name": "PartnerLink_personId_idx_e5e06b80"
                   },
                   "source": {
-                    "columns": ["personId"],
+                    "columns": [
+                      "personId"
+                    ],
                     "namespaceId": "genealogy",
                     "tableName": "PartnerLink"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "genealogy",
                     "tableName": "Person"
                   }
@@ -2056,28 +2542,34 @@
               ],
               "indexes": [
                 {
-                  "columns": ["partnershipId"],
+                  "columns": [
+                    "partnershipId"
+                  ],
                   "name": "PartnerLink_partnershipId_idx_23b13417",
                   "prefix": "PartnerLink_partnershipId_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["personId"],
+                  "columns": [
+                    "personId"
+                  ],
                   "name": "PartnerLink_personId_idx_e5e06b80",
                   "prefix": "PartnerLink_personId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
             "Partnership": {
               "columns": {
-                "divorceDate": {
-                  "codecId": "pg/timestamptz-string@1",
-                  "dataType": "pg/timestamptz",
+                "divorceDateId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "nullable": true
                 },
                 "divorcePlace": {
@@ -2095,9 +2587,9 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "marriageDate": {
-                  "codecId": "pg/timestamptz-string@1",
-                  "dataType": "pg/timestamptz",
+                "marriageDateId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "nullable": true
                 },
                 "marriagePlace": {
@@ -2111,18 +2603,74 @@
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "marriageDateId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "marriageDateId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Partnership"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Date"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "divorceDateId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "divorceDateId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Partnership"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Date"
+                  }
+                }
+              ],
               "indexes": [],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "marriageDateId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "divorceDateId"
+                  ]
+                }
+              ]
             },
             "Person": {
               "columns": {
-                "birthDate": {
-                  "codecId": "pg/timestamptz-string@1",
-                  "dataType": "pg/timestamptz",
+                "birthDateId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "nullable": true
                 },
                 "birthPlace": {
@@ -2130,9 +2678,14 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
-                "deathDate": {
-                  "codecId": "pg/timestamptz-string@1",
-                  "dataType": "pg/timestamptz",
+                "burialDateId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "deathDateId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "nullable": true
                 },
                 "deathPlace": {
@@ -2185,7 +2738,7 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
-                "occuDate": {
+                "occuDateId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
@@ -2247,29 +2800,142 @@
                     "name": "Person_treeId_idx_b6ba669b"
                   },
                   "source": {
-                    "columns": ["treeId"],
+                    "columns": [
+                      "treeId"
+                    ],
                     "namespaceId": "genealogy",
                     "tableName": "Person"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "genealogy",
                     "tableName": "Tree"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "birthDateId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "birthDateId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Person"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Date"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "deathDateId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "deathDateId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Person"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Date"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "burialDateId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "burialDateId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Person"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Date"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "occuDateId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "occuDateId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Person"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Date"
                   }
                 }
               ],
               "indexes": [
                 {
-                  "columns": ["treeId"],
+                  "columns": [
+                    "treeId"
+                  ],
                   "name": "Person_treeId_idx_b6ba669b",
                   "prefix": "Person_treeId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "birthDateId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "deathDateId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "burialDateId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "occuDateId"
+                  ]
+                }
+              ]
             },
             "Repository": {
               "columns": {
@@ -2330,12 +2996,16 @@
                     "name": "Repository_sourceId_idx_d92a2571"
                   },
                   "source": {
-                    "columns": ["sourceId"],
+                    "columns": [
+                      "sourceId"
+                    ],
                     "namespaceId": "genealogy",
                     "tableName": "Repository"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "genealogy",
                     "tableName": "Source"
                   }
@@ -2343,14 +3013,18 @@
               ],
               "indexes": [
                 {
-                  "columns": ["sourceId"],
+                  "columns": [
+                    "sourceId"
+                  ],
                   "name": "Repository_sourceId_idx_d92a2571",
                   "prefix": "Repository_sourceId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -2398,12 +3072,16 @@
                     "name": "Source_partnershipId_idx_23b13417"
                   },
                   "source": {
-                    "columns": ["partnershipId"],
+                    "columns": [
+                      "partnershipId"
+                    ],
                     "namespaceId": "genealogy",
                     "tableName": "Source"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "genealogy",
                     "tableName": "Partnership"
                   }
@@ -2411,14 +3089,18 @@
               ],
               "indexes": [
                 {
-                  "columns": ["partnershipId"],
+                  "columns": [
+                    "partnershipId"
+                  ],
                   "name": "Source_partnershipId_idx_23b13417",
                   "prefix": "Source_partnershipId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -2438,7 +3120,9 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             }
@@ -2461,7 +3145,9 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -2506,12 +3192,16 @@
                     "name": "Friend_userId_idx_a489d58a"
                   },
                   "source": {
-                    "columns": ["userId"],
+                    "columns": [
+                      "userId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "Friend"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -2521,12 +3211,16 @@
                     "name": "Friend_friendId_idx_7ad40ec8"
                   },
                   "source": {
-                    "columns": ["friendId"],
+                    "columns": [
+                      "friendId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "Friend"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -2534,20 +3228,27 @@
               ],
               "indexes": [
                 {
-                  "columns": ["friendId"],
+                  "columns": [
+                    "friendId"
+                  ],
                   "name": "Friend_friendId_idx_7ad40ec8",
                   "prefix": "Friend_friendId_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["userId"],
+                  "columns": [
+                    "userId"
+                  ],
                   "name": "Friend_userId_idx_a489d58a",
                   "prefix": "Friend_userId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["userId", "friendId"]
+                "columns": [
+                  "userId",
+                  "friendId"
+                ]
               },
               "uniques": []
             },
@@ -2600,12 +3301,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["ownerId"],
+                    "columns": [
+                      "ownerId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "Media"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -2613,18 +3318,24 @@
               ],
               "indexes": [
                 {
-                  "columns": ["ownerId"],
+                  "columns": [
+                    "ownerId"
+                  ],
                   "name": "Media_ownerId_idx_e2d0c1ef",
                   "prefix": "Media_ownerId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": [
                 {
-                  "columns": ["storageKey"]
+                  "columns": [
+                    "storageKey"
+                  ]
                 }
               ]
             },
@@ -2666,12 +3377,16 @@
                     "name": "Message_senderId_idx_4689c490"
                   },
                   "source": {
-                    "columns": ["senderId"],
+                    "columns": [
+                      "senderId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "Message"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -2679,14 +3394,18 @@
               ],
               "indexes": [
                 {
-                  "columns": ["senderId"],
+                  "columns": [
+                    "senderId"
+                  ],
                   "name": "Message_senderId_idx_4689c490",
                   "prefix": "Message_senderId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["messageId"]
+                "columns": [
+                  "messageId"
+                ]
               },
               "uniques": []
             },
@@ -2701,7 +3420,9 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -2744,12 +3465,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["userId"],
+                    "columns": [
+                      "userId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "OAuthAccount"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -2757,21 +3482,31 @@
               ],
               "indexes": [
                 {
-                  "columns": ["userId"],
+                  "columns": [
+                    "userId"
+                  ],
                   "name": "OAuthAccount_userId_idx_a489d58a",
                   "prefix": "OAuthAccount_userId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": [
                 {
-                  "columns": ["provider", "providerUserId"]
+                  "columns": [
+                    "provider",
+                    "providerUserId"
+                  ]
                 },
                 {
-                  "columns": ["userId", "provider"]
+                  "columns": [
+                    "userId",
+                    "provider"
+                  ]
                 }
               ]
             },
@@ -2791,11 +3526,15 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": [
                 {
-                  "columns": ["name"]
+                  "columns": [
+                    "name"
+                  ]
                 }
               ]
             },
@@ -2833,12 +3572,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["userId"],
+                    "columns": [
+                      "userId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "RecoveryCode"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -2846,18 +3589,25 @@
               ],
               "indexes": [
                 {
-                  "columns": ["userId"],
+                  "columns": [
+                    "userId"
+                  ],
                   "name": "RecoveryCode_userId_idx_a489d58a",
                   "prefix": "RecoveryCode_userId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": [
                 {
-                  "columns": ["userId", "codeHash"]
+                  "columns": [
+                    "userId",
+                    "codeHash"
+                  ]
                 }
               ]
             },
@@ -2904,12 +3654,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["userId"],
+                    "columns": [
+                      "userId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "Session"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -2917,14 +3671,18 @@
               ],
               "indexes": [
                 {
-                  "columns": ["userId"],
+                  "columns": [
+                    "userId"
+                  ],
                   "name": "Session_userId_idx_a489d58a",
                   "prefix": "Session_userId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -2993,16 +3751,22 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "unique": ["avatarId"]
+                    "unique": [
+                      "avatarId"
+                    ]
                   },
                   "onDelete": "setNull",
                   "source": {
-                    "columns": ["avatarId"],
+                    "columns": [
+                      "avatarId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "User"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "Media"
                   }
@@ -3010,17 +3774,26 @@
               ],
               "indexes": [],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": [
                 {
-                  "columns": ["email"]
+                  "columns": [
+                    "email"
+                  ]
                 },
                 {
-                  "columns": ["avatarId"]
+                  "columns": [
+                    "avatarId"
+                  ]
                 },
                 {
-                  "columns": ["displayName", "tag"]
+                  "columns": [
+                    "displayName",
+                    "tag"
+                  ]
                 }
               ]
             },
@@ -3065,12 +3838,16 @@
                     "name": "UserOrganizations_userId_idx_a489d58a"
                   },
                   "source": {
-                    "columns": ["userId"],
+                    "columns": [
+                      "userId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "UserOrganizations"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -3080,12 +3857,16 @@
                     "name": "UserOrganizations_organizationId_idx_2e17ef41"
                   },
                   "source": {
-                    "columns": ["organizationId"],
+                    "columns": [
+                      "organizationId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "UserOrganizations"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "Organization"
                   }
@@ -3093,20 +3874,27 @@
               ],
               "indexes": [
                 {
-                  "columns": ["organizationId"],
+                  "columns": [
+                    "organizationId"
+                  ],
                   "name": "UserOrganizations_organizationId_idx_2e17ef41",
                   "prefix": "UserOrganizations_organizationId_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["userId"],
+                  "columns": [
+                    "userId"
+                  ],
                   "name": "UserOrganizations_userId_idx_a489d58a",
                   "prefix": "UserOrganizations_userId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["userId", "organizationId"]
+                "columns": [
+                  "userId",
+                  "organizationId"
+                ]
               },
               "uniques": []
             }
@@ -3114,11 +3902,19 @@
           "valueSet": {
             "FriendStatus": {
               "kind": "valueSet",
-              "values": ["pending", "accepted"]
+              "values": [
+                "pending",
+                "accepted"
+              ]
             },
             "Role": {
               "kind": "valueSet",
-              "values": ["owner", "editor", "contributor", "viewer"]
+              "values": [
+                "owner",
+                "editor",
+                "contributor",
+                "viewer"
+              ]
             }
           }
         },
@@ -3126,10 +3922,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e0d93fbcbd0d5c141877319b97d99cf49f1b1f7cca23414fd91febc60c752cee"
+    "storageHash": "e7c9558cc1fbb35f59f24026aaae83ebfeb74057da82795cba849f2936844349"
   },
   "execution": {
-    "executionHash": "2e4703c1db31da64d5dcda7ecd962af4be8eed459e7b7ed64eb839d71e025768",
+    "executionHash": "619efde42ffb8c972e2bedd47220ed84bea44d086433235c10c29336c771fd7f",
     "mutations": {
       "defaults": [
         {
@@ -3139,6 +3935,17 @@
           },
           "ref": {
             "entry": "ChildLink",
+            "field": "id",
+            "namespace": "genealogy"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Date",
             "field": "id",
             "namespace": "genealogy"
           }

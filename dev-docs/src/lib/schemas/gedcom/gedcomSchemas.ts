@@ -32,9 +32,9 @@ export const geneaDateSchema = z.object({
 
   calendar: z.enum(["GREGORIAN"]),
 
-  day: z.number().int().min(1).max(31).nullish(),
-  month: z.number().int().min(1).max(12).nullish(),
-  year: z.number().int().nullish(),
+  startDay: z.number().int().min(1).max(31).nullish(),
+  startMonth: z.number().int().min(1).max(12).nullish(),
+  startYear: z.number().int().nullish(),
 
   endDay: z.number().int().min(1).max(31).nullish(),
   endMonth: z.number().int().min(1).max(12).nullish(),
