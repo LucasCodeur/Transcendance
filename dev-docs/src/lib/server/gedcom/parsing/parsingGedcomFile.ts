@@ -13,6 +13,9 @@ import type { ASTNode, GedcomError } from "@domorium/validator";
 import type { ImportResult } from "#lib/../routes/import/+page.server.ts";
 import type { ImportGed } from "#lib/schemas/import.js";
 import type { LocalsUser } from "#lib/localsUser.js";
+import { getOrgaIdFrom, getUserStatusInOrga, tryCreateNewOrga, tryCreateTree } from "#lib/server/db/organizations.ts";
+import type { PostgresClient } from "@prisma/orm-postgres/runtime";
+import type { Contract } from "#prisma/contract.d.ts";
 
 export async function importGedcomFile(caller: LocalsUser, parsed: ImportGed) {
   const gedcomFile: FormDataEntryValue | null = parsed.file
@@ -83,15 +86,33 @@ async function parseAST(caller: LocalsUser, nodes: ASTNode[], parsed: ImportGed,
   let treeId = "";
 
   await db.transaction(async (tx) => {
+	let orgaId = null;
 	if (parsed.orgaOption === "new") {
 		// caller want to create a new organization
-		tryCreateNewOrga(tx, caller.id, parsed.orgaName);
+		const respOrga = await tryCreateNewOrga(tx, caller.id, parsed.orgaName);
+		if (respOrga.status === false) {
+			throw new Error(respOrga.message);
+		}
+
+		// try create tree in new orga
+		const respTree = await tryCreateTree(tx, caller.id, parsed.orgaName, parsed.treeName);
+		if (respTree.status === false) {
+			throw new Error (respTree.message);
+		}
+		orgaId = respOrga.data.id;
 	}
 	else {
+		const resp = await tryCreateTree(tx, caller.id, parsed.orgaName, parsed.treeName);
+		if (resp.status === false) {
+			throw new Error(resp.message);
+		}
+		orgaId = resp.data.id;
 	}
     let genea = tx.orm.genealogy;
+
     const tree = await genea.Tree.create({
       name: name,
+	  organizationId: orgaId,
     });
 
     res = await geneaDB.addToDB(genea, persons, families, tree.id);
