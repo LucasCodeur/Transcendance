@@ -1,11 +1,7 @@
 import { GedcomDocument } from "@domorium/validator";
-import {
-  parseIndividual,
-  parseSubmitter,
-} from "#lib/server/gedcom/parsing/parsingPerson.ts";
+import { parseIndividual } from "#lib/server/gedcom/parsing/parsingPerson.ts";
 import { parseFamily } from "#lib/server/gedcom/parsing/parsingFamily.ts";
 import { geneaDB } from "#lib/server/db/gedcom.ts";
-import { utilsGedcom } from "#lib/server/gedcom/utilsGedcom.ts";
 import { db } from "#prisma";
 
 import type { Person, Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
@@ -118,7 +114,7 @@ async function testDbToZod(persons: Person[], treeId: string) {
   // await utilsGedcom.printByPerson(person);
   // let test = await utilsGedcom.getFamilyByPerson(person);
   // console.log("test: ", test);
-  const tree = await utilsGedcom.getTreeByGeneration(person.id, 20);
+  const tree = await geneaDB.getTreeByGeneration(person.id, 20);
   // console.log("tree: ", tree);
 }
 
