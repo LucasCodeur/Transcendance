@@ -1,11 +1,11 @@
 import { friendRequestScheme } from "#lib/schemas/friend.ts";
 import type { FriendRequest } from "#lib/schemas/friend.ts";
-import { db } from "#lib/server/db/client.ts";
 import { fail } from "@sveltejs/kit";
 import { z } from "zod";
 import type { Socket } from "socket.io";
 import type { Server } from "socket.io";
 import type { LocalsUser } from "#lib/localsUser.ts";
+import { friendConnectionExists, getFriendConnectionStatus, getUserFromDisplayName, makeUsersFriends, sendFriendRequest } from "#lib/server/db/friends.ts";
 
 
 type ErrObj = {
@@ -32,28 +32,23 @@ export async function handleFriendRequest(
 		//now check if request user does exits in the db
 		try {
 
-			const users = await db.orm.public.User.where({displayName: parsed.data.friendName}).all();
-			if (users.length === 0) {
+			const userToSendRequest = await getUserFromDisplayName(parsed.data.friendName);
+			if (!userToSendRequest) {
 				const errObj = {errors:
 						{friendName: `user ${parsed.data.friendName} does not exists!`}
 				};
 				return choseReturnMethodError(media, errObj, 400, client);
 			}
-			else if (users.length > 1) {
-				const errObj = {errors: 
-					{friendName: 'more than one user matches, it means all is fucked up gg!'}
-				};
-				return choseReturnMethodError(media, errObj, 400, client);
-			}
 
-			const sent = await db.orm.public.Friend.where({userId: authoredUser.id}).where({friendId: users[0].id}).all();
-			if (sent.length > 0) {
+			const isAlreadySent = await friendConnectionExists(authoredUser.id, userToSendRequest.id);
+			if (isAlreadySent === true) {
 				const errObj = {errors: 
 					{friendName: 'friend request already sent!'}
 				};
 				return choseReturnMethodError(media, errObj, 400, client);
 			}
-			if (authoredUser.id === users[0].id) {
+
+			if (authoredUser.id === userToSendRequest.id) {
 				const errObj = {errors: 
 					{friendName: 'You can not add yourself as a friend'}
 				};
@@ -61,37 +56,26 @@ export async function handleFriendRequest(
 			}
 
 			// create a pending request from locals.user.id to users[0].id
-			await db.orm.public.User.where({id: authoredUser.id}).update({
-				friends: (u) => u.connect([{id: users[0].id}])
-			});
+			await sendFriendRequest(authoredUser.id, userToSendRequest.id);
 
-			const oppositeDirection = await db.orm.public.Friend
-					.where({friendId: authoredUser.id})
-					.where({userId: users[0].id})
-					.first();
+			const oppositeDirection = await getFriendConnectionStatus(userToSendRequest.id, authoredUser.id);//db.orm.public.Friend.where({friendId: authoredUser.id}).where({userId: users[0].id}).first();
+			
 
 			// if a connection already exists in the other direction
 			// make both user friend directly !
 			if (oppositeDirection !== null) {
-				await db.orm.public.Friend
-					.where({friendId: authoredUser.id})
-					.where({userId: users[0].id})
-					.update({type: "accepted"});
-				await db.orm.public.Friend
-					.where({userId: authoredUser.id})
-					.where({friendId: users[0].id})
-					.update({type: "accepted"});
+				await makeUsersFriends(null, authoredUser.id, userToSendRequest.id);
 
 				if (media === "websocket" && client && io) {
 					// tell calling end that request have beend sent successfully
 					client.emit("friend_accept_deny_success", {
 						type: "accept",
-						friendName: users[0].displayName,
+						friendName: userToSendRequest.displayName,
 					});
 
 					// tell other end a new friend request have arrived
 					for (let [id, socket] of io.of("/").sockets) {
-						if (socket.user.displayName === users[0].displayName) {
+						if (socket.user.displayName === userToSendRequest.displayName) {
 							socket.emit("friend_accept_deny_success", {
 								type: "accept",
 								friendName: authoredUser.displayName,
@@ -103,13 +87,13 @@ export async function handleFriendRequest(
 			else {
 				const successObj = { 
 					friendName: "friend request sent !",
-					newFriend: users[0].displayName,
+					newFriend: userToSendRequest.displayName,
 				};
 				if (media === "websocket" && client && io) {
 					client.emit("friend_request_success", successObj);
 
 					for (let [id, socket] of io.of("/").sockets) {
-						if (socket.user.displayName === users[0].displayName) {
+						if (socket.user.displayName === userToSendRequest.displayName) {
 							socket.emit("pending_friend_request_success", {
 								newFriend: authoredUser.displayName,
 							})
