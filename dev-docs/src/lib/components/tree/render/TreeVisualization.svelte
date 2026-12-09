@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { Button } from '#lib/components/ui/button';
 	import { Crosshair, UserPlus, Pencil, Baby, ArrowLeft } from '@lucide/svelte';
 	import type { Tree, TreeLink } from '#lib/tree/types.ts';
@@ -7,11 +8,23 @@
 	import { buildGraphData } from '#lib/tree/graph.ts';
 	import { computeSimulation } from '#lib/tree/simulation.ts';
 	import { Viewport } from '#lib/tree/viewPort.svelte.ts';
+	import { LayoutAnimator, type VisibleNode, type VisibleLink } from '#lib/tree/layoutAnimator.svelte.ts';
 	import { longPress } from '#lib/tree/palette.ts';
-	import { zoomStep, personCardWidth, paletteZoom } from '#lib/tree/constants.ts';
+	import {
+		zoomStep,
+		personCardWidth,
+		personCardHeight,
+		paletteZoom,
+		depthLevels,
+		baseScale,
+		paletteMinRadius,
+		paletteBlur
+	} from '#lib/tree/constants.ts';
 	import PersonNodeCard from './PersonNodeCard.svelte';
 	import FamilyNodeCard from './FamilyNodeCard.svelte';
-	import TreePalette, { type PaletteAction } from './NodePalette.svelte';
+	import TreePalette, { type PaletteAction } from '#lib/components/interactivity/NodePalette.svelte';
+	import FamilyInteractivity from '#lib/components/interactivity/FamilyInteractivity.svelte'
+	import PersonInteractivity from '#lib/components/interactivity/PersonInteractivity.svelte'
 
 	type Props = {
 		tree: Tree;
@@ -21,15 +34,33 @@
 
 	let { tree, focusedIndividual, interactive }: Props = $props();
 
-	let depth = $state(3);
 	let width = $state(0);
 	let height = $state(0);
+
+	const viewport = new Viewport();
+
+	function depthForZoom(k: number): number {
+		return depthLevels.find((level) => k >= level.minZoom)?.depth ?? 1;
+	}
+
+	const depth = $derived(depthForZoom(viewport.settledK));
 
 	const index = $derived(buildTreeIndex(tree));
 	const graph = $derived(buildGraphData(index, focusedIndividual, depth));
 	const simulation = $derived(computeSimulation(graph, focusedIndividual.gedcomId));
 
-	const viewport = new Viewport();
+	const animator = new LayoutAnimator();
+	let pendingShift = { x: 0, y: 0 };
+
+	$effect(() => {
+		const { nodes, links } = simulation;
+		untrack(() => {
+			animator.update(nodes, links, pendingShift);
+			pendingShift = { x: 0, y: 0 };
+		});
+	});
+
+	$effect(() => () => animator.stop());
 
 	const linkStrokeColor: Record<TreeLink['type'], string> = {
 		parent: 'blue',
@@ -41,10 +72,15 @@
 	function focusOn(person: Person): void {
 		const node = simulation.nodes.find((n) => n.id === person.gedcomId);
 		if (lastFocused === person)
+		{
 			lastFocused = null
-		else
+		}
+		else if (focusedIndividual !== person)
+		{
 			lastFocused = focusedIndividual;
-		focusedIndividual = person;
+			if (node) pendingShift = { x: node.x, y: node.y };
+			focusedIndividual = person;
+		}
 		if (node) viewport.slideTo(node.x, node.y);
 		else viewport.reset();
 	}
@@ -54,13 +90,20 @@
 	const paletteNode = $derived(simulation.nodes.find((n) => n.id === paletteNodeId));
 
 	const palettePosition = $derived(
-		paletteNode ? {
-				x: width / 2 + viewport.x + viewport.k * paletteNode.x,
-				y: height / 2 + viewport.y + viewport.k * paletteNode.y
-		} : null
+		paletteNode
+			? {
+					x: width / 2 + baseScale * (viewport.x + viewport.k * paletteNode.x),
+					y: height / 2 + baseScale * (viewport.y + viewport.k * paletteNode.y)
+				}
+			: null
 	);
 
-	const paletteInner = $derived(viewport.k * (personCardWidth / 2) + 20);
+	const paletteInner = $derived.by(() => {
+		if (paletteNode?.type !== 'person') return paletteMinRadius;
+		const scale = baseScale * viewport.k;
+		const diagonal = Math.hypot((personCardWidth * scale) / 2, (personCardHeight * scale) / 2);
+		return Math.max(paletteMinRadius, diagonal + 16);
+	});
 
 	function openPalette(id: string): void {
 		const node = simulation.nodes.find((n) => n.id === id);
@@ -70,13 +113,23 @@
 		viewport.centerOn(node.x, node.y, Math.max(viewport.k, paletteZoom));
 	}
 
+	const viewBox = $derived(
+		`${-width / (2 * baseScale)} ${-height / (2 * baseScale)} ${width / baseScale} ${height / baseScale}`
+	);
+
+	const highlightedNode = $derived(animator.nodes.find((n) => n.id === paletteNodeId));
+
+	const highlightedLinks = $derived(
+		paletteNodeId ? animator.links.filter((l) => l.source === paletteNodeId || l.target === paletteNodeId) : []
+	);
+
 	function closePalette(): void {
 		paletteNodeId = null;
 		viewport.locked = false;
 	}
 
-	const paletteActions = $derived.by((): [PaletteAction, PaletteAction, PaletteAction] | null => {
-		if (!paletteNode) return null;
+	const paletteActions = $derived.by((): PaletteAction[] => {
+		if (!paletteNode) return [];
 		if (paletteNode.type === 'family') {
 			const family = paletteNode.ref as Family;
 			return [
@@ -94,69 +147,110 @@
 	});
 </script>
 
-<div class="relative h-full w-full overflow-hidden" bind:clientWidth={width} bind:clientHeight={height}>
-	<div class="absolute z-10 flex w-full items-center gap-2 p-2">
-		{#if interactive}
-			<p class="text-green-500">INTERACTIVE</p>
-			<span class="text-sm">Depth {depth}</span>
-			<Button variant="outline" size="sm" onclick={() => (depth += 1)}>+</Button>
-			<Button variant="outline" size="sm" onclick={() => (depth = Math.max(1, depth - 1))}>-</Button>
-			{#if lastFocused}
-				<Button variant="outline" size="sm" onclick={() => focusOn(lastFocused)}><ArrowLeft/></Button>
-			{/if}
-		{:else}
-			<p class="text-red-500">NOT INTERACTIVE</p>
-		{/if}
+<div
+	class="relative h-full w-full overflow-hidden"
+	bind:clientWidth={width}
+	bind:clientHeight={height}
+>
+	<div class="absolute z-10 flex-column items-center gap-2 p-2">
 		<Button variant="outline" size="sm" onclick={() => focusOn(focusedIndividual)}><Crosshair/></Button>
+		{#if interactive}
+			<div>
+				<span class="text-sm">Depth {depth}</span>
+				<Button variant="outline" size="sm" onclick={() => viewport.zoomBy(1 / zoomStep)}>+</Button>
+				<Button variant="outline" size="sm" onclick={() => viewport.zoomBy(zoomStep)}>-</Button>
+				{#if lastFocused}
+					<Button variant="outline" size="sm" onclick={() => focusOn(lastFocused)}><ArrowLeft/></Button>
+				{/if}
+			</div>
+		{/if}
 	</div>
+
+	{#snippet link(l: VisibleLink)}
+		<line
+			x1={l.x1}
+			y1={l.y1}
+			x2={l.x2}
+			y2={l.y2}
+			stroke={linkStrokeColor[l.type]}
+			stroke-width="2"
+			opacity={l.opacity}
+		/>
+	{/snippet}
+
+	{#snippet card(n: VisibleNode)}
+		{#if n.type === 'person'}
+			<PersonNodeCard
+				person={n.ref as Person}
+				focused={n.id === focusedIndividual.gedcomId}
+				{interactive}
+				onselect={focusOn}
+				onmore={() => openPalette(n.id)}
+			/>
+		{:else if n.type === 'family'}
+			<FamilyNodeCard
+				family={n.ref as Family}
+				onselect={() => openPalette(n.id)}
+				onmore={() => openPalette(n.id)}
+			/>
+		{/if}
+	{/snippet}
 
 	<svg
 		{width}
 		{height}
-		viewBox="{-width / 2} {-height / 2} {width} {height}"
-		class="block cursor-grab select-none"
+		{viewBox}
+		class="block cursor-grab select-none transition-[filter] duration-150"
 		class:cursor-grabbing={viewport.isPanning}
+		style:filter={paletteNodeId ? `blur(${paletteBlur}px)` : 'none'}
 		{@attach viewport.attach}
 	>
 		<g transform={viewport.transform}>
-			{#each simulation.links as l (l.key)}
-				<line x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke={linkStrokeColor[l.type]} stroke-width="2" />
+			{#each animator.links as l (l.key)}
+				{@render link(l)}
 			{/each}
 
-			{#each simulation.nodes as n (n.id)}
+			{#each animator.nodes as n (n.id)}
 				<g
 					transform="translate({n.x} {n.y})"
+					opacity={n.opacity}
+					style:pointer-events={n.exiting ? 'none' : undefined}
 					data-node
 					{@attach longPress(() => openPalette(n.id))}
 				>
-					{#if n.type === 'person'}
-						<PersonNodeCard
-							person={n.ref as Person}
-							focused={n.id === focusedIndividual.gedcomId}
-							{interactive}
-							onselect={focusOn}
-							onmore={() => openPalette(n.id)}
-						/>
-					{:else if n.type === 'family'}
-						<FamilyNodeCard
-							family={n.ref as Family}
-							onselect={() => openPalette(n.id)}
-							onmore={() => openPalette(n.id)}
-						/>
-					{/if}
+					{@render card(n)}
 				</g>
 			{/each}
 		</g>
 	</svg>
 
-	{#if palettePosition && paletteActions}
+	{#if palettePosition && paletteActions.length > 0}
 		<TreePalette
 			x={palettePosition.x}
 			y={palettePosition.y}
 			actions={paletteActions}
 			innerRadius={paletteInner}
-			outerRadius={paletteInner + 60}
+			outerRadius={paletteInner + 80}
 			onclose={closePalette}
 		/>
+
+		<svg
+			{width}
+			{height}
+			{viewBox}
+			class="pointer-events-none absolute inset-0 z-[25]"
+			style:clip-path="circle({paletteInner}px at {palettePosition.x}px {palettePosition.y}px)"
+		>
+			<g transform={viewport.transform}>
+				{#each highlightedLinks as l (l.key)}
+					{@render link(l)}
+				{/each}
+				{#if highlightedNode}
+					<g transform="translate({highlightedNode.x} {highlightedNode.y})">
+						{@render card(highlightedNode)}
+					</g>
+				{/if}
+			</g>
+		</svg>
 	{/if}
 </div>

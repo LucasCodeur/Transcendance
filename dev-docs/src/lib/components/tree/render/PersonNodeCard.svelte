@@ -41,7 +41,12 @@
 					{person.fullname}
 				</p>
 				<p class={cn('truncate text-xs', focused ? 'text-primary-foreground/70' : 'text-muted-foreground')}>
-					{person.birth?.date?.slice(0, 4)} - {person.death?.date?.slice(0, 4)}
+					{person.birth?.date?.slice(0, 4)} ({person.birth?.place})
+					{#if person.death?.date}
+						<span class={cn('truncate text-xs', focused ? 'text-primary-foreground/70' : 'text-muted-foreground')}>
+							- {person.death?.date?.slice(0, 4)} ({person.death?.place})
+						</span>
+					{/if}
 				</p>
 			</button>
 			<Button

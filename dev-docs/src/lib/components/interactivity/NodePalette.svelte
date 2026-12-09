@@ -1,4 +1,4 @@
-<script lang="ts">
+<script lang="ts" module>
 	import type { Component } from 'svelte';
 
 	export type PaletteAction = {
@@ -7,13 +7,15 @@
 		icon?: Component;
 		onselect: () => void;
 	};
+</script>
 
+<script lang="ts">
 	import { fade, scale } from 'svelte/transition';
 
 	type Props = {
 		x: number;
 		y: number;
-		actions: [PaletteAction, PaletteAction, PaletteAction];
+		actions: PaletteAction[];
 		onclose: () => void;
 		innerRadius?: number;
 		outerRadius?: number;
@@ -65,9 +67,6 @@
 		});
 	});
 
-	const mask = $derived(
-		`radial-gradient(circle at ${x}px ${y}px, transparent ${innerRadius}px, black ${innerRadius + 1}px)`
-	);
 
 	function actionAt(clientX: number, clientY: number): PaletteAction | null {
 		if (!svgElement) return null;
@@ -110,8 +109,7 @@
 />
 
 <div
-	class="absolute inset-0 z-20 bg-background/30 backdrop-blur-sm"
-	style="mask-image: {mask}; -webkit-mask-image: {mask};"
+	class="absolute inset-0 z-20 bg-background/40"
 	onpointerdown={onclose}
 	transition:fade={{ duration: 150 }}
 	aria-hidden="true"

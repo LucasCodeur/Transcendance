@@ -4,7 +4,7 @@ type LongPressOptions = { duration?: number; threshold?: number };
 
 export function longPress(
 	onLongPress: (position: { x: number; y: number }) => void,
-	{ duration = 100, threshold = 2 }: LongPressOptions = {}
+	{ duration = 250, threshold = 2 }: LongPressOptions = {}
 ): Attachment<Element>
 {
 	return (element) =>

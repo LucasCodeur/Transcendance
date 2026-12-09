@@ -39,34 +39,6 @@ export interface FamilyNode extends SimulationNodeDatum
 	ref: Family
 }
 
-export type AddNode = AddParentNode | AddChildNode | AddFamilyNode;
-
-export interface AddNodeBase extends SimulationNodeDatum
-{
-	id: string,
-	type: 'add',
-	generation: number
-}
-
-export interface AddParentNode extends AddNodeBase
-{
-	target: 'parent',
-	role: 'husband' | 'wife',
-	link: Family
-}
-
-export interface AddChildNode extends AddNodeBase
-{
-	target: 'child',
-	link: Family
-}
-
-export interface AddFamilyNode extends AddNodeBase
-{
-	target: 'family',
-	link: Person
-}
-
 export interface TreeLink extends SimulationLinkDatum<TreeNode>
 {
 	type: 'parent' | 'child' | 'add'
@@ -89,6 +61,8 @@ export type RenderNode = {
 export type RenderLink = {
 	key: string,
 	type: TreeLink['type'],
+	source: string,
+	target: string,
 	x1: number,
 	y1: number,
 	y2: number,
