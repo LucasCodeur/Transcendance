@@ -1,9 +1,7 @@
 import { fail } from "@sveltejs/kit";
-import { friendAcceptDenyScheme } from "#lib/schemas/friend.ts";
-import type {  FriendAcceptDeny } from "#lib/schemas/friend.ts";
+import { friendAcceptDenyScheme, type FriendAcceptDeny } from "#lib/schemas/friend.ts";
 import { z } from "zod";
-import type { Socket } from "socket.io";
-import type { Server } from "socket.io";
+import type { Socket, Server } from "socket.io";
 import type { LocalsUser } from "#lib/localsUser.ts";
 import { acceptFriendRequestDb, checkUserSentFriendRequest, denyFriendRequestDb, getUserFromDisplayName } from "#lib/server/db/friends.ts";
 
@@ -64,7 +62,7 @@ export async function handleFriendAcceptDeny(
 
 		if (parsed.data.type === 'deny') {
 			// WARN: wrap in a try catch
-			denyFriendRequestDb(authoredUser.id, userToAccept.id);
+			await denyFriendRequestDb(authoredUser.id, userToAccept.id);
 
 			if (media === "websocket" && client && io) {
 				client.emit("friend_accept_deny_success", {

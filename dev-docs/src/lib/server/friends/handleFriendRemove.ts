@@ -1,9 +1,7 @@
-import { removeFriendScheme } from "#lib/schemas/friend.ts";
-import type { RemoveFriend } from "#lib/schemas/friend.ts";
+import { type RemoveFriend, removeFriendScheme } from "#lib/schemas/friend.ts";
 import { fail } from "@sveltejs/kit";
 import { z } from "zod";
-import type { Socket } from "socket.io";
-import type { Server } from "socket.io";
+import type { Socket, Server } from "socket.io";
 import type { LocalsUser } from "#lib/localsUser.ts";
 import { areUsersFriend, getUserFromDisplayName, removeFriendshipDb } from "#lib/server/db/friends.ts";
 
@@ -32,7 +30,7 @@ export async function handleFriendRemove(
 		}
 
 		if (await areUsersFriend(authoredUser.id, userToRemove.id) === false) {
-			const errObj: ErrObj = {errors: { friendName: `you can only remove people you are friend with`}};
+			const errObj: ErrObj = {errors: { friendName: `you can only remove someone you are friend with`}};
 			return choseReturnMethodError(media, errObj, 400, client);
 		}
 

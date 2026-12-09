@@ -1,9 +1,7 @@
-import { friendRequestScheme } from "#lib/schemas/friend.ts";
-import type { FriendRequest } from "#lib/schemas/friend.ts";
+import { friendRequestScheme, type FriendRequest } from "#lib/schemas/friend.ts";
 import { fail } from "@sveltejs/kit";
 import { z } from "zod";
-import type { Socket } from "socket.io";
-import type { Server } from "socket.io";
+import type { Socket, Server } from "socket.io";
 import type { LocalsUser } from "#lib/localsUser.ts";
 import { friendConnectionExists, getFriendConnectionStatus, getUserFromDisplayName, makeUsersFriends, sendFriendRequest } from "#lib/server/db/friends.ts";
 
