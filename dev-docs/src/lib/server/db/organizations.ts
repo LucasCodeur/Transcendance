@@ -163,6 +163,11 @@ export async function getOrgasUserIsIn(userId: string) {
 		).include("organization").all();
 }
 
+export async function getOrgaMembers(organizationId: string) {
+		return await db.orm.public.UserOrganizations.
+			where({organizationId:organizationId}).include("user").select("role").all();
+}
+
 export async function organizationAlreadyExists(name: string) {
 	const orgas = await db.orm.public.Organization.where({name: name}).all()
 	if (orgas.length > 0)
