@@ -175,9 +175,9 @@
 	{/if}
 
 	
-	{#each friends as friend}
-		<Card.Content class="flex flex-col gap-4">
-			<ul class="flex flex-col divide-y">
+	<Card.Content class="flex flex-col gap-4">
+		<ul class="flex flex-col divide-y">
+			{#each friends as friend}
 				<li class="flex flex-wrap items-center gap-3 py-3">
 				<Button 
 				class="w-80/100" 
@@ -208,9 +208,9 @@
 					<input class="hidden" name="friendName" value={friend} />
 				</form>
 				</li>
-			</ul>
-		</Card.Content>
-	{/each}
+			{/each}
+		</ul>
+	</Card.Content>
 </Card.Root>
 
 

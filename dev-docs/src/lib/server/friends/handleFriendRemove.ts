@@ -1,11 +1,9 @@
-import { removeFriendScheme } from "#lib/schemas/friend.ts";
-import type { RemoveFriend } from "#lib/schemas/friend.ts";
-import { db } from "#lib/server/db/client.ts";
+import { type RemoveFriend, removeFriendScheme } from "#lib/schemas/friend.ts";
 import { fail } from "@sveltejs/kit";
 import { z } from "zod";
-import type { Socket } from "socket.io";
-import type { Server } from "socket.io";
+import type { Socket, Server } from "socket.io";
 import type { LocalsUser } from "#lib/localsUser.ts";
+import { areUsersFriend, getUserFromDisplayName, removeFriendshipDb } from "#lib/server/db/friends.ts";
 
 type ErrObj = {
 	errors: {
@@ -25,35 +23,18 @@ export async function handleFriendRemove(
 			return choseReturnMethodError(media, errObj, 400, client);
 		}
 
-		// retrieving user to remove friendship
-		const userToRemove = await db.orm.public.User.where({displayName: parsed.data.friendName}).first();
+		const userToRemove = await getUserFromDisplayName(parsed.data.friendName);
 		if (userToRemove === null) {
 			const errObj: ErrObj = { errors: { friendName: "user to remove not found" } };
 			return choseReturnMethodError(media, errObj, 400, client);
 		}
 
-		// retreiving friendship status
-		const matchingPendingRequest = await db.orm.public.Friend
-						.where({friendId: authoredUser.id})
-						.where({userId: userToRemove.id})
-						.first();
-		if (matchingPendingRequest === null) {
-			const errObj: ErrObj = {errors: { friendName: `you are not friend with ${userToRemove.displayName}`}};
+		if (await areUsersFriend(authoredUser.id, userToRemove.id) === false) {
+			const errObj: ErrObj = {errors: { friendName: `you can only remove someone you are friend with`}};
 			return choseReturnMethodError(media, errObj, 400, client);
 		}
-		if (matchingPendingRequest.type !== "accepted") {
-			const errObj: ErrObj = {errors: { friendName: `you can only remove people you are friend with`}};
-			return choseReturnMethodError(media, errObj, 400, client);
-		}
-		
-		await db.orm.public.Friend
-			.where({userId: userToRemove.id})
-			.where({friendId: authoredUser.id})
-			.delete();
-		await db.orm.public.Friend
-			.where({friendId: userToRemove.id})
-			.where({userId: authoredUser.id})
-			.delete();
+
+		await removeFriendshipDb(userToRemove.id, authoredUser.id);
 			
 		if (media === 'websocket' && client && io) {
 			client.emit("friend_remove_success", {

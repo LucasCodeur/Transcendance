@@ -1,5 +1,7 @@
-import { db } from "#lib/server/db/client.ts"
-import { type Role } from "#lib/schemas/orga.ts";
+import { db, type Tx } from "#prisma/db"
+import type { Role } from "#lib/schemas/orga.ts";
+import type { Contract } from "#prisma/contract.d.ts"
+import type { PostgresClient } from "@prisma/orm-postgres/runtime";
 
 interface CustomResponse {
 	status: boolean,
@@ -101,7 +103,7 @@ export async function tryChangeRole(callerId: string, orgaId: string, memberId: 
 		}
 	}
 
-	changeRole(memberId, orgaId, newRole);
+	changeRole(null, memberId, orgaId, newRole);
 	resp.status = true;
 	return (resp);
 }
@@ -111,8 +113,10 @@ export async function getNbOwner(orgaId: string) {
 	return arr.length;
 }
 
-export async function changeRole(userId: string, orgaId: string, newRole: Role) {
-	await db.orm.public.UserOrganizations.where({userId: userId, organizationId: orgaId}).update({
+export async function changeRole(tx: PostgresClient<Contract> | Tx | null, userId: string, orgaId: string, newRole: Role) {
+	if (tx === null)
+		tx = db;
+	await tx.orm.public.UserOrganizations.where({userId: userId, organizationId: orgaId}).update({
 		role: newRole,
 	});
 }
@@ -175,4 +179,39 @@ export async function getTreesFromOrgaId(orgaId: string) {
 	if (orgas.length !== 1)
 		return ([]);
 	return (orgas[0].trees);
+}
+
+export async function getOrgasUserIsIn(userId: string) {
+	return await db.orm.public.UserOrganizations.where(
+			{userId: userId}
+		).include("organization").all();
+}
+
+export async function getOrgaMembers(organizationId: string) {
+		return await db.orm.public.UserOrganizations.
+			where({organizationId:organizationId}).include("user").select("role").all();
+}
+
+export async function organizationAlreadyExists(name: string) {
+	const orgas = await db.orm.public.Organization.where({name: name}).all()
+	if (orgas.length > 0)
+		return (true);
+	else
+		return (false);
+}
+
+export async function createOrganization(name: string, userId: string) {
+	await db.transaction(async(tx) => {
+		const newOrg = await tx.orm.public.Organization.create({name: name});
+		await linkUserToOrganization(tx, userId, newOrg.id);
+		await changeRole(tx, userId, newOrg.id, "owner");
+	});
+}
+
+export async function linkUserToOrganization(tx: PostgresClient<Contract> | Tx | null, userId: string, organizationId: string) {
+	if (tx === null)
+		tx = db
+	await tx.orm.public.User.where({id: userId}).update({
+		organizations: (orga) => orga.connect({id: organizationId}),
+	});
 }
