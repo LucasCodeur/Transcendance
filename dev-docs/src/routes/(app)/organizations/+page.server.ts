@@ -63,10 +63,10 @@ export const actions = {
 		 	return fail(400, {  errors: z.flattenError(parsed.error).fieldErrors});
 
 		// check user is invited in the organization:
-		const orgaId = await getOrgaIdFrom(parsed.data.organizationName);
+		const orgaId = await getOrgaIdFrom(null, parsed.data.organizationName);
 		if (orgaId === null)
 			return fail(400, { errors: {organizationName: `organization ${parsed.data.organizationName} does not exists!`} });
-		const status = await getUserStatusInOrga(locals.user.id, orgaId);
+		const status = await getUserStatusInOrga(null, locals.user.id, orgaId);
 		if (!status || status.role !== "invited")
 			return fail(400, { errors: {organizationName: `${locals.user.displayName} is not invited`} });
 

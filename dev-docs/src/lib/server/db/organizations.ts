@@ -8,42 +8,48 @@ interface CustomResponse {
 	message: string | undefined,
 }
 
-export async function tryInviteMember(userId:string, orgaName:string, memberToAddId:string): Promise<CustomResponse> {
+export async function tryInviteMember(tx: PostgresClient<Contract> | null, userId:string, orgaName:string, memberToAddId:string): Promise<CustomResponse> {
+	if (tx === null)
+		tx = db;
 	const resp: CustomResponse = {
 		status: false,
 		message: undefined,
 	};
-	const orga = await db.orm.public.Organization.where({name: orgaName}).first();
+	const orga = await tx.orm.public.Organization.where({name: orgaName}).first();
 	if (orga === null) {
 		return resp;
 	}
 	const orgaId = orga.id;
 	let res ;
-	res = await userCanInviteInOrga(userId, orgaId);
+	res = await userCanInviteInOrga(tx, userId, orgaId);
 	if (res === false) {
 		resp.message = "you do not have permission to invite members";
 		return (resp);
 	}
-	res = await getUserStatusInOrga(memberToAddId, orgaId)
+	res = await getUserStatusInOrga(tx, memberToAddId, orgaId)
 	if (res !== null) {
 		resp.message = "user is already in the organization";
 		return (resp);
 	}
-	await inviteMember(memberToAddId, orgaId);
+	await inviteMember(tx, memberToAddId, orgaId);
 	resp.status = true;
 	return (resp); // should return an error message ?
 }
 
-export async function userCanInviteInOrga(userId:string, orgaId:string): Promise<boolean> {
-	const userInOrga = await getUserStatusInOrga(userId, orgaId);
+export async function userCanInviteInOrga(tx: PostgresClient<Contract> | null, userId:string, orgaId:string): Promise<boolean> {
+	if (tx === null)
+		tx = db;
+	const userInOrga = await getUserStatusInOrga(tx, userId, orgaId);
 	if (userInOrga?.role === "owner" || userInOrga?.role === "editor")
 		return true;
 	else
 		return (false);
 }
 
-export async function getUserIdFrom(username: string) {
-	const user = await db.orm.public.User.where({displayName: username}).all();
+export async function getUserIdFrom(tx: PostgresClient<Contract> | null, username: string) {
+	if (tx === null)
+		tx = db;
+	const user = await tx.orm.public.User.where({displayName: username}).all();
 	if (!user || user.length > 1)
 		return (null);
 	else
@@ -51,16 +57,37 @@ export async function getUserIdFrom(username: string) {
 }
 
 
-export async function getOrgaIdFrom(orgaName: string) {
-	const orga = await db.orm.public.Organization.where({name: orgaName}).first();
+export async function getOrgaIdFrom(tx: PostgresClient<Contract> | null, orgaName: string) {
+	if (tx === null)
+		tx = db;
+	const orga = await tx.orm.public.Organization.where({name: orgaName}).first();
 	if (orga)
 		return (orga.id);
 	else
 		return (null);
 }
 
-export async function getUserStatusInOrga(userId:string, orgaId:string) {
-	const usersInOrga = await db.orm.public.UserOrganizations
+export async function getOrgasDataFromUserId(tx: PostgresClient<Contract> | null, userId: string) {
+	if (tx === null)
+		tx = db;
+	const orgas = await tx.orm.public.UserOrganizations.where(
+			{userId: userId}
+	).include("organization").all();
+	let resp = [];
+	for (const orga of orgas) {
+		resp.push({
+			orgaName: orga.organization.name,
+			orgaId: orga.organizationId,
+			role: orga.role,
+		});
+	}
+	return (resp);
+}
+
+export async function getUserStatusInOrga(tx: PostgresClient<Contract> | null, userId:string, orgaId:string) {
+	if (tx === null)
+		tx = db;
+	const usersInOrga = await tx.orm.public.UserOrganizations
 		.where({userId:userId})
 		.where({organizationId:orgaId})
 		.include("user").all();
@@ -70,46 +97,53 @@ export async function getUserStatusInOrga(userId:string, orgaId:string) {
 	return (null);
 }
 
-export async function inviteMember(userId: string, orgaId: string) {
-	await db.orm.public.Organization.where({id: orgaId}).update({
+export async function inviteMember(tx: PostgresClient<Contract> | null, userId: string, orgaId: string) {
+	if (tx === null)
+		tx = db;
+	await tx.orm.public.Organization.where({id: orgaId}).update({
 		users: (u) => u.connect([{id: userId}]),
 	});
 }
 
-export async function tryChangeRole(callerId: string, orgaId: string, memberId: string, newRole: Role) {
+export async function tryChangeRole(tx: PostgresClient<Contract> | null, callerId: string, orgaId: string, memberId: string, newRole: Role) {
 	const resp: CustomResponse = {
 		status: false,
 		message: undefined,
 	};
+
+	if (tx === null)
+		tx = db;
 	// check caller is allowed to make this change
-	const callerStatus = await getUserStatusInOrga(callerId, orgaId);
+	const callerStatus = await getUserStatusInOrga(tx, callerId, orgaId);
 	if (!callerStatus || callerStatus.role !== "owner") {
 		resp.message = "Not allowed to change a user role";
 		return (resp);
 	}
 
 	// check the user is in the organization (accepted invitation)
-	const memberStatus = await getUserStatusInOrga(memberId, orgaId);
+	const memberStatus = await getUserStatusInOrga(tx, memberId, orgaId);
 	if (!memberStatus || (memberStatus.role === "invited")) {
 		resp.message = "Not possible to modify this user's status";
 		return (resp);
 	}
 
 	if (memberStatus.role === "owner") {
-		const nb_owner = await getNbOwner(orgaId);
+		const nb_owner = await getNbOwner(tx, orgaId);
 		if (nb_owner === 1) {
 			resp.message = "An organization can not have 0 zero 'owner'";
 			return (resp);
 		}
 	}
 
-	changeRole(null, memberId, orgaId, newRole);
+	changeRole(tx, memberId, orgaId, newRole);
 	resp.status = true;
 	return (resp);
 }
 
-export async function getNbOwner(orgaId: string) {
-	const arr = await db.orm.public.UserOrganizations.where({organizationId: orgaId, role: "owner"}).all();
+export async function getNbOwner(tx: PostgresClient<Contract> | null, orgaId: string) {
+	if (tx === null)
+		tx = db;
+	const arr = await tx.orm.public.UserOrganizations.where({organizationId: orgaId, role: "owner"}).all();
 	return arr.length;
 }
 
@@ -121,64 +155,123 @@ export async function changeRole(tx: PostgresClient<Contract> | Tx | null, userI
 	});
 }
 
-export async function tryRemoveMember(callerId: string, orgaId: string, memberId: string){
+export async function tryRemoveMember(tx: PostgresClient<Contract> | null, callerId: string, orgaId: string, memberId: string){
 	const resp: CustomResponse = {
 		status: false,
 		message: undefined,
 	};
+
+	if (tx === null)
+		tx = db
+
 	// check caller is allowed to make this change
-	const callerStatus = await getUserStatusInOrga(callerId, orgaId);
+	const callerStatus = await getUserStatusInOrga(tx, callerId, orgaId);
 	if (!callerStatus || callerStatus.role !== "owner") {
 		resp.message = "Not allowed to change a user role";
 		return (resp);
 	}
 
 	// check the user is in the organization (accepted invitation)
-	const memberStatus = await getUserStatusInOrga(memberId, orgaId);
+	const memberStatus = await getUserStatusInOrga(tx, memberId, orgaId);
 	if (!memberStatus) { // || (memberStatus.role === "invited")) {
 		resp.message = "Not possible to modify this user's status";
 		return (resp);
 	}
 
 	if (memberStatus.role === "owner") {
-		const nb_owner = await getNbOwner(orgaId);
+		const nb_owner = await getNbOwner(tx, orgaId);
 		if (nb_owner === 1) {
 			resp.message = "An organization can not have 0 zero 'owner'";
 			return (resp);
 		}
 	}
 
-	await deleteMember(memberId, orgaId);
+	await deleteMember(tx, memberId, orgaId);
 	resp.status = true;
 	return (resp);
 }
 
-export async function deleteMember(memberId: string, orgaId: string) {
-	await db.orm.public.UserOrganizations.where({userId: memberId, organizationId: orgaId}).delete();
+export async function deleteMember(tx: PostgresClient<Contract> | null, memberId: string, orgaId: string) {
+	if (tx === null)
+		tx = db;
+	await tx.orm.public.UserOrganizations.where({userId: memberId, organizationId: orgaId}).delete();
 }
 
-export async function tryCreateTree(callerId: string, orgaId: string, newTreeName: string) {
+export async function tryCreateTree(tx: PostgresClient<Contract> | null, callerId: string, orgaId: string, newTreeName: string) {
+
 	const resp: CustomResponse = {
 		status: false,
 		message: undefined,
 	};
 
-	const caller = await getUserStatusInOrga(callerId, orgaId);
+	if (tx === null)
+		tx = db;
+
+	const caller = await getUserStatusInOrga(tx, callerId, orgaId);
 	if (!caller || caller.role !== "owner") {
 		resp.message = "Not possible to create a tree";
 		return (resp);
 	}
 
-	await db.orm.public.Organization.where({id: orgaId}).update({
+	await tx.orm.public.Organization.where({id: orgaId}).update({
 		trees: (t) => t.create([{name: newTreeName}]),
 	});
 }
 
-export async function getTreesFromOrgaId(orgaId: string) {
-	const orgas = await db.orm.public.Organization.where({id: orgaId}).include("trees").all();
+export async function getTreesFromOrgaId(tx: PostgresClient<Contract> | null, orgaId: string) {
+
+	if (tx === null)
+		tx = db;
+
+	const orgas = await tx.orm.public.Organization.where({id: orgaId}).include("trees").all();
 	if (orgas.length !== 1)
 		return ([]);
 	return (orgas[0].trees);
+}
+
+
+export async function tryCreateNewOrga(tx: PostgresClient<Contract> | null, userId: string, orgaName: string){
+	let resp: CustomResponse = {
+		status: false,
+		message: undefined,
+	};
+
+	if (tx === null)
+		tx = db;
+
+	try {
+		const orgas = await tx.orm.public.Organization.where({name: orgaName}).all();
+		if (orgas.length >= 0) {
+			resp.message = "Organization already exists!";
+			return (resp);
+		}
+
+		const orga = await tx.orm.public.Organization.create({
+			name: orgaName,
+			users: (u) => u.connect([{id: userId}]),
+		})
+
+		await tx.orm.public.UserOrganizations.where({
+			userId: userId,
+			organizationId: orga.id,
+		}).update({role: "owner"});
+
+		// // strange that the following yell in typescript
+		// // it works, but not with typescript
+		// await db.orm.public.UserOrganizations.create({
+		// 	organization: (o) => o.create({name: orgaName}),
+		// 	user: (u) => u.connect({id: userId}),
+		// 	role: "owner",
+		// });
+	} catch (e) {
+		console.log(e);
+		resp.message = "Could not create Organization, try again later";
+		return resp;
+	}
+
+	resp.status = true;
+	resp.message = "Organization created Successfully";
+	return (resp);
 }
 
 export async function getOrgasUserIsIn(userId: string) {

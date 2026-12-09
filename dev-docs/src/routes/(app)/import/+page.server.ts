@@ -14,7 +14,7 @@ export async function load({locals}) {
 	}
 	if (!locals.user)
 		return (data);
-	const resp = await getOrgasDataFromUserId(locals.user.id);
+	const resp = await getOrgasDataFromUserId(null, locals.user.id);
 	data.orgaData = resp;
 	return (data);
 }

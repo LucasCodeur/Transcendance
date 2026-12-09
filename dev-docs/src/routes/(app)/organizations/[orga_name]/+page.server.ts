@@ -46,7 +46,7 @@ export async function load({params, locals}) {
 		});
 	}
 
-	const orga_trees = await getTreesFromOrgaId(orga_id);
+	const orga_trees = await getTreesFromOrgaId(null,orga_id);
 	for (const tree of orga_trees) {
 		const tmpObj: TreeDataInOrga = {
 			name: tree.name,
@@ -73,7 +73,7 @@ export const actions = {
 		if (userToInvite === null) {
 			return fail(400, {errors: {newMemberName: "User does not exists"}});
 		}
-		const resp = await tryInviteMember(locals.user.id, params.orga_name, userToInvite.id);
+		const resp = await tryInviteMember(null, locals.user.id, params.orga_name, userToInvite.id);
 		if (resp.status == true) {
 			console.log(`correctly invited ${userToInvite.id}`);
 			return ;
@@ -93,15 +93,15 @@ export const actions = {
 		if (!parsed.success)
 			return fail(400, {errors: z.flattenError(parsed.error).fieldErrors});
 
-		const orgaId = await getOrgaIdFrom(params.orga_name);
+		const orgaId = await getOrgaIdFrom(null, params.orga_name);
 		if (!orgaId)
 			return fail(400, {errors: { role: "organization does not exists or you are not part of it"}});
 
-		const memberId = await getUserIdFrom(parsed.data.memberName);
+		const memberId = await getUserIdFrom(null, parsed.data.memberName);
 		if (!memberId)
 			return fail(400, {errors: { memberName: "member does not exits"}});
 
-		const resp = await tryChangeRole(locals.user.id, orgaId, memberId, parsed.data.role);
+		const resp = await tryChangeRole(null, locals.user.id, orgaId, memberId, parsed.data.role);
 		if (resp.status !== true) {
 			return fail(400, {errors: { role: resp.message }});
 		}
@@ -117,15 +117,15 @@ export const actions = {
 		if (!parsed.success)
 			return fail(400, {errors: z.flattenError(parsed.error).fieldErrors});
 
-		const orgaId = await getOrgaIdFrom(params.orga_name);
+		const orgaId = await getOrgaIdFrom(null, params.orga_name);
 		if (!orgaId)
 			return fail(400, {errors: { memberName: "organization does not exists or you are not part of it"}});
 
-		const memberId = await getUserIdFrom(parsed.data.memberName);
+		const memberId = await getUserIdFrom(null, parsed.data.memberName);
 		if (!memberId)
 			return fail(400, {errors: { memberName: "member does not exits"}});
 
-		const resp = await tryRemoveMember(locals.user.id, orgaId, memberId);
+		const resp = await tryRemoveMember(null, locals.user.id, orgaId, memberId);
 		if (resp.status !== true) {
 			return fail(400, {errors: { memberName: resp.message }});
 		}
@@ -141,11 +141,11 @@ export const actions = {
 		if (!parsed.success)
 			return fail(400, {errors: z.flattenError(parsed.error).fieldErrors});
 
-		const orgaId = await getOrgaIdFrom(params.orga_name);
+		const orgaId = await getOrgaIdFrom(null, params.orga_name);
 		if (!orgaId)
 			return fail(400, {errors: { newTreeName: "organization does not exists or you are not part of it"}});
 
-		const resp = await tryCreateTree(locals.user.id, orgaId, parsed.data.newTreeName);
+		const resp = await tryCreateTree(null, locals.user.id, orgaId, parsed.data.newTreeName);
 		if (resp && resp.status !== true) {
 			return fail(400, {errors: { newTreeName: resp.message }});
 		}
