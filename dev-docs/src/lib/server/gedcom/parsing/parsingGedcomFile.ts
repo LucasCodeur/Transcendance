@@ -67,13 +67,13 @@ async function parseAST(nodes: ASTNode[], fileName: string) {
       // treeId = res.data;
       // break;
       case "INDI":
-        res = parseIndividual(nodes[i], persons);
+        res = await parseIndividual(nodes[i], persons);
         break;
       case "FAM":
         res = await parseFamily(nodes[i], families, value);
         break;
       case "REPO":
-        res = parseRepository(nodes[i], repositories);
+        res = await parseRepository(nodes[i], repositories);
         break;
     }
     if (res && !res.success) {

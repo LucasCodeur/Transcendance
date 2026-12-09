@@ -64,22 +64,21 @@ export namespace geneaDB {
   }
 
   export async function addPerson(genea: any, person: Person, treeId: string) {
-    let birthDate = {};
-    let deathDate = {};
-    let burialDate = {};
-    // let occuDate = {};
+    let birthDateId: undefined | string = "";
+    let deathDateId: undefined | string = "";
+    let burialDateId: undefined | string = "";
+    // let occuDate: undefined | string = "";
 
     if (person.birth != undefined && person.birth.date != undefined)
-      birthDate = await addDate(person.birth.date);
+      birthDateId = await addDate(person.birth.date);
 
     if (person.death != undefined && person.death.date != undefined)
-      deathDate = await addDate(person.death.date);
+      deathDateId = await addDate(person.death.date);
 
     // if (person.occu != undefined && person.occu.date != undefined)
     //   occuDate = await addDate(person.occu.date);
-
     if (person.burial != undefined && person.burial.date != undefined)
-      burialDate = await addDate(person.burial.date);
+      burialDateId = await addDate(person.burial.date);
 
     const newPerson = await genea.Person.create({
       gedcomId: person.id,
@@ -91,22 +90,43 @@ export namespace geneaDB {
       gender: person.gender ?? null,
 
       birthPlace: person.birth?.place ?? null,
-      birthDateId: birthDate.id,
+      // birthDateId: birthDateId,
 
       deceased: person.deceased ?? false,
 
       deathPlace: person.death?.place,
-      deathDateId: deathDate.id,
+      // deathDateId: deathDateId,
 
-      burialDateId: burialDate.id,
+      // burialDateId: burialDateId,
 
       treeId: treeId,
     });
 
+    if (birthDateId != undefined && birthDateId != "") {
+      const updatePerson = await genea.Person.where({
+        id: newPerson.id,
+      }).update({
+        birthDateId: birthDateId,
+      });
+    }
+    if (deathDateId != undefined && deathDateId != "") {
+      const updatePerson = await genea.Person.where({
+        id: newPerson.id,
+      }).update({
+        deathDateId: deathDateId,
+      });
+    }
+    if (burialDateId != undefined && burialDateId != "") {
+      const updatePerson = await genea.Person.where({
+        id: newPerson.id,
+      }).update({
+        burialDateId: burialDateId,
+      });
+    }
     return newPerson;
   }
 
-  async function addDate(date: GeneaDate) {
+  async function addDate(date: GeneaDate): Promise<string | undefined> {
     if (date != undefined) {
       const newDate = await genea.Date.create({
         raw: date.raw,
@@ -122,7 +142,7 @@ export namespace geneaDB {
 
         phrase: date.phrase,
       });
-      return newDate;
+      return newDate.id;
     }
     return undefined;
   }
@@ -241,8 +261,6 @@ export namespace geneaDB {
       .all();
 
     for (let person of personsFromDB) {
-      console.log("person name: ", person.fullName);
-      console.log("person birthDate: ", person.birthDate);
       persons.push(await getPerson(person));
     }
     return persons;
@@ -325,7 +343,22 @@ export namespace geneaDB {
     let res: Person = {
       id: person.id,
       gedcomId: person.gedcomId,
-      birth: {},
+      birth: {
+        date: {
+          raw: "",
+          qualifier: "EXACT",
+          calendar: "GREGORIAN",
+
+          startDay: null,
+          startMonth: null,
+          startYear: null,
+
+          endDay: null,
+          endMonth: null,
+          endYear: null,
+          phrase: null,
+        },
+      },
       death: {},
       burial: {},
       familyAsSpouseIds: [],
@@ -340,13 +373,25 @@ export namespace geneaDB {
     res.surname = person.surName;
     res.givenname = person.givenName;
 
-    // res.birth.date?.startDay = person.birthDate.startDay;
+    if (person.birthDate != undefined) {
+      if (res.birth != undefined && res.birth.date != undefined) {
+        res.birth.date.raw = person.birthDate.raw;
+        res.birth.date.startDay = person.birthDate.startDay;
+        res.birth.date.startMonth = person.birthDate.startMonth;
+        res.birth.date.startYear = person.birthDate.startYear;
+        res.birth.place = person.birthPlace;
+      }
+    }
 
-    res.birth.place = person.birthPlace;
-
-    res.death.date = person.deathDate;
-    res.death.place = person.deathPlace;
-
+    if (person.deathDate != undefined) {
+      if (res.death != undefined && res.death.date != undefined) {
+        res.death.date.raw = person.deathDate.raw;
+        res.death.date.startDay = person.deathDate.startDay;
+        res.death.date.startMonth = person.deathDate.startMonth;
+        res.death.date.startYear = person.deathDate.startYear;
+        res.death.place = person.deathPlace;
+      }
+    }
     return res;
   }
 

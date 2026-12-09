@@ -28,7 +28,8 @@ export const geneaDateSchema = z.object({
       "INT",
       "PHRASE",
     ])
-    .default("EXACT"),
+    .default("EXACT")
+    .optional(),
 
   calendar: z.enum(["GREGORIAN"]),
 

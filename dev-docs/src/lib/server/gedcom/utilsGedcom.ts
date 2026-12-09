@@ -29,9 +29,9 @@ export namespace utilsGedcom {
       qualifier: "EXACT",
       calendar: "GREGORIAN",
 
-      day: null,
-      month: null,
-      year: null,
+      startDay: null,
+      startMonth: null,
+      startYear: null,
 
       endDay: null,
       endMonth: null,
@@ -43,55 +43,25 @@ export namespace utilsGedcom {
     let parts: string[] = date.split(" ");
 
     if (parts.length === 3) {
-      geneaDate.day = Number(parts[0]);
-      geneaDate.month = Number(MONTHS[parts[1]]);
-      geneaDate.year = Number(parts[2]);
+      geneaDate.startDay = Number(parts[0]);
+      geneaDate.startMonth = Number(MONTHS[parts[1]]);
+      geneaDate.startYear = Number(parts[2]);
     } else if (parts.length === 2) {
       const res = geneaDateSchema.shape.qualifier.safeParse(parts[0]);
       if (res.success) {
         geneaDate.qualifier = res.data;
-        geneaDate.year = Number(parts[1]);
+        geneaDate.startYear = Number(parts[1]);
       }
     } else if (parts.length === 4) {
       const res = geneaDateSchema.shape.qualifier.safeParse(parts[0]);
       if (res.success) {
         geneaDate.qualifier = res.data;
-        geneaDate.year = Number(parts[1]);
+        geneaDate.startYear = Number(parts[1]);
         geneaDate.endYear = Number(parts[3]);
       }
-    }
-
-    return geneaDate;
-  }
-
-  export function fillDate(date: string): GeneaDate {
-    const geneaDate: GeneaDate = {
-      raw: date,
-      qualifier: "EXACT",
-      calendar: "GREGORIAN",
-
-      day: null,
-      month: null,
-      year: null,
-
-      endDay: null,
-      endMonth: null,
-      endYear: null,
-
-      phrase: null,
-    };
-
-    let parts: string[] = date.split(" ");
-    if (parts.length === 3) {
-      geneaDate.day = Number(parts[0]);
-      geneaDate.month = Number(MONTHS[parts[1]]);
-      geneaDate.year = Number(parts[2]);
-    } else if (parts.length == 2) {
-      const res = geneaDateSchema.shape.qualifier.safeParse(parts[0]);
-      if (res.success) {
-        geneaDate.qualifier = res.data;
-        geneaDate.year = Number(parts[1]);
-      }
+    } else if (parts.length === 1) {
+      geneaDate.qualifier = undefined;
+      geneaDate.startYear = Number(parts[0]);
     }
 
     return geneaDate;
