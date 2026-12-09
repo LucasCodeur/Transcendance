@@ -1,8 +1,6 @@
 import type { UserOrganization } from '#lib/interfaces/organizations/UserOrganization.ts';
 import { orgaCreationSchema, orgaAcceptDenyScheme } from '#lib/schemas/orga.ts';
-import { db } from "#lib/server/db/client.js";
-import { getOrgaIdFrom, getUserStatusInOrga } from '#lib/server/db/organizations.ts';
-import { redirect } from '@sveltejs/kit';
+import { changeRole, createOrganization, deleteMember, getOrgaIdFrom, getOrgasUserIsIn, getUserStatusInOrga, organizationAlreadyExists } from '#lib/server/db/organizations.ts';
 import { fail } from '@sveltejs/kit';
 import { z } from 'zod';
 
@@ -14,18 +12,7 @@ export async function load({ locals }) {
 	if (!locals.user)
 		return data;
 
-
-	// user init 
-	// console.log("locals:");
-	// console.log(locals);
-		// await db.orm.public.User.
-		// where({email: locals.email}).
-		// update({
-		// 	organizations: (orga) => orga.connect([{id: my_orga.id}]),
-		// });
-	let orgas = await db.orm.public.UserOrganizations.where(
-			{userId: locals.user.id}
-	).include("organization").all();
+	const orgas = await getOrgasUserIsIn(locals.user.id);
 
 	for (const orga of orgas) {
 		if (orga.role === "invited") {
@@ -49,29 +36,19 @@ export const actions = {
 		if (!parsed.success)
 		 	return fail(400, {  errors: z.flattenError(parsed.error).fieldErrors});
 
-		const orga_list = await db.orm.public.Organization.where({name: parsed.data.orga_name}).all();
-		if (orga_list.length !== 0)
-			return fail(400, { errors: {orga_name: "organization already exists"} });
+		if (await organizationAlreadyExists(parsed.data.orga_name) === true)
+			return fail(400, { errors: {orga_name: "organization already exists."} });
 
 		try {
-			const new_org = await db.orm.public.Organization.create({name: parsed.data.orga_name});
-			const user = await db.orm.public.User.where({email: locals.user.email}).update({
-				organizations: (orga) => orga.connect({id: new_org.id}),
-			});
-			if (user === null || user.id === undefined)
-				return fail(400, {errors: {orga_name: "user error while processing request"}});
-			await db.orm.public.UserOrganizations.where({userId: user.id}).where({organizationId: new_org.id}).update(
-				{role: "owner"});
-			new_org.id;
+			await createOrganization(parsed.data.orga_name, locals.user.id);
 		} catch (e) {
 			return ({
-				errors: e
+				errors: "Something failed, try again later.",
 			})
 		}
 
-		console.log("after parsed success");
 		return ({
-			message:"coucou",
+			message:"Successfully created organization.",
 		});
 	},
 
@@ -94,15 +71,10 @@ export const actions = {
 			return fail(400, { errors: {organizationName: `${locals.user.displayName} is not invited`} });
 
 		if (parsed.data.type === "deny") {
-			await db.orm.public.UserOrganizations
-				.where({organizationId: orgaId})
-				.where({userId: locals.user.id}).delete();
+			await deleteMember(locals.user.id, orgaId);
 		}
-		else {
-			await db.orm.public.UserOrganizations
-				.where({organizationId: orgaId})
-				.where({userId: locals.user.id}).update({role: "viewer"});
-
+		else { // parsed.data.type === accept
+			await changeRole(null, locals.user.id, orgaId, "viewer");
 		}
 		return ;
 	},
