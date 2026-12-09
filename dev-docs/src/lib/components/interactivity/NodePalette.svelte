@@ -6,11 +6,18 @@
 		label: string;
 		icon?: Component;
 		onselect: () => void;
+		danger?: boolean;
+		confirmTitle?: string;
+		confirmDescription?: string;
+		confirmLabel?: string;
 	};
 </script>
 
 <script lang="ts">
 	import { fade, scale } from 'svelte/transition';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog';
+	import { buttonVariants } from '#lib/components/ui/button';
+	import { paletteThickness } from '#lib/tree/constants.ts';
 
 	type Props = {
 		x: number;
@@ -18,7 +25,7 @@
 		actions: PaletteAction[];
 		onclose: () => void;
 		innerRadius?: number;
-		outerRadius?: number;
+		thickness?: number;
 		gapDegrees?: number;
 		reach?: number;
 	};
@@ -29,13 +36,16 @@
 		actions,
 		onclose,
 		innerRadius = 110,
-		outerRadius = 170,
+		thickness = paletteThickness,
 		gapDegrees = 4,
 		reach = 60
 	}: Props = $props();
 
+	const outerRadius = $derived(innerRadius + thickness);
+
 	let svgElement = $state<SVGSVGElement>();
 	let activeId = $state<string | null>(null);
+	let pending = $state<PaletteAction | null>(null);
 
 	const step = $derived((2 * Math.PI) / actions.length);
 
@@ -80,18 +90,47 @@
 		return actions[Math.floor(angle / step)] ?? null;
 	}
 
-	function select(action: PaletteAction): void {
+	function run(action: PaletteAction): void {
 		action.onselect();
 		onclose();
 	}
 
+	function select(action: PaletteAction): void {
+		if (action.danger) pending = action;
+		else run(action);
+	}
+
+	function confirm(): void {
+		const action = pending;
+		pending = null;
+		if (action) run(action);
+	}
+
 	function onpointermove(event: PointerEvent): void {
+		if (pending) return;
 		activeId = actionAt(event.clientX, event.clientY)?.id ?? null;
 	}
 
 	function onpointerup(event: PointerEvent): void {
+		if (pending) return;
 		const action = actionAt(event.clientX, event.clientY);
 		if (action) select(action);
+	}
+
+	function onwindowkeydown(event: KeyboardEvent): void {
+		if (event.key === 'Escape' && !pending) onclose();
+	}
+
+	function sectorClass(action: PaletteAction, active: boolean): string {
+		if (action.danger) return active ? 'fill-destructive' : 'fill-popover focus-visible:fill-destructive';
+		return active ? 'fill-accent' : 'fill-popover focus-visible:fill-accent';
+	}
+
+	function labelClass(action: PaletteAction, active: boolean): string {
+		if (action.danger) return active ? 'fill-white text-white' : 'fill-destructive text-destructive';
+		return active
+			? 'fill-accent-foreground text-accent-foreground'
+			: 'fill-popover-foreground text-popover-foreground';
 	}
 
 	function onkeydown(event: KeyboardEvent, action: PaletteAction): void {
@@ -105,7 +144,7 @@
 <svelte:window
 	{onpointermove}
 	{onpointerup}
-	onkeydown={(e) => e.key === 'Escape' && onclose()}
+	onkeydown={onwindowkeydown}
 />
 
 <div
@@ -130,18 +169,14 @@
 		{@const active = activeId === segment.action.id}
 		<path
 			d={segment.path}
-			class="cursor-pointer stroke-border outline-none transition-colors focus-visible:fill-accent {active
-				? 'fill-accent'
-				: 'fill-popover'}"
+			class="cursor-pointer stroke-border outline-none transition-colors {sectorClass(segment.action, active)}"
 			role="menuitem"
 			tabindex="0"
 			aria-label={segment.action.label}
 			onkeydown={(e) => onkeydown(e, segment.action)}
 		/>
 		<g
-			class="pointer-events-none {active
-				? 'fill-accent-foreground text-accent-foreground'
-				: 'fill-popover-foreground text-popover-foreground'}"
+			class="pointer-events-none {labelClass(segment.action, active)}"
 			transform="translate({segment.labelX} {segment.labelY})"
 		>
 			{#if segment.action.icon}
@@ -153,3 +188,20 @@
 		</g>
 	{/each}
 </svg>
+
+<AlertDialog.Root open={pending !== null} onOpenChange={(open) => { if (!open) pending = null; }}>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>{pending?.confirmTitle ?? `${pending?.label} ?`}</AlertDialog.Title>
+			<AlertDialog.Description>
+				{pending?.confirmDescription ?? 'Cette action est irréversible.'}
+			</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel>Annuler</AlertDialog.Cancel>
+			<AlertDialog.Action class={buttonVariants({ variant: 'destructive' })} onclick={confirm}>
+				{pending?.confirmLabel ?? pending?.label}
+			</AlertDialog.Action>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>

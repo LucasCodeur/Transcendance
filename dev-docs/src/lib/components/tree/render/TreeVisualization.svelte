@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { Button } from '#lib/components/ui/button';
-	import { Crosshair, UserPlus, Pencil, Baby, ArrowLeft } from '@lucide/svelte';
+	import { Crosshair, UserPlus, Pencil, Baby, ArrowLeft, Trash2 } from '@lucide/svelte';
 	import type { Tree, TreeLink } from '#lib/tree/types.ts';
 	import type { Person, Family } from '#lib/schemas/gedcom/gedcomSchemas.ts';
 	import { buildTreeIndex } from '#lib/tree/treeIndex.ts';
@@ -18,7 +18,8 @@
 		depthLevels,
 		baseScale,
 		paletteMinRadius,
-		paletteBlur
+		paletteBlur,
+		paletteThikness
 	} from '#lib/tree/constants.ts';
 	import PersonNodeCard from './PersonNodeCard.svelte';
 	import FamilyNodeCard from './FamilyNodeCard.svelte';
@@ -135,14 +136,31 @@
 			return [
 				{ id: 'child', label: 'Enfant', icon: Baby, onselect: () => console.log('add child', family.gedcomId) },
 				{ id: 'spouse', label: 'Conjoint', icon: UserPlus, onselect: () => console.log('add spouse', family.gedcomId) },
-				{ id: 'edit', label: 'Modifier', icon: Pencil, onselect: () => console.log('edit', family.gedcomId) }
+				{ id: 'edit', label: 'Modifier', icon: Pencil, onselect: () => console.log('edit', family.gedcomId) },
+				{
+					id: 'delete',
+					label: 'Supprimer',
+					icon: Trash2,
+					danger: true,
+					confirmTitle: 'Supprimer cette famille ?',
+					confirmDescription: 'Les personnes ne seront pas supprimées, seulement le lien familial.',
+					onselect: () => console.log('delete', family.gedcomId)
+				}
 			];
 		}
 		const person = paletteNode.ref as Person;
 		return [
 			{ id: 'focus', label: 'Focus', icon: Crosshair, onselect: () => focusOn(person) },
 			{ id: 'add', label: 'Ajouter', icon: UserPlus, onselect: () => console.log('add', person.gedcomId) },
-			{ id: 'edit', label: 'Modifier', icon: Pencil, onselect: () => console.log('edit', person.gedcomId) }
+			{ id: 'edit', label: 'Modifier', icon: Pencil, onselect: () => console.log('edit', person.gedcomId) },
+			{
+				id: 'delete',
+				label: 'Supprimer',
+				icon: Trash2,
+				danger: true,
+				confirmTitle: `Supprimer ${person.fullname ?? 'cette personne'} ?`,
+				onselect: () => console.log('delete', person.gedcomId)
+			}
 		];
 	});
 </script>
@@ -230,7 +248,7 @@
 			y={palettePosition.y}
 			actions={paletteActions}
 			innerRadius={paletteInner}
-			outerRadius={paletteInner + 80}
+			outerRadius={paletteInner + paletteThikness}
 			onclose={closePalette}
 		/>
 

@@ -28,6 +28,7 @@ export const parentLinkStrength = 0.6;
 export const childLinkStrength = 0.15;
 
 export const paletteZoom = 1.2;
+export const paletteThickness = 80;
 export const paletteMinRadius = 90;
 export const paletteBlur = 6;
 export const panThreshold = 4;
