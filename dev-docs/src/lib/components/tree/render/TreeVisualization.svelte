@@ -17,15 +17,16 @@
 		paletteZoom,
 		depthLevels,
 		baseScale,
+		paletteThickness,
 		paletteMinRadius,
-		paletteBlur,
-		paletteThikness
+		paletteBlur
 	} from '#lib/tree/constants.ts';
 	import PersonNodeCard from './PersonNodeCard.svelte';
 	import FamilyNodeCard from './FamilyNodeCard.svelte';
 	import TreePalette, { type PaletteAction } from '#lib/components/interactivity/NodePalette.svelte';
-	import FamilyInteractivity from '#lib/components/interactivity/FamilyInteractivity.svelte'
-	import PersonInteractivity from '#lib/components/interactivity/PersonInteractivity.svelte'
+	import InteractivityDialog, {
+		type InteractivityTarget
+	} from '#lib/components/interactivity/InteractivityDialog.svelte';
 
 	type Props = {
 		tree: Tree;
@@ -87,6 +88,7 @@
 	}
 
 	let paletteNodeId = $state<string | null>(null);
+	let interactivityTarget = $state<InteractivityTarget | null>(null);
 
 	const paletteNode = $derived(simulation.nodes.find((n) => n.id === paletteNodeId));
 
@@ -136,7 +138,7 @@
 			return [
 				{ id: 'child', label: 'Enfant', icon: Baby, onselect: () => console.log('add child', family.gedcomId) },
 				{ id: 'spouse', label: 'Conjoint', icon: UserPlus, onselect: () => console.log('add spouse', family.gedcomId) },
-				{ id: 'edit', label: 'Modifier', icon: Pencil, onselect: () => console.log('edit', family.gedcomId) },
+				{ id: 'edit', label: 'Modifier', icon: Pencil, onselect: () => (interactivityTarget = { type: 'family', family }) },
 				{
 					id: 'delete',
 					label: 'Supprimer',
@@ -152,7 +154,7 @@
 		return [
 			{ id: 'focus', label: 'Focus', icon: Crosshair, onselect: () => focusOn(person) },
 			{ id: 'add', label: 'Ajouter', icon: UserPlus, onselect: () => console.log('add', person.gedcomId) },
-			{ id: 'edit', label: 'Modifier', icon: Pencil, onselect: () => console.log('edit', person.gedcomId) },
+			{ id: 'edit', label: 'Modifier', icon: Pencil, onselect: () => (interactivityTarget = { type: 'person', person }) },
 			{
 				id: 'delete',
 				label: 'Supprimer',
@@ -248,7 +250,6 @@
 			y={palettePosition.y}
 			actions={paletteActions}
 			innerRadius={paletteInner}
-			outerRadius={paletteInner + paletteThikness}
 			onclose={closePalette}
 		/>
 
@@ -271,4 +272,6 @@
 			</g>
 		</svg>
 	{/if}
+
+	<InteractivityDialog target={interactivityTarget} onclose={() => (interactivityTarget = null)} />
 </div>
