@@ -1,11 +1,9 @@
 import { fail } from "@sveltejs/kit";
-import { db } from "#lib/server/db/client.ts";
-import { friendAcceptDenyScheme } from "#lib/schemas/friend.ts";
-import type {  FriendAcceptDeny } from "#lib/schemas/friend.ts";
+import { friendAcceptDenyScheme, type FriendAcceptDeny } from "#lib/schemas/friend.ts";
 import { z } from "zod";
-import type { Socket } from "socket.io";
-import type { Server } from "socket.io";
+import type { Socket, Server } from "socket.io";
 import type { LocalsUser } from "#lib/localsUser.ts";
+import { acceptFriendRequestDb, checkUserSentFriendRequest, denyFriendRequestDb, getUserFromDisplayName } from "#lib/server/db/friends.ts";
 
 type ErrObj = {
 	errors: {
@@ -28,41 +26,22 @@ export async function handleFriendAcceptDeny(
 		}
 
 		// TODO / WARN WRAP IN A TRY CACTH !!
-		// retrieving user 
-		const userToAccept = await db.orm.public.User.where({displayName: parsed.data.friend}).first();
+		const userToAccept = await getUserFromDisplayName(parsed.data.friend);
 		if (userToAccept === null) {
 			const errObj: ErrObj = { errors: { friend: "user to accept not found" } };
 			return choseReturnMethodError(media, errObj, 400, client);
 		}
 
-		// must check if user is currently asking for a friend request !
-		const matchingPendingRequest = await db.orm.public.Friend
-						.where({friendId: authoredUser.id})
-						.where({userId: userToAccept.id})
-						.first();
-		if (matchingPendingRequest === null) {
+		if (await checkUserSentFriendRequest(authoredUser.id, userToAccept.id) === false) {
 			const errObj: ErrObj = {errors: { friend: `${userToAccept.displayName} did not sent a request`}};
 			return choseReturnMethodError(media, errObj, 400, client);
 		}
 
-		console.log("ok we will accept or deny !");
-
 		if (parsed.data.type === 'accept') {
-			// add a connection in the other side !
-			await db.orm.public.User.where({displayName: authoredUser.displayName}).update({
-				friends: (f) => f.connect({id: userToAccept.id})
-			});
-			// change status of both connection from 
-			// "pending" to "accpeted"
-			await db.orm.public.Friend
-				.where({userId: userToAccept.id})
-				.where({friendId: authoredUser.id})
-				.update({type:"accepted"});
-			await db.orm.public.Friend
-				.where({friendId: userToAccept.id})
-				.where({userId: authoredUser.id})
-				.update({type:"accepted"});
+			// WARN: wrap in try catch block
+			await acceptFriendRequestDb(authoredUser.id, userToAccept.id);
 
+			// emitting event in case of websocket to say they added each other
 			if ( media === "websocket" && client && io) {
 
 				client.emit("friend_accept_deny_success", {
@@ -79,14 +58,11 @@ export async function handleFriendAcceptDeny(
 					}
 				}
 			}
-			// here should emit two event to update staus of friend request
 		}
 
 		if (parsed.data.type === 'deny') {
-			await db.orm.public.Friend
-						.where({friendId: authoredUser.id})
-						.where({userId: userToAccept.id})
-						.delete();
+			// WARN: wrap in a try catch
+			await denyFriendRequestDb(authoredUser.id, userToAccept.id);
 
 			if (media === "websocket" && client && io) {
 				client.emit("friend_accept_deny_success", {
