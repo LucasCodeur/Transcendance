@@ -359,8 +359,38 @@ export namespace geneaDB {
           phrase: null,
         },
       },
-      death: {},
-      burial: {},
+      death: {
+        date: {
+          raw: "",
+          qualifier: "EXACT",
+          calendar: "GREGORIAN",
+
+          startDay: null,
+          startMonth: null,
+          startYear: null,
+
+          endDay: null,
+          endMonth: null,
+          endYear: null,
+          phrase: null,
+        },
+      },
+      burial: {
+        date: {
+          raw: "",
+          qualifier: "EXACT",
+          calendar: "GREGORIAN",
+
+          startDay: null,
+          startMonth: null,
+          startYear: null,
+
+          endDay: null,
+          endMonth: null,
+          endYear: null,
+          phrase: null,
+        },
+      },
       familyAsSpouseIds: [],
       familyAsChildIds: [],
       occupations: [],
