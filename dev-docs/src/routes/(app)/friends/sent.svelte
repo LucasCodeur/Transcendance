@@ -32,13 +32,13 @@
 		</Card.Content>
 	{/if}
 
-	{#each sent as sent_i}
-		<Card.Content>
-			<ul class="flex flex-col divide-y">
+	<Card.Content>
+		<ul class="flex flex-col divide-y">
+			{#each sent as sent_i}
 				<li class="flex flex-wrap items-center gap-3 py-3">
 					<Label>{sent_i} (waiting to be accept)</Label>
 				</li>
-			</ul>
-		</Card.Content>
-	{/each}
+			{/each}
+		</ul>
+	</Card.Content>
 </Card.Root>
