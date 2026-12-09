@@ -1,4 +1,10 @@
 import { z } from 'zod';
+import { userScheme } from './friend.ts';
+
+const allowedRoles = ["owner", "editor", "contributor", "viewer", "invited"] as const;
+const roleScheme = z.enum(allowedRoles);
+//export type Role = "owner" | "editor" | "contributor" | "viewer" | undefined;
+export type Role = z.infer<typeof roleScheme>;
 
 const organame = z
 	.string()
@@ -11,3 +17,25 @@ export const orgaCreationSchema = z
 	.object({
 		orga_name: organame
 	});
+
+export const memberInviteScheme = z
+		.object({
+			newMemberName: userScheme, 
+		});
+
+export const orgaAcceptDenyScheme = z
+		.object({
+			type: z.string().trim().regex(/^(accept|deny)$/, 'type must be either \'deny\' or \'accept\''),
+			organizationName: userScheme,
+		});
+
+export const changeRoleScheme = z
+		.object({
+			memberName: userScheme,
+			role: roleScheme,
+		});
+
+export const removeMemberScheme = z
+		.object({
+			memberName: userScheme,
+		});

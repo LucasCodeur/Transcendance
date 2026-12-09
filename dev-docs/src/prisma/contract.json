@@ -1074,6 +1074,10 @@
               {
                 "name": "Viewer",
                 "value": "viewer"
+              },
+              {
+                "name": "Invited",
+                "value": "invited"
               }
             ]
           }
@@ -3338,8 +3342,8 @@
             "UserOrganizations": {
               "checks": [
                 {
-                  "expression": "\"role\" IN ('owner', 'editor', 'contributor', 'viewer')",
-                  "name": "UserOrganizations_role_check_8ddc8756",
+                  "expression": "\"role\" IN ('owner', 'editor', 'contributor', 'viewer', 'invited')",
+                  "name": "UserOrganizations_role_check_785ad40c",
                   "prefix": "UserOrganizations_role_check"
                 }
               ],
@@ -3354,7 +3358,7 @@
                   "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
-                    "value": "viewer"
+                    "value": "invited"
                   },
                   "nullable": false,
                   "valueSet": {
@@ -3451,7 +3455,8 @@
                 "owner",
                 "editor",
                 "contributor",
-                "viewer"
+                "viewer",
+                "invited"
               ]
             }
           }
@@ -3460,7 +3465,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "58759f87544f206b59cabc8862c29952e1403a0a9d512f003f19335c6493e513"
+    "storageHash": "f904dae817fefb2d9879a16b1eb827631e17f319d0452ec1e654026e1b9930b4"
   },
   "execution": {
     "executionHash": "2e4703c1db31da64d5dcda7ecd962af4be8eed459e7b7ed64eb839d71e025768",

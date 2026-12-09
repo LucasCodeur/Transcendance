@@ -206,6 +206,7 @@ enum Role {
 	Editor = "editor"
 	Contributor = "contributor"
 	Viewer = "viewer"
+	Invited = "invited"
 }
 
 model UserOrganizations {
@@ -213,7 +214,7 @@ model UserOrganizations {
 	organizationId	String
 	user			User @relation(fields: [userId], references:[id])
 	organization	Organization @relation(fields: [organizationId], references:[id])
-	role			Role @default(Viewer)
+	role			Role @default(Invited)
 	@@id([userId, organizationId])
 }
 
