@@ -2,7 +2,8 @@ import { db, type Tx } from "#prisma/db"
 import type { Contract } from "#prisma/contract.d.ts"
 import type { PostgresClient } from "@prisma/orm-postgres/runtime";
 import type { ExtentdedMessage } from "#lib/types/friends.ts";
-import type { FriendDetails } from "../../../routes/(app)/friends/types";
+import type { FriendDetails } from "#lib/types/friends.ts";
+
 
 export async function makeUsersFriends(tx: PostgresClient<Contract> | Tx | null, userId_1: string, userId_2: string) {
 	if (tx === null) {

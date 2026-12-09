@@ -4,3 +4,9 @@ export type ExtentdedMessage = {
 	sender?: string;
 	receiver?: string;
 }
+
+export type FriendDetails = {
+	pending: string[],
+	friends: string[],
+	sent: string[],
+}

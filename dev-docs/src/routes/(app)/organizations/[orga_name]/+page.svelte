@@ -6,6 +6,7 @@
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import { memberInviteScheme } from '#lib/schemas/orga.ts';
+	import { newTreeScheme } from "#lib/schemas/trees.ts";
 	import { z } from "zod";
 	import { type OneOrganizationData } from "./types.ts";
 
@@ -75,6 +76,27 @@
 		<Card.Description>Here are the trees in this organization:</Card.Description>
 	</Card.Header>
 
+
+	<Card.Content>
+	{#if data.trees.length === 0}
+		<p>They are currently no tree in this organization...</p>
+	{:else}
+		<ul class="flex flex-col divide-y">
+			{#each data.trees as tree}
+			<li class="flex flex-wrap justify-between items-center gap-3 py-3">
+				<Button href="/tree/{tree.id}">{tree.name}</Button>
+				{#if data.me && (data.me.role === "owner" || data.me.role === "editor")}
+					<form>
+						<input class="hidden" name="treeId" bind:value={tree.id} />
+						<Button variant="outline" class="text-red-500" type="submit">delete</Button>
+					</form>
+				{/if}
+			</li>
+			{/each}
+		</ul>
+	{/if}
+	</Card.Content>
+
 	{#if data.me && (data.me.role === "owner" || data.me.role === "editor")}
 	<Card.Root class="m-4 border-4">
 		<Card.Header>
@@ -83,11 +105,26 @@
 		</Card.Header>
 
 		<Card.Content class="flex flex-col gap-4">
-			<form>
+			<form
+			method="POST"
+			action="?/newTree"
+			use:enhance={({ formData, cancel }) => {
+				const parsed = newTreeScheme.safeParse(Object.fromEntries(formData));
+				if (!parsed.success) {
+					clientErrors = z.flattenError(parsed.error).fieldErrors;
+					cancel();
+					return ;
+				}
+				return;
+			}}
+			>
 				<div class="flex flex-col gap-2">
 					<Label for="">New tree's name:</Label>
 					<Input type="text" id="newTreeName" name="newTreeName" placeholder="new tree ..."  />
 					<Button type="submit">Create</Button>
+					{#if errors.newTreeName}
+						<p class="text-red-600 m-3">Error: {errors.newTreeName}</p>
+					{/if}
 				</div>
 			</form>
 		</Card.Content>

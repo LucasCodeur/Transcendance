@@ -1,6 +1,7 @@
 import { fail } from "@sveltejs/kit";
 import { handleFriendRequest } from "#lib/server/friends/handleFriendRequest.ts";
-import { type FriendData, type FriendDetails } from "./types";
+import { type FriendData } from "./types";
+import type { FriendDetails } from "#lib/types/friends.ts";
 import { getFriendsDetails } from "#lib/server/db/friends.ts";
 import { handleFriendAcceptDeny } from "#lib/server/friends/handleFriendAcceptDeny.ts";
 import { handleFriendRemove } from "#lib/server/friends/handleFriendRemove.ts";

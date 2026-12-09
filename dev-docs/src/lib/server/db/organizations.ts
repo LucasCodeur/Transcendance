@@ -157,6 +157,30 @@ export async function deleteMember(memberId: string, orgaId: string) {
 	await db.orm.public.UserOrganizations.where({userId: memberId, organizationId: orgaId}).delete();
 }
 
+export async function tryCreateTree(callerId: string, orgaId: string, newTreeName: string) {
+	const resp: CustomResponse = {
+		status: false,
+		message: undefined,
+	};
+
+	const caller = await getUserStatusInOrga(callerId, orgaId);
+	if (!caller || caller.role !== "owner") {
+		resp.message = "Not possible to create a tree";
+		return (resp);
+	}
+
+	await db.orm.public.Organization.where({id: orgaId}).update({
+		trees: (t) => t.create([{name: newTreeName}]),
+	});
+}
+
+export async function getTreesFromOrgaId(orgaId: string) {
+	const orgas = await db.orm.public.Organization.where({id: orgaId}).include("trees").all();
+	if (orgas.length !== 1)
+		return ([]);
+	return (orgas[0].trees);
+}
+
 export async function getOrgasUserIsIn(userId: string) {
 	return await db.orm.public.UserOrganizations.where(
 			{userId: userId}
@@ -184,7 +208,7 @@ export async function createOrganization(name: string, userId: string) {
 	});
 }
 
-export async function linkUserToOrganization(tx: PostgresClient<Contract> | Tx | null, userId: string, orgnizationId: string) {
+export async function linkUserToOrganization(tx: PostgresClient<Contract> | Tx | null, userId: string, organizationId: string) {
 	if (tx === null)
 		tx = db
 	await tx.orm.public.User.where({id: userId}).update({

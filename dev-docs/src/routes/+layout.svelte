@@ -56,7 +56,7 @@
 									{selectedOrga.name}
 								</Button>
 							{:else}
-								<Button {...props} variant="link" href="/organizations">
+								<Button {...props} variant="link"> <!--href="/organizations"-->
 									Select organization
 								</Button>
 							{/if}
@@ -86,12 +86,14 @@
 					<!-- <Button href="/organizations" size="sm">Organizations</Button> -->
 
 					<Button href="/friends" size="sm">Friends</Button>
+					<Button href="/organizations" size="sm">Organizations</Button>
 				{:else}
 					<nav aria-label="Authentication" class="flex items-center gap-2">
 						<Button href="/login" variant="ghost" size="sm">Log in</Button>
 						<Button href="/register" size="sm">Sign up</Button>
-						<Button href="/organizations" size="sm">Organizations</Button>
-						<Button href="/friends" size="sm">Friends</Button>
+						<!-- We can / should remove both line below ? -->
+						<!-- <Button href="/organizations" size="sm">Organizations</Button> -->
+						<!-- <Button href="/friends" size="sm">Friends</Button> -->
 					</nav>
 				{/if}
 				<ThemeToggle />
@@ -99,7 +101,8 @@
 		</div>
 	</header>
 
-	<main id="main" tabindex="-1" class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden outline-none">
+	<!-- <main id="main" tabindex="-1" class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden outline-none"> -->
+	<main id="main" tabindex="-1" class="mx-auto w-full max-w-5xl flex-1 px-4 py-10 outline-none">
 		{@render children()}
 	</main>
 </div>

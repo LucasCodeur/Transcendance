@@ -1,9 +1,10 @@
 import { error } from "@sveltejs/kit";
 import { fail} from "@sveltejs/kit";
 import { memberInviteScheme, changeRoleScheme, removeMemberScheme } from "#lib/schemas/orga.ts";
+import { newTreeScheme } from "#lib/schemas/trees.ts";
 import { z } from "zod";
-import { getOrgaIdFrom, getUserIdFrom, tryChangeRole, tryRemoveMember, tryInviteMember, getUserStatusInOrga, getOrgaMembers } from "#lib/server/db/organizations.ts";
-import { type OneOrganizationData } from "./types.ts"
+import type {OneOrganizationData, TreeDataInOrga } from "./types.ts"
+import { getOrgaIdFrom, getUserIdFrom, getTreesFromOrgaId, tryChangeRole, tryRemoveMember, tryCreateTree, tryInviteMember, getUserStatusInOrga, getOrgaMembers } from "#lib/server/db/organizations.ts";
 import { getUserFromDisplayName } from "#lib/server/db/friends.ts";
 
 export async function load({params, locals}) {
@@ -11,6 +12,7 @@ export async function load({params, locals}) {
 		me: undefined,
 		name:undefined,
 		users: [],
+		trees: [],
 	}
 
 	if (!locals.user)
@@ -42,6 +44,15 @@ export async function load({params, locals}) {
 			name: member.user.displayName,
 			role: member.role,
 		});
+	}
+
+	const orga_trees = await getTreesFromOrgaId(orga_id);
+	for (const tree of orga_trees) {
+		const tmpObj: TreeDataInOrga = {
+			name: tree.name,
+			id: tree.id,
+		}
+		orga_data.trees.push(tmpObj);
 	}
 			
 	orga_data.name =  params.orga_name
@@ -117,6 +128,26 @@ export const actions = {
 		const resp = await tryRemoveMember(locals.user.id, orgaId, memberId);
 		if (resp.status !== true) {
 			return fail(400, {errors: { memberName: resp.message }});
+		}
+		return ;
+	},
+
+	newTree: async ({request, locals, params}) => {
+		if (!locals.user)
+			return fail(400, {errors: "not logged int!"});
+
+		const form = Object.fromEntries(await request.formData());
+		const parsed = newTreeScheme.safeParse(form);
+		if (!parsed.success)
+			return fail(400, {errors: z.flattenError(parsed.error).fieldErrors});
+
+		const orgaId = await getOrgaIdFrom(params.orga_name);
+		if (!orgaId)
+			return fail(400, {errors: { newTreeName: "organization does not exists or you are not part of it"}});
+
+		const resp = await tryCreateTree(locals.user.id, orgaId, parsed.data.newTreeName);
+		if (resp && resp.status !== true) {
+			return fail(400, {errors: { newTreeName: resp.message }});
 		}
 		return ;
 	},
