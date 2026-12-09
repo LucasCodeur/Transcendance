@@ -9,7 +9,6 @@
 	import { newTreeScheme } from "#lib/schemas/trees.ts";
 	import { z } from "zod";
 	import { type OneOrganizationData } from "./types.ts";
-    import { tree } from "d3-hierarchy";
 
 	type Props = {
 		data: OneOrganizationData;
