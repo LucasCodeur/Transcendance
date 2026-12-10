@@ -185,15 +185,8 @@
 >
 	<div class="absolute z-10 flex-column items-center gap-2 p-2">
 		<Button variant="outline" size="sm" onclick={() => focusOn(focusedIndividual)}><Crosshair/></Button>
-		{#if interactive}
-			<div>
-				<span class="text-sm">Depth {depth}</span>
-				<Button variant="outline" size="sm" onclick={() => viewport.zoomBy(1 / zoomStep)}>+</Button>
-				<Button variant="outline" size="sm" onclick={() => viewport.zoomBy(zoomStep)}>-</Button>
-				{#if lastFocused}
-					<Button variant="outline" size="sm" onclick={() => focusOn(lastFocused)}><ArrowLeft/></Button>
-				{/if}
-			</div>
+		{#if lastFocused}
+			<Button variant="outline" size="sm" onclick={() => focusOn(lastFocused)}><ArrowLeft/></Button>
 		{/if}
 	</div>
 
