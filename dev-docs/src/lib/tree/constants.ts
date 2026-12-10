@@ -39,15 +39,6 @@ export const zoomTransitionMs = 300;
 
 export const baseScale = 0.9;
 
-export const depthLevels = [
-	{ minZoom: 0.9, depth: 1 },
-	{ minZoom: 0.8, depth: 2 },
-	{ minZoom: 0.7, depth: 3 },
-	{ minZoom: 0.6, depth: 4 },
-	{ minZoom: 0.5, depth: 6 },
-	{ minZoom: 0.4, depth: 7 },
-	{ minZoom: 0.3, depth: 8 },
-	{ minZoom: 0.2, depth: 9 },
-	{ minZoom: 0.1, depth: 10 },
-	{ minZoom: 0, depth: 11 }
-];
+export const minDepth = 1;
+export const maxDepth = 11;
+export const depthWheelThreshold = 100;

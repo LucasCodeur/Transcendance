@@ -7,7 +7,6 @@ import { minZoom, maxZoom, panThreshold, zoomTransitionMs } from './constants.ts
 export class Viewport {
 	#transform = $state.raw<ZoomTransform>(zoomIdentity);
 	isPanning = $state(false);
-	settledK = $state(1);
 	locked = false;
 
 	#selection: Selection<SVGSVGElement, unknown, null, undefined> | null = null;
@@ -17,13 +16,9 @@ export class Viewport {
 		this.#behavior = zoom<SVGSVGElement, unknown>()
 			.scaleExtent([minZoom, maxZoom])
 			.clickDistance(panThreshold)
-			.wheelDelta((event: WheelEvent) => {
-				const delta = event.deltaY || event.deltaX;
-				const unit = event.deltaMode === 1 ? 0.05 : event.deltaMode ? 1 : 0.002;
-				return -delta * unit * (event.ctrlKey ? 10 : 1);
-			})
 			.filter((event) => {
 				if (event.ctrlKey && event.type !== 'wheel') return false;
+				if (event.type === 'wheel' && event.shiftKey) return false;
 				if (event.button) return false;
 				if (event.type === 'dblclick' && (event.target as Element).closest('[data-node]')) return false;
 				return true;
@@ -33,10 +28,8 @@ export class Viewport {
 				const type = event.sourceEvent?.type;
 				if (!this.locked && (type === 'mousemove' || type === 'touchmove')) this.isPanning = true;
 			})
-			.on('end', (event: D3ZoomEvent<SVGSVGElement, unknown>) => {
+			.on('end', () => {
 				this.isPanning = false;
-				const source = event.sourceEvent;
-				if (source?.type === 'wheel' && source.shiftKey) this.settledK = event.transform.k;
 			});
 
 		const constrain = this.#behavior.constrain();
@@ -82,16 +75,11 @@ export class Viewport {
 		if (!this.#selection) return;
 		if (animate) this.#animateTo(zoomIdentity);
 		else this.#selection.call(this.#behavior.transform, zoomIdentity);
-		this.settledK = 1;
 	}
 
 	zoomBy(factor: number): void {
 		if (!this.#selection) return;
-		this.#selection
-			.transition()
-			.duration(zoomTransitionMs)
-			.call(this.#behavior.scaleBy, factor)
-			.on('end', () => (this.settledK = this.#transform.k));
+		this.#selection.transition().duration(zoomTransitionMs).call(this.#behavior.scaleBy, factor);
 	}
 
 	slideTo(x: number, y: number): void {

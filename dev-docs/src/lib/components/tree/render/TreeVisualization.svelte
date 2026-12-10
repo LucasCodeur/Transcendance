@@ -11,11 +11,12 @@
 	import { LayoutAnimator, type VisibleNode, type VisibleLink } from '#lib/tree/layoutAnimator.svelte.ts';
 	import { longPress } from '#lib/tree/palette.ts';
 	import {
-		zoomStep,
 		personCardWidth,
 		personCardHeight,
 		paletteZoom,
-		depthLevels,
+		minDepth,
+		maxDepth,
+		depthWheelThreshold,
 		baseScale,
 		paletteThickness,
 		paletteMinRadius,
@@ -23,6 +24,7 @@
 	} from '#lib/tree/constants.ts';
 	import PersonNodeCard from './PersonNodeCard.svelte';
 	import FamilyNodeCard from './FamilyNodeCard.svelte';
+	import DepthWheel from '#lib/components/interactivity/DepthWheel.svelte';
 	import TreePalette, { type PaletteAction } from '#lib/components/interactivity/NodePalette.svelte';
 	import InteractivityDialog, {
 		type InteractivityTarget
@@ -41,11 +43,28 @@
 
 	const viewport = new Viewport();
 
-	function depthForZoom(k: number): number {
-		return depthLevels.find((level) => k >= level.minZoom)?.depth ?? 1;
+	let depth = $state(1);
+
+	function changeDepth(step: number): void {
+		depth = Math.min(maxDepth, Math.max(minDepth, depth + step));
 	}
 
-	const depth = $derived(depthForZoom(viewport.settledK));
+	function depthWheel(svg: SVGSVGElement) {
+		let accumulated = 0;
+
+		function onwheel(event: WheelEvent): void {
+			if (!event.shiftKey) return;
+			event.preventDefault();
+			const delta = event.deltaY || event.deltaX;
+			accumulated += event.deltaMode === 1 ? delta * 40 : delta;
+			if (Math.abs(accumulated) < depthWheelThreshold) return;
+			changeDepth(accumulated > 0 ? 1 : -1);
+			accumulated = 0;
+		}
+
+		svg.addEventListener('wheel', onwheel, { passive: false });
+		return () => svg.removeEventListener('wheel', onwheel);
+	}
 
 	const index = $derived(buildTreeIndex(tree));
 	const graph = $derived(buildGraphData(index, focusedIndividual, depth));
@@ -190,6 +209,15 @@
 		{/if}
 	</div>
 
+	{#if interactive}
+		<DepthWheel
+			bind:value={depth}
+			min={minDepth}
+			max={maxDepth}
+			class="absolute top-1/2 right-4 z-10 -translate-y-1/2"
+		/>
+	{/if}
+
 	{#snippet link(l: VisibleLink)}
 		<line
 			x1={l.x1}
@@ -228,6 +256,7 @@
 		class:cursor-grabbing={viewport.isPanning}
 		style:filter={paletteNodeId ? `blur(${paletteBlur}px)` : 'none'}
 		{@attach viewport.attach}
+		{@attach depthWheel}
 	>
 		<g transform={viewport.transform}>
 			{#each animator.links as l (l.key)}
