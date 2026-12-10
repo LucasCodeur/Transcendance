@@ -23,7 +23,7 @@
 		</div>
 
 		<div class="min-h-0 flex-1 overflow-hidden">
-			<TreeVisualization tree={ tree } focusedIndividual={ tree.persons[4] } interactive={ false }/>
+			<TreeVisualization tree={ tree } focusedIndividual={ tree.persons[0] } interactive={ false }/>
 		</div>
 	{/if}
 </div>

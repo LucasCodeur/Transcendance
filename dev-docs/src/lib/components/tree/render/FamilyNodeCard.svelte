@@ -18,11 +18,11 @@
 
 	let { family, width = familyCardWidth, height = familyCardHeight, onselect, onmore }: Props = $props();
 
-	const married = $derived(family.marriage?.date != undefined);
-	const divorced = $derived(family.divorce?.date != undefined);
+	const married = $derived(family.marriage?.date?.raw !== null);
+	const divorced = $derived(family.divorce?.date?.raw !== null);
 
-	const marriageYear = $derived(family.marriage?.date?.slice(0, 4));
-	const divorceYear = $derived(family.divorce?.date?.slice(0, 4));
+	const marriageYear = $derived(family.marriage?.date?.raw.slice(-4));
+	const divorceYear = $derived(family.divorce?.date?.raw.slice(-4));
 	const marriageCity = $derived(family.marriage?.place?.split(',')[0]?.trim());
 
 	const childCount = $derived(family.childGedcomIds?.length ?? family.childIds?.length ?? 0);
@@ -37,7 +37,7 @@
 	const details = $derived(
 		[
 			kind,
-			family.marriage?.date && `Married ${family.marriage.date}`,
+			family.marriage?.date && `Married ${family.marriage.date.raw}`,
 			family.marriage?.place && `in ${family.marriage.place}`,
 			family.divorce?.date && `Divorced ${family.divorce.date}`,
 			family.divorce?.place && `in ${family.divorce.place}`,
