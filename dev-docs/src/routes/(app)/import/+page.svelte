@@ -4,10 +4,14 @@
   import type { PageData, ActionData } from '.$types';
   import { Input } from '#lib/components/ui/input/index.ts';
   import { Button } from '#lib/components/ui/button'
+  import SelectOrga from "./SelectOrga.svelte";
+  import { file } from 'zod';
+  import { importGedScheme } from '#lib/schemas/import.ts';
+  import { z } from "zod";
 
   let files = $state<FileList | null>(null);
   let uploading = $state(false);
-  let { form }: { form: ActionData } = $props();
+  let { data, form }: { form: ActionData } = $props();
 
   let clientErrors = $state<Record<string, string[] | undefined>>({});
   const errors = $derived<Record<string, string[] | undefined>>({
@@ -18,6 +22,7 @@
 const MAX_GED_REQUEST_BYTES = 20000000;
 
 </script>
+
 <div class="flex-column my-auto mx-auto">
 	<div class="flex justify-around my-auto">
 	<!-- <label for="file">Upload file:</label> -->
@@ -26,21 +31,31 @@ const MAX_GED_REQUEST_BYTES = 20000000;
 		  method="POST" 
 		  action="?/upload" 
 		  enctype="multipart/form-data"
-		  class="flex"
-		  use:enhance={() => {
+		  class="w-full"
+		  use:enhance={({formData, cancel}) => {
+			const parsed = importGedScheme.safeParse(Object.fromEntries(formData));
+			if (!parsed.success) {
+				clientErrors = z.flattenError(parsed.error).fieldErrors;
+				cancel();
+				return;
+			}
+			clientErrors = {};
 			uploading = true;
-
 			return async ({ update }) => {
 				await update();
 				uploading = false;
 		  	};
 			}}
 		>
-		<Input type="file" name="file" bind:files class="mr-10" multiple/>
-			<Button type="submit" disabled={!files?.length || uploading}>
+			<Input type="file" name="file" bind:files class="mb-4" multiple/>
+			{#if errors.file}
+				<p class="w-100/100 text-red-600 m-3">Error: {errors.file}</p>
+			{/if}
+			<SelectOrga errors={errors} orgasData={data.orgaData} />
+			<Button class="mt-4 w-full" type="submit" disabled={!files?.length || uploading}>
       			{uploading ? 'Uploading...' : 'Upload file'}
     		</Button>
-	</form>
+		</form>
 	</div>
 	{#if files && files.length > 0}
 		<div class="mt-2 align-center">

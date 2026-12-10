@@ -1,7 +1,8 @@
 import * as cookie from "cookie";
 import { validateSession } from '#lib/server/auth/session.js';
+import { Socket } from "socket.io";
 
-export async function websocketServerAuth(socket, next)  {
+export async function websocketServerAuth(socket: Socket, next: any)  {
 	if (!socket.request.headers.cookie) {
 	 	next(new Error('error while authentication of websocket'));
 	}

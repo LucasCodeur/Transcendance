@@ -3,9 +3,11 @@
 namespace genealogy {
 // Family tree belonging to an organization
 model Tree {
-  id      String   @id @default(cuid(2))
-  name    String
-  persons Person[]
+  id               String   @id @default(cuid(2))
+  name             String
+  persons          Person[]
+  organizationId   String
+  organization     Organization @relation(fields: [organizationId], references: [id])
 }
 
 // Individual in a family tree
@@ -198,6 +200,7 @@ model Organization {
 	id		String	@id @default(uuid())
 	name	String	@unique
 	users	User[]
+	trees	genealogy.Tree[]
 }
 
 enum Role {
@@ -206,6 +209,7 @@ enum Role {
 	Editor = "editor"
 	Contributor = "contributor"
 	Viewer = "viewer"
+	Invited = "invited"
 }
 
 model UserOrganizations {
@@ -213,7 +217,7 @@ model UserOrganizations {
 	organizationId	String
 	user			User @relation(fields: [userId], references:[id])
 	organization	Organization @relation(fields: [organizationId], references:[id])
-	role			Role @default(Viewer)
+	role			Role @default(Invited)
 	@@id([userId, organizationId])
 }
 

@@ -11,8 +11,15 @@ import { db } from "#prisma";
 import type { Person, Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode, GedcomError } from "@domorium/validator";
 import type { ImportResult } from "#lib/../routes/import/+page.server.ts";
+import type { ImportGed } from "#lib/schemas/import.js";
+import type { LocalsUser } from "#lib/localsUser.js";
+import { getOrgaIdFrom, getUserStatusInOrga, tryCreateNewOrga, tryCreateTree } from "#lib/server/db/organizations.ts";
+import type { PostgresClient } from "@prisma/orm-postgres/runtime";
+import type { Contract } from "#prisma/contract.d.ts";
+import { ImportGedErrors } from "../../../../routes/(app)/import/types";
 
-export async function importGedcomFile(gedcomFile: FormDataEntryValue | null) {
+export async function importGedcomFile(caller: LocalsUser, parsed: ImportGed) {
+  const gedcomFile: FormDataEntryValue | null = parsed.file
   const fileName = gedcomFile.name;
 
   const gedcomString: string | null = await gedcomFile.text();
@@ -36,7 +43,9 @@ export async function importGedcomFile(gedcomFile: FormDataEntryValue | null) {
       };
     } else {
       const res: ImportResult = parseAST(
+		caller,
         document.getNodes(),
+		parsed,
         fileName.split(".")[0],
       );
       if (!res.success) return res;
@@ -44,8 +53,8 @@ export async function importGedcomFile(gedcomFile: FormDataEntryValue | null) {
   }
 }
 
-async function parseAST(nodes: ASTNode[], fileName: string) {
-  let res;
+async function parseAST(caller: LocalsUser, nodes: ASTNode[], parsed: ImportGed, fileName: string) {
+  let res: ImportResult;
   let i = 0;
   let max = nodes.length;
 
@@ -56,7 +65,7 @@ async function parseAST(nodes: ASTNode[], fileName: string) {
     let tag = nodes[i].tokens.TAG?.value;
     let value = nodes[i].tokens.VALUE?.value;
     switch (tag) {
-      default:
+      default: // following line is strange no ? can 'res' be null ? why not just 'res && ...' (jules)
         if (res != undefined && !res.success) return res;
       // case "SUBM":
       //   console.log("SUBM CASE tag : ", tag, " VALUE: ", value);
@@ -74,18 +83,40 @@ async function parseAST(nodes: ASTNode[], fileName: string) {
     i++;
   }
 
-  const name: string = fileName + " Family";
   let treeId = "";
 
   await db.transaction(async (tx) => {
-    let genea = tx.orm.genealogy;
-    const tree = await genea.Tree.create({
-      name: name,
-    });
+		console.log("begin of transaction");
+	if (parsed.orgaOption === "new") {
 
-    res = await geneaDB.addToDB(genea, persons, families, tree.id);
+		console.log("before try createNewOrga");
+		const respOrga = await tryCreateNewOrga(tx, caller.id, parsed.orgaName);
+		if (respOrga.status === false) {
+			throw new ImportGedErrors({orgaName: respOrga.message});
+		}
+
+		console.log("before try create tree");
+		const respTree = await tryCreateTree(tx, caller.id, parsed.orgaName, parsed.newTreeName);
+		if (respTree.status === false || !respTree.data) {
+			throw new ImportGedErrors({newTreeName: respTree.message});
+		}
+		console.log("after try create tree");
+		treeId = respTree.data.id;
+	}
+	else { // parsed.orgaOption === "existing"
+		console.log("before try create tree (no creation of orga");
+		const resp = await tryCreateTree(tx, caller.id, parsed.orgaName, parsed.newTreeName);
+		if (resp.status === false || !resp.data) {
+			throw new ImportGedErrors({orgaName: resp.message});
+		}
+		treeId = resp.data.id;
+	}
+    let genea = tx.orm.genealogy;
+
+	console.log("before geneaDB.addToDB");
+    res = await geneaDB.addToDB(genea, persons, families, treeId);
+	console.log("after geneaDB.addToDB");
     if (res && !res.success) return res;
-    treeId = tree.id;
   });
 
   await testDbToZod(persons, treeId);
