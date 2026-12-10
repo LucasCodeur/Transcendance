@@ -33,7 +33,7 @@
 >
 	Skip to main content
 </a>
-<div class="flex h-dvh flex-col overflow-hidden">
+<div class="flex h-dvh flex-col">
 	<header class="z-40 shrink-0 border-b bg-background">
 		<div class="mx-auto flex h-14 w-full items-center justify-between gap-4 px-4">
 			<a 
@@ -101,8 +101,7 @@
 		</div>
 	</header>
 
-	<!-- <main id="main" tabindex="-1" class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden outline-none"> -->
-	<main id="main" tabindex="-1" class="mx-auto w-full max-w-5xl flex-1 px-4 py-10 outline-none">
+	<main id="main" tabindex="-1" class="mx-auto w-full flex flex-1 flex-col outline-none">
 		{@render children()}
 	</main>
 </div>
