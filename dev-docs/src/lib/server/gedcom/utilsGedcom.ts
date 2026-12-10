@@ -1,37 +1,70 @@
 import { GedcomDocument } from "@domorium/validator";
 import { db } from "#prisma";
+import { geneaDateSchema } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 
 import type { ASTNode } from "@domorium/validator";
-import type { Person } from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import type { Person, GeneaDate } from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import type { Tree } from "#lib/server/tree/types.ts";
 
 export const genea = db.orm.genealogy;
 export namespace utilsGedcom {
   const MONTHS: Record<string, string> = {
-    JAN: "01",
-    FEB: "02",
-    MAR: "03",
-    APR: "04",
-    MAY: "05",
-    JUN: "06",
-    JUL: "07",
-    AUG: "08",
-    SEP: "09",
+    JAN: "1",
+    FEB: "2",
+    MAR: "3",
+    APR: "4",
+    MAY: "5",
+    JUN: "6",
+    JUL: "7",
+    AUG: "8",
+    SEP: "9",
     OCT: "10",
     NOV: "11",
     DEC: "12",
   };
 
-  export function formatDate(date: string): string {
-    let newDate: string = "";
+  export function fillDate(date: string): GeneaDate {
+    const geneaDate: GeneaDate = {
+      raw: date,
+      qualifier: "EXACT",
+      calendar: "GREGORIAN",
+
+      startDay: null,
+      startMonth: null,
+      startYear: null,
+
+      endDay: null,
+      endMonth: null,
+      endYear: null,
+
+      phrase: null,
+    };
+
     let parts: string[] = date.split(" ");
 
-    if (parts[0].length === 1) parts[0] = "0" + parts[0];
+    if (parts.length === 3) {
+      geneaDate.startDay = Number(parts[0]);
+      geneaDate.startMonth = Number(MONTHS[parts[1]]);
+      geneaDate.startYear = Number(parts[2]);
+    } else if (parts.length === 2) {
+      const res = geneaDateSchema.shape.qualifier.safeParse(parts[0]);
+      if (res.success) {
+        geneaDate.qualifier = res.data;
+        geneaDate.startYear = Number(parts[1]);
+      }
+    } else if (parts.length === 4) {
+      const res = geneaDateSchema.shape.qualifier.safeParse(parts[0]);
+      if (res.success) {
+        geneaDate.qualifier = res.data;
+        geneaDate.startYear = Number(parts[1]);
+        geneaDate.endYear = Number(parts[3]);
+      }
+    } else if (parts.length === 1) {
+      geneaDate.qualifier = undefined;
+      geneaDate.startYear = Number(parts[0]);
+    }
 
-    let month: string = MONTHS[parts[1]];
-
-    newDate = parts[2] + "-" + month + "-" + parts[0];
-
-    return newDate;
+    return geneaDate;
   }
 
   export function printGedcomTree(document: GedcomDocument) {
@@ -90,6 +123,29 @@ export namespace utilsGedcom {
     return node.tokens.XREF?.value;
   }
 
+  export async function printByPerson(person) {
+    const partnershipId = person.childLinks[0].partnershipId;
+
+    const partnership = await genea.Partnership.where({
+      id: partnershipId,
+    })
+      .include("partnerLinks")
+      .include("childLinks")
+      .first();
+
+    for (let link of partnership?.partnerLinks) {
+      const person = await genea.Person.where({
+        id: link.personId,
+      }).first();
+    }
+
+    for (let link of partnership?.childLinks) {
+      const person = await genea.Person.where({
+        id: link.personId,
+      }).first();
+    }
+  }
+
   export async function printTrees() {
     const trees = await genea.Tree.select("name")
       .include("persons", (persons) =>
@@ -109,7 +165,6 @@ export namespace utilsGedcom {
 
             "birthDate",
             "birthPlace",
-            "birthAdress",
 
             "deceased",
             "deathDate",
@@ -171,7 +226,6 @@ export namespace utilsGedcom {
 
     console.log("Birth date: ", person.birthDate);
     console.log("Birth place: ", person.birthPlace);
-    console.log("Birth address: ", person.birthAdress);
 
     console.log("Dead: ", person.deceased === true ? "Yes" : "No");
 
@@ -184,6 +238,7 @@ export namespace utilsGedcom {
       fullName: person.fullname,
       givenName: person.givenname,
       surName: person.surname,
+      rsonnelles,
     })
       .select("id")
       .first();
@@ -199,6 +254,7 @@ export namespace utilsGedcom {
     personId: String,
     partnerLinks: PartnerLink[],
   ) {
+    if (partnerLinks === undefined) return;
     for (const partnerLink of partnerLinks) {
       console.log("--------------------------------");
       console.log("Partnership");
@@ -247,6 +303,7 @@ export namespace utilsGedcom {
     personId: Person,
     childLinks: ChildLink[],
   ) {
+    if (childLinks === undefined) return;
     for (const childLink of childLinks) {
       const child = await genea.Person.where({
         id: childLink.personId,

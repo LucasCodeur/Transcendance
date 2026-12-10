@@ -4,6 +4,10 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
+    "Address": {
+      "model": "Address",
+      "namespace": "genealogy"
+    },
     "ChildLink": {
       "model": "ChildLink",
       "namespace": "genealogy"
@@ -11,6 +15,10 @@
     "Conversation": {
       "model": "Conversation",
       "namespace": "public"
+    },
+    "Date": {
+      "model": "Date",
+      "namespace": "genealogy"
     },
     "Friend": {
       "model": "Friend",
@@ -85,6 +93,77 @@
     "namespaces": {
       "genealogy": {
         "models": {
+          "Address": {
+            "fields": {
+              "city": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "country": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "post": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "state": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "value": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "city": {
+                  "column": "city"
+                },
+                "country": {
+                  "column": "country"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "post": {
+                  "column": "post"
+                },
+                "state": {
+                  "column": "state"
+                },
+                "value": {
+                  "column": "value"
+                }
+              },
+              "namespaceId": "genealogy",
+              "table": "Address"
+            }
+          },
           "ChildLink": {
             "fields": {
               "id": {
@@ -167,6 +246,127 @@
               },
               "namespaceId": "genealogy",
               "table": "ChildLink"
+            }
+          },
+          "Date": {
+            "fields": {
+              "calendar": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "endDay": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "endMonth": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "endYear": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "phrase": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "qualifier": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "raw": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "startDay": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "startMonth": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "startYear": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "calendar": {
+                  "column": "calendar"
+                },
+                "endDay": {
+                  "column": "endDay"
+                },
+                "endMonth": {
+                  "column": "endMonth"
+                },
+                "endYear": {
+                  "column": "endYear"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "phrase": {
+                  "column": "phrase"
+                },
+                "qualifier": {
+                  "column": "qualifier"
+                },
+                "raw": {
+                  "column": "raw"
+                },
+                "startDay": {
+                  "column": "startDay"
+                },
+                "startMonth": {
+                  "column": "startMonth"
+                },
+                "startYear": {
+                  "column": "startYear"
+                }
+              },
+              "namespaceId": "genealogy",
+              "table": "Date"
             }
           },
           "Media": {
@@ -313,10 +513,10 @@
           },
           "Partnership": {
             "fields": {
-              "divorceDate": {
+              "divorceDateId": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-string@1",
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -341,10 +541,10 @@
                   "kind": "scalar"
                 }
               },
-              "marriageDate": {
+              "marriageDateId": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-string@1",
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -376,6 +576,38 @@
                 },
                 "to": {
                   "model": "ChildLink",
+                  "namespace": "genealogy"
+                }
+              },
+              "divorceDate": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "divorceDateId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Date",
+                  "namespace": "genealogy"
+                }
+              },
+              "marriageDate": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "marriageDateId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Date",
                   "namespace": "genealogy"
                 }
               },
@@ -412,8 +644,8 @@
             },
             "storage": {
               "fields": {
-                "divorceDate": {
-                  "column": "divorceDate"
+                "divorceDateId": {
+                  "column": "divorceDateId"
                 },
                 "divorcePlace": {
                   "column": "divorcePlace"
@@ -424,8 +656,8 @@
                 "id": {
                   "column": "id"
                 },
-                "marriageDate": {
-                  "column": "marriageDate"
+                "marriageDateId": {
+                  "column": "marriageDateId"
                 },
                 "marriagePlace": {
                   "column": "marriagePlace"
@@ -440,10 +672,10 @@
           },
           "Person": {
             "fields": {
-              "birthDate": {
+              "birthDateId": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-string@1",
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -454,10 +686,17 @@
                   "kind": "scalar"
                 }
               },
-              "deathDate": {
+              "burialDateId": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-string@1",
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "deathDateId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -531,7 +770,7 @@
                   "kind": "scalar"
                 }
               },
-              "occuDate": {
+              "occuDateId": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -552,42 +791,7 @@
                   "kind": "scalar"
                 }
               },
-              "resiAddress": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "resiCity": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "resiCountry": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "resiDate": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "resiPlace": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "resiPost": {
+              "residenceId": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -610,6 +814,38 @@
               }
             },
             "relations": {
+              "birthDate": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "birthDateId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Date",
+                  "namespace": "genealogy"
+                }
+              },
+              "burialDate": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "burialDateId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Date",
+                  "namespace": "genealogy"
+                }
+              },
               "childLinks": {
                 "cardinality": "1:N",
                 "on": {
@@ -622,6 +858,22 @@
                 },
                 "to": {
                   "model": "ChildLink",
+                  "namespace": "genealogy"
+                }
+              },
+              "deathDate": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "deathDateId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Date",
                   "namespace": "genealogy"
                 }
               },
@@ -640,6 +892,22 @@
                   "namespace": "genealogy"
                 }
               },
+              "occuDate": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "occuDateId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Date",
+                  "namespace": "genealogy"
+                }
+              },
               "partnerLinks": {
                 "cardinality": "1:N",
                 "on": {
@@ -652,6 +920,22 @@
                 },
                 "to": {
                   "model": "PartnerLink",
+                  "namespace": "genealogy"
+                }
+              },
+              "residence": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "residenceId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Address",
                   "namespace": "genealogy"
                 }
               },
@@ -674,14 +958,17 @@
             },
             "storage": {
               "fields": {
-                "birthDate": {
-                  "column": "birthDate"
+                "birthDateId": {
+                  "column": "birthDateId"
                 },
                 "birthPlace": {
                   "column": "birthPlace"
                 },
-                "deathDate": {
-                  "column": "deathDate"
+                "burialDateId": {
+                  "column": "burialDateId"
+                },
+                "deathDateId": {
+                  "column": "deathDateId"
                 },
                 "deathPlace": {
                   "column": "deathPlace"
@@ -713,8 +1000,8 @@
                 "nickName": {
                   "column": "nickName"
                 },
-                "occuDate": {
-                  "column": "occuDate"
+                "occuDateId": {
+                  "column": "occuDateId"
                 },
                 "occuDeath": {
                   "column": "occuDeath"
@@ -722,23 +1009,8 @@
                 "occupation": {
                   "column": "occupation"
                 },
-                "resiAddress": {
-                  "column": "resiAddress"
-                },
-                "resiCity": {
-                  "column": "resiCity"
-                },
-                "resiCountry": {
-                  "column": "resiCountry"
-                },
-                "resiDate": {
-                  "column": "resiDate"
-                },
-                "resiPlace": {
-                  "column": "resiPlace"
-                },
-                "resiPost": {
-                  "column": "resiPost"
+                "residenceId": {
+                  "column": "residenceId"
                 },
                 "surName": {
                   "column": "surName"
@@ -2080,6 +2352,48 @@
       "genealogy": {
         "entries": {
           "table": {
+            "Address": {
+              "columns": {
+                "city": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "country": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "post": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "state": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "value": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "ChildLink": {
               "columns": {
                 "id": {
@@ -2161,6 +2475,73 @@
                   "unique": false
                 }
               ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "Date": {
+              "columns": {
+                "calendar": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "endDay": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "endMonth": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "endYear": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "phrase": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "qualifier": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "raw": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "startDay": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "startMonth": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "startYear": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2314,9 +2695,9 @@
             },
             "Partnership": {
               "columns": {
-                "divorceDate": {
-                  "codecId": "pg/timestamptz-string@1",
-                  "dataType": "pg/timestamptz",
+                "divorceDateId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "nullable": true
                 },
                 "divorcePlace": {
@@ -2334,9 +2715,9 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "marriageDate": {
-                  "codecId": "pg/timestamptz-string@1",
-                  "dataType": "pg/timestamptz",
+                "marriageDateId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "nullable": true
                 },
                 "marriagePlace": {
@@ -2350,20 +2731,74 @@
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "marriageDateId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "marriageDateId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Partnership"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Date"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "divorceDateId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "divorceDateId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Partnership"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Date"
+                  }
+                }
+              ],
               "indexes": [],
               "primaryKey": {
                 "columns": [
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "marriageDateId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "divorceDateId"
+                  ]
+                }
+              ]
             },
             "Person": {
               "columns": {
-                "birthDate": {
-                  "codecId": "pg/timestamptz-string@1",
-                  "dataType": "pg/timestamptz",
+                "birthDateId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "nullable": true
                 },
                 "birthPlace": {
@@ -2371,9 +2806,14 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
-                "deathDate": {
-                  "codecId": "pg/timestamptz-string@1",
-                  "dataType": "pg/timestamptz",
+                "burialDateId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "deathDateId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "nullable": true
                 },
                 "deathPlace": {
@@ -2426,7 +2866,7 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
-                "occuDate": {
+                "occuDateId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
@@ -2441,32 +2881,7 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
-                "resiAddress": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "resiCity": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "resiCountry": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "resiDate": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "resiPlace": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "resiPost": {
+                "residenceId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
@@ -2501,6 +2916,111 @@
                     "namespaceId": "genealogy",
                     "tableName": "Tree"
                   }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "birthDateId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "birthDateId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Person"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Date"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "deathDateId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "deathDateId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Person"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Date"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "burialDateId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "burialDateId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Person"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Date"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "occuDateId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "occuDateId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Person"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Date"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "residenceId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "residenceId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Person"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Address"
+                  }
                 }
               ],
               "indexes": [
@@ -2518,7 +3038,33 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "birthDateId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "deathDateId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "burialDateId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "occuDateId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "residenceId"
+                  ]
+                }
+              ]
             },
             "Repository": {
               "columns": {
@@ -3540,10 +4086,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "9720080c5c30efc5229f183b071113a3955d8283b202af61b0116b80f3b200c8"
+    "storageHash": "a6dc0871dafa52f03dab2985920cf6342c8deede0bb09f6b48594240969d919d"
   },
   "execution": {
-    "executionHash": "2e4703c1db31da64d5dcda7ecd962af4be8eed459e7b7ed64eb839d71e025768",
+    "executionHash": "0119707118afb5c2f468389216f19aae7da8e7407ff1a0a8a0b6dfd5be50d3bf",
     "mutations": {
       "defaults": [
         {
@@ -3552,7 +4098,29 @@
             "kind": "generator"
           },
           "ref": {
+            "entry": "Address",
+            "field": "id",
+            "namespace": "genealogy"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
             "entry": "ChildLink",
+            "field": "id",
+            "namespace": "genealogy"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Date",
             "field": "id",
             "namespace": "genealogy"
           }
