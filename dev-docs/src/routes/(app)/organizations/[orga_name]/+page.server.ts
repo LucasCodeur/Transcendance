@@ -21,12 +21,12 @@ export async function load({params, locals}) {
 	
 	console.log("params.orga_name:");
 	console.log(params.orga_name);
-	const orga_id = await getOrgaIdFrom(params.orga_name);
+	const orga_id = await getOrgaIdFrom(null, params.orga_name);
 	if (orga_id === null)
 		error(404);
 
 	// check wether the user has permission to view organization
-	const userStatusInOrga = await getUserStatusInOrga(locals.user.id, orga_id);
+	const userStatusInOrga = await getUserStatusInOrga(null, locals.user.id, orga_id);
 	if (!userStatusInOrga || userStatusInOrga.role === "invited")
 		error(404);
 
