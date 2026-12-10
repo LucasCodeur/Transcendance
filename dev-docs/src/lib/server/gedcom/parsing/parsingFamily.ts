@@ -27,9 +27,6 @@ export async function parseFamily(
     notes: [],
   };
 
-  // 1 DIV
-  // 2 DATE 10 OCT 1975
-  // 2 PLAC Lyon, Rhône, France
   for (let node of nodes) {
     let value = node.tokens.XREF?.value;
     let tag = node.tokens?.TAG?.value;

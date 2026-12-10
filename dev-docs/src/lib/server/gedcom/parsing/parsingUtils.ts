@@ -50,7 +50,7 @@ export function parseEvent(nodes: ASTNode[]) {
     if (!value) continue;
 
     if (tag === "DATE") {
-      event.date = utilsGedcom.formatDate(value);
+      event.date = utilsGedcom.fillDate(value);
     } else if (tag === "PLAC") {
       event.place = value;
     } else if (tag === "ADDR") {
