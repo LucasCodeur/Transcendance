@@ -101,8 +101,7 @@
 		</div>
 	</header>
 
-	<!-- <main id="main" tabindex="-1" class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden outline-none"> -->
-	<main id="main" tabindex="-1" class="mx-auto w-full flex-1 px-4 py-10 outline-none">
+	<main id="main" tabindex="-1" class="mx-auto w-full flex flex-1 flex-col outline-none">
 		{@render children()}
 	</main>
 </div>
