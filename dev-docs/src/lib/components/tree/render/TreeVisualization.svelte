@@ -95,9 +95,9 @@
 	const palettePosition = $derived(
 		paletteNode
 			? {
-					x: width / 2 + baseScale * (viewport.x + viewport.k * paletteNode.x),
-					y: height / 2 + baseScale * (viewport.y + viewport.k * paletteNode.y)
-				}
+				x: width / 2 + baseScale * (viewport.x + viewport.k * paletteNode.x),
+				y: height / 2 + baseScale * (viewport.y + viewport.k * paletteNode.y)
+			}
 			: null
 	);
 
@@ -147,16 +147,16 @@
 		if (paletteNode.type === 'family') {
 			const family = paletteNode.ref as Family;
 			return [
-				{ id: 'child', label: 'Enfant', icon: Baby, onselect: () => console.log('add child', family.gedcomId) },
-				{ id: 'spouse', label: 'Conjoint', icon: UserPlus, onselect: () => console.log('add spouse', family.gedcomId) },
-				{ id: 'edit', label: 'Modifier', icon: Pencil, onselect: () => (interactivityTarget = { type: 'family', family }) },
+				{ id: 'child', label: 'Child', icon: Baby, onselect: () => console.log('add child', family.gedcomId) },
+				{ id: 'spouse', label: 'Spouse', icon: UserPlus, onselect: () => console.log('add spouse', family.gedcomId) },
+				{ id: 'edit', label: 'Edit', icon: Pencil, onselect: () => (interactivityTarget = { type: 'family', family }) },
 				{
 					id: 'delete',
-					label: 'Supprimer',
+					label: 'Delete',
 					icon: Trash2,
 					danger: true,
-					confirmTitle: 'Supprimer cette famille ?',
-					confirmDescription: 'Les personnes ne seront pas supprimées, seulement le lien familial.',
+					confirmTitle: 'Are you sure to delete this family ?',
+					confirmDescription: 'Persons will not be deleted, only their family link.',
 					onselect: () => console.log('delete', family.gedcomId)
 				}
 			];
@@ -164,14 +164,14 @@
 		const person = paletteNode.ref as Person;
 		return [
 			{ id: 'focus', label: 'Focus', icon: Crosshair, onselect: () => focusOn(person) },
-			{ id: 'add', label: 'Ajouter', icon: UserPlus, onselect: () => console.log('add', person.gedcomId) },
-			{ id: 'edit', label: 'Modifier', icon: Pencil, onselect: () => (interactivityTarget = { type: 'person', person }) },
+			{ id: 'add', label: 'Add', icon: UserPlus, onselect: () => console.log('add', person.gedcomId) },
+			{ id: 'edit', label: 'Edit', icon: Pencil, onselect: () => (interactivityTarget = { type: 'person', person }) },
 			{
 				id: 'delete',
-				label: 'Supprimer',
+				label: 'Delete',
 				icon: Trash2,
 				danger: true,
-				confirmTitle: `Supprimer ${person.fullname ?? 'cette personne'} ?`,
+				confirmTitle: `Ate you sure to delete ${person.fullname ?? 'cette personne'} ?`,
 				onselect: () => console.log('delete', person.gedcomId)
 			}
 		];
