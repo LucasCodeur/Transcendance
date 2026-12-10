@@ -2,7 +2,7 @@ export const personCardWidth = 350;
 export const personCardHeight = 65;
 
 export const familyCardWidth = 320;
-export const familyCardHeight = 40;
+export const familyCardHeight = 55;
 
 export const siblingLevelDifference = 0.5;
 export const familyLevelDifference = 0.25;
@@ -29,7 +29,7 @@ export const childLinkStrength = 0.15;
 
 export const paletteZoom = 1.2;
 export const paletteThickness = 80;
-export const paletteMinRadius = 90;
+export const paletteMinRadius = 120;
 export const paletteBlur = 6;
 export const panThreshold = 4;
 export const minZoom = 0.1;

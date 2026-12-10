@@ -28,7 +28,7 @@
 	const childCount = $derived(family.childGedcomIds?.length ?? family.childIds?.length ?? 0);
 
 	const years = $derived.by(() => {
-		if (divorced) return `${marriageYear ?? '?'} – ${divorceYear ?? '?'}`;
+		if (divorced) return `${marriageYear ?? '?'} - ${divorceYear ?? '?'}`;
 		return marriageYear ?? '';
 	});
 
@@ -43,8 +43,8 @@
 			family.divorce?.place && `in ${family.divorce.place}`,
 			childCount > 0 && `${childCount} ${childCount > 1 ? 'children' : 'child'}`
 		]
-		.filter(Boolean)
-		.join(' · ')
+			.filter(Boolean)
+			.join(' ')
 	);
 </script>
 
@@ -53,48 +53,45 @@
 		<div
 			title={details}
 			class={cn(
-				'flex items-center gap-1.5 rounded-full border bg-background py-0.5 pr-0.5 pl-2 text-xs shadow-sm',
+				'flex cursor-default items-center gap-2 rounded-[22px] border bg-background py-2.5 px-3 text-xs shadow-sm',
 				divorced ? 'border-dashed text-muted-foreground' : 'text-foreground'
 			)}
 		>
-			<button
-				type="button"
-				aria-label={details}
-				class="flex cursor-pointer items-center gap-1.5 rounded-full whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring"
-				onclick={() => onselect?.(family)}
-			>
-				{#if divorced}
-					<HeartCrack class="size-3.5 shrink-0" />
-				{:else if married}
-					<Heart class="size-3.5 shrink-0" />
-				{:else}
-					<Link2 class="size-3.5 shrink-0" />
-				{/if}
+			<div class="flex min-w-0 flex-col gap-0.5">
+				<div class="flex items-center gap-1.5">
+					{#if divorced}
+						<HeartCrack class="size-3 shrink-0" />
+					{:else if married}
+						<Heart class="size-3 shrink-0" />
+					{:else}
+						<Link2 class="size-3 shrink-0" />
+					{/if}
 
-				{#if years}
-					<span class="font-medium tabular-nums">{years}</span>
-				{/if}
+					{#if years}
+						<span class="shrink-0 font-medium tabular-nums">{years}</span>
+					{/if}
 
-				{#if marriageCity}
-					<span class="max-w-24 truncate text-muted-foreground">{marriageCity}</span>
-				{/if}
+					{#if marriageCity}
+						<span class="max-w-24 truncate text-muted-foreground">{marriageCity}</span>
+					{/if}
+				</div>
 
 				{#if childCount > 0}
-					<span class="flex items-center gap-0.5 text-muted-foreground">
-						<Baby class="size-3.5" />
-						<span class="tabular-nums">{childCount}</span>
-					</span>
+					<div class="flex items-center gap-1.5 text-muted-foreground">
+						<Baby class="size-3 shrink-0" />
+						<span class="tabular-nums">{childCount} {childCount > 1 ? 'children' : 'child'}</span>
+					</div>
 				{/if}
-			</button>
+			</div>
 
 			<Button
 				variant="ghost"
 				size="icon"
 				aria-label="Family actions"
-				class="size-5 rounded-full"
+				class="size-6 shrink-0 rounded-full"
 				onclick={() => onmore?.(family)}
 			>
-				<Ellipsis class="size-3.5" />
+				<Ellipsis class="size-3" />
 			</Button>
 		</div>
 	</div>
