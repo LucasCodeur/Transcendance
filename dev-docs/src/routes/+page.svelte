@@ -18,8 +18,6 @@
 		data.trees.find((tree) => tree.header.id === selectedTreeId)
 	);
 
-	// $inspect(selectedTree);
-	// $inspect(selectedTreeHeader);
 </script>
 
 <svelte:head>
@@ -40,7 +38,7 @@
 			</div>
 		
 			<div class="w-[30%] min-w-0">
-					<TreeSelect bind:selectedTreeId treeHeaders={ data.treeHeaders } />
+				<TreeSelect bind:selectedTreeId treeHeaders={ data.treeHeaders } />
 			</div>
 		</div>
 	{:else}

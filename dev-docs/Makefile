@@ -11,7 +11,7 @@ all:
 	@echo '	make stop: will stop the development server'
 	@echo '	make down: stop_db + stop'
 	@echo '	make rm_db: will remove the db directory (erase all database data)'
-	@echo ' make update_db: will update db (erase all database data)'
+	@echo ' make reset_db: will delete db (erase all database data) and init it'
 
 wait_db:
 	@until docker exec postgres pg_isready --host=127.0.0.1 --username=postgres --quiet; do \
@@ -19,7 +19,7 @@ wait_db:
 		sleep 2; \
 	done
 
-update_db:
+reset_db:
 	$(MAKE) stop_db
 	$(MAKE) rm_db
 	$(MAKE) start_db

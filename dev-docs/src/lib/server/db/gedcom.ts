@@ -388,6 +388,7 @@ export namespace geneaDB {
   export async function getTreeByGeneration(
     personId: String,
     generation: number,
+	header: TreeHeader
   ) {
     let resPersons = new Map<string, Person>();
     let resFamilies = new Map<string, Family>();
@@ -400,7 +401,7 @@ export namespace geneaDB {
     }).first();
     if (person === null) return null;
 
-    const personMapped: Person = mapPerson(person);
+    const personMapped: Person = getPerson(person);
 
     currentPersons.push(personMapped);
     resPersons.set(personMapped.id, personMapped);
@@ -432,9 +433,9 @@ export namespace geneaDB {
     }
 
     let tree: Tree = {
-      header: { id: "", name: "", writePerm: false },
-      persons: resPersons,
-      families: resFamilies,
+      header: header,
+      persons: [...resPersons.values()],
+      families: [...resFamilies.values()],
     };
 
     return tree;
