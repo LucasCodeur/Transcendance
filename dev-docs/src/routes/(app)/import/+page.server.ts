@@ -7,6 +7,7 @@ import type { GedcomError } from "@domorium/validator";
 import { getOrgasDataFromUserId } from "#lib/server/db/organizations.ts";
 import { importGedScheme } from "#lib/schemas/import.js";
 import { z } from "zod";
+import { ImportGedErrors } from "./types";
 
 export async function load({locals}) {
 	const data = {
@@ -54,13 +55,13 @@ export const actions: Actions = {
     const data: FormData = await request.formData();
 
     const gedcomFile: FormDataEntryValue | null = data.get("file");
-	const treeName = data.get("treeName");
+	const treeName = data.get("newTreeName");
 	const orgaName = data.get("orgaName");
 	const orgaOption = data.get("orgaOption");
 
 	const constructedData = {
 			file: gedcomFile,
-			treeName: treeName,
+			newTreeName: treeName,
 			orgaName: orgaName,
 			orgaOption: orgaOption,
 	};
@@ -70,16 +71,31 @@ export const actions: Actions = {
 		return fail(400, { errors: z.flattenError(parsed.error).fieldErrors });
     }
 
-    let gedcomErrors: ImportResult<void> = await importGedcomFile(locals.user, parsed.data);
-    if (gedcomErrors) {
-      const messages: string[] = [];
-      for (let error of gedcomErrors.errors) messages.push(error.message);
-      return fail(400, {
-        errors: {
-          file: messages,
-        },
-      });
-    }
+	try {
+		console.log("before importGedcomFile");
+		let gedcomErrors: ImportResult<void> = await importGedcomFile(locals.user, parsed.data);
+		console.log("after importGedcomFile");
+    	if (!gedcomErrors.success) {
+    	  const messages: string[] = [];
+    	  for (let error of gedcomErrors.errors) messages.push(error.message);
+    	  return fail(400, {
+    	    errors: {
+    	      file: messages,
+    	    },
+    	  });
+    	}
+	} catch (e) {
+		if (e instanceof ImportGedErrors) {
+			return fail(400, {errors: {
+					file: e.file,
+					orgaName: e.orgaName,
+					newTreeName: e.newTreeName,
+				}});
+		}
+		else {
+			return fail(400, {errors: {file: "something wrong happened, try again later"}});
+		}
+	}
 
     return { success: true };
   },

@@ -12,7 +12,7 @@ const allowedOrgaOptionsScheme = z.enum(allowedOrgaOptions, "must be either 'new
 export const importGedScheme = z
 		.object({
 			file: gedcomFileSchema,
-			treeName: treeNameScheme,
+			newTreeName: treeNameScheme,
 			orgaName: orgaNameScheme,
 			orgaOption: allowedOrgaOptionsScheme,
 		});

@@ -1,8 +1,11 @@
 import { db, type Tx } from "#prisma/db"
 import type { Role } from "#lib/schemas/orga.ts";
-import type { Contract } from "#prisma/contract.d.ts"
 import type { PostgresClient } from "@prisma/orm-postgres/runtime";
+import type { Contract, Models } from '#prisma/contract.d.ts';
 
+// status at false -> failure
+// status at true -> success
+// message: often used only to expain error, but can be used to send back success message
 interface CustomResponse {
 	status: boolean,
 	message: string | undefined,
@@ -197,29 +200,45 @@ export async function deleteMember(tx: PostgresClient<Contract> | Tx | null, mem
 	await tx.orm.public.UserOrganizations.where({userId: memberId, organizationId: orgaId}).delete();
 }
 
-export async function tryCreateTree(tx: PostgresClient<Contract> | Tx | null, callerId: string, orgaId: string, newTreeName: string) {
+import type { Scalars } from "@prisma/orm-postgres/components";
 
-	const resp: CustomResponse = {
+type Tree = Scalars<Models.genealogy_Tree>;
+
+export async function tryCreateTree(tx: PostgresClient<Contract> | Tx | null, callerId: string, orgaName: string, newTreeName: string) {
+
+	type CustomResponseExtended = CustomResponse & {data:Tree | undefined};
+
+	const resp: CustomResponseExtended = {
 		status: false,
 		message: undefined,
+		data: undefined,
 	};
 
 	if (tx === null)
 		tx = db;
 
-	const caller = await getUserStatusInOrga(tx, callerId, orgaId);
-	if (!caller || caller.role !== "owner") {
-		resp.message = "No permission to create a tree in this organization.";
+	const orgaId = await getOrgaIdFrom(tx, orgaName);
+	if (orgaId === null) {
+		resp.message = `Organization ${orgaName} does not exists`;
 		return (resp);
 	}
 
-	await tx.orm.public.Organization.where({id: orgaId}).update({
-		trees: (t) => t.create([{name: newTreeName}]),
+	const caller = await getUserStatusInOrga(tx, callerId, orgaId);
+	if (!caller || caller.role !== "owner") {
+		resp.message = `No permission to create a tree in organization ${orgaName}.`;
+		return (resp);
+	}
+
+	resp.data = await tx.orm.genealogy.Tree.create({
+		name: newTreeName,
+		organizationId: orgaId,
 	});
+
 	resp.status = true;
 	resp.message = "successfully created tree";
 	return (resp);
 }
+
 
 export async function getTreesFromOrgaId(tx: PostgresClient<Contract> | Tx | null, orgaId: string) {
 
@@ -244,7 +263,7 @@ export async function tryCreateNewOrga(tx: PostgresClient<Contract> | Tx | null,
 
 	try {
 		const orgas = await tx.orm.public.Organization.where({name: orgaName}).all();
-		if (orgas.length >= 0) {
+		if (orgas.length > 0) {
 			resp.message = "Organization already exists!";
 			return (resp);
 		}
