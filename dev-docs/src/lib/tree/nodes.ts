@@ -41,13 +41,11 @@ export function getParentNodes(focused: Person, index: TreeIndex, depth: number)
 
 		for (const person of current)
 		{
-			// nodes famille
 			const family = index.parentFamilyByChildId.get(person.gedcomId);
 			if (!family || nodeMap.has(family.gedcomId))
 				continue;
 			add(toFamilyNode(family, -level + familyLevelDifference));
 
-			// nodes parents de la famille
 			const parentIds: string[] = [ family.husbandGedcomId, family.wifeGedcomId ]
 				.filter((id): id is string => id != null);
 			for (const parentId of parentIds)
@@ -59,7 +57,6 @@ export function getParentNodes(focused: Person, index: TreeIndex, depth: number)
 				next.push(parent);
 			}
 
-			// node frere et soeurs de la familles
 			for (const childId of family.childGedcomIds)
 			{
 				if (childId === focused.gedcomId)
@@ -97,12 +94,10 @@ export function getChildNodes(focused: Person, index: TreeIndex, depth: number):
 			const families = index.familiesByParentId.get(person.gedcomId) ?? [];
 			for (const family of families)
 			{
-				// node famille
 				if (nodeMap.has(family.gedcomId))
 					continue;
 				add(toFamilyNode(family, level - 1 + familyLevelDifference));
 
-				// nodes conjoints de la famille
 				const parentIds: string[] = [ family.husbandGedcomId, family.wifeGedcomId ]
 					.filter((id): id is string => id != null);
 				for (const parentId of parentIds)
@@ -115,7 +110,6 @@ export function getChildNodes(focused: Person, index: TreeIndex, depth: number):
 					add(toPersonNode(spouse, level - 1));
 				}
 
-				// nodes enfants de la famille
 				for (const childId of family.childGedcomIds)
 				{
 					const child = index.personById.get(childId);

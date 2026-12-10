@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'ae2cd825472c3e23b78783c124362adfc736a63a4ad891e2b4e20b6b8225afbb'>;
+  StorageHashBase<'a6dc0871dafa52f03dab2985920cf6342c8deede0bb09f6b48594240969d919d'>;
 export type ExecutionHash =
   ExecutionHashBase<'0119707118afb5c2f468389216f19aae7da8e7407ff1a0a8a0b6dfd5be50d3bf'>;
 export type ProfileHash =
@@ -327,6 +327,7 @@ export type FieldOutputTypes = {
     readonly Tree: {
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
+      readonly organizationId: CodecTypes['pg/text@1']['output'];
     };
   };
   readonly public: {
@@ -392,7 +393,7 @@ export type FieldOutputTypes = {
     };
     readonly UserOrganizations: {
       readonly organizationId: CodecTypes['pg/text@1']['output'];
-      readonly role: 'owner' | 'editor' | 'contributor' | 'viewer';
+      readonly role: 'owner' | 'editor' | 'contributor' | 'viewer' | 'invited';
       readonly userId: CodecTypes['pg/text@1']['output'];
     };
   };
@@ -492,6 +493,7 @@ export type FieldInputTypes = {
     readonly Tree: {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
+      readonly organizationId: CodecTypes['pg/text@1']['input'];
     };
   };
   readonly public: {
@@ -557,7 +559,7 @@ export type FieldInputTypes = {
     };
     readonly UserOrganizations: {
       readonly organizationId: CodecTypes['pg/text@1']['input'];
-      readonly role: 'owner' | 'editor' | 'contributor' | 'viewer';
+      readonly role: 'owner' | 'editor' | 'contributor' | 'viewer' | 'invited';
       readonly userId: CodecTypes['pg/text@1']['input'];
     };
   };
@@ -657,6 +659,7 @@ export type StorageColumnTypes = {
     readonly Tree: {
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
+      readonly organizationId: CodecTypes['pg/text@1']['output'];
     };
   };
   readonly public: {
@@ -722,7 +725,7 @@ export type StorageColumnTypes = {
     };
     readonly UserOrganizations: {
       readonly organizationId: CodecTypes['pg/text@1']['output'];
-      readonly role: 'owner' | 'editor' | 'contributor' | 'viewer';
+      readonly role: 'owner' | 'editor' | 'contributor' | 'viewer' | 'invited';
       readonly userId: CodecTypes['pg/text@1']['output'];
     };
   };
@@ -822,6 +825,7 @@ export type StorageColumnInputTypes = {
     readonly Tree: {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
+      readonly organizationId: CodecTypes['pg/text@1']['input'];
     };
   };
   readonly public: {
@@ -887,7 +891,7 @@ export type StorageColumnInputTypes = {
     };
     readonly UserOrganizations: {
       readonly organizationId: CodecTypes['pg/text@1']['input'];
-      readonly role: 'owner' | 'editor' | 'contributor' | 'viewer';
+      readonly role: 'owner' | 'editor' | 'contributor' | 'viewer' | 'invited';
       readonly userId: CodecTypes['pg/text@1']['input'];
     };
   };
@@ -1028,8 +1032,10 @@ export namespace Models {
   export type genealogy_Tree = {
     id: CodecTypes['pg/text@1']['output'];
     name: CodecTypes['pg/text@1']['output'];
+    organizationId: CodecTypes['pg/text@1']['output'];
+    organization: public_Organization;
     persons: genealogy_Person[];
-    readonly [RelationKeys]?: 'persons';
+    readonly [RelationKeys]?: 'organization' | 'persons';
   };
   export type public_Conversation = {
     id: CodecTypes['pg/text@1']['output'];
@@ -1080,8 +1086,9 @@ export namespace Models {
   export type public_Organization = {
     id: CodecTypes['pg/text@1']['output'];
     name: CodecTypes['pg/text@1']['output'];
+    trees: genealogy_Tree[];
     users: public_User[];
-    readonly [RelationKeys]?: 'users';
+    readonly [RelationKeys]?: 'trees' | 'users';
   };
   export type public_RecoveryCode = {
     codeHash: CodecTypes['pg/text@1']['output'];
@@ -1132,7 +1139,7 @@ export namespace Models {
   };
   export type public_UserOrganizations = {
     organizationId: CodecTypes['pg/text@1']['output'];
-    role: 'owner' | 'editor' | 'contributor' | 'viewer';
+    role: 'owner' | 'editor' | 'contributor' | 'viewer' | 'invited';
     userId: CodecTypes['pg/text@1']['output'];
     organization: public_Organization;
     user: public_User;
@@ -1954,11 +1961,37 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly organizationId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Tree_organizationId_idx_2e17ef41';
+                  readonly prefix: 'Tree_organizationId_idx';
+                  readonly columns: readonly ['organizationId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'genealogy' & NamespaceId;
+                    readonly tableName: 'Tree';
+                    readonly columns: readonly ['organizationId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Organization';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
           };
         };
@@ -2498,7 +2531,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'viewer'>;
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'invited'>;
                   };
                   readonly many: false;
                 };
@@ -2560,7 +2593,7 @@ type ContractBase = Omit<
             };
             readonly Role: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['owner', 'editor', 'contributor', 'viewer'];
+              readonly values: readonly ['owner', 'editor', 'contributor', 'viewer', 'invited'];
             };
           };
         };
@@ -3368,8 +3401,24 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly organizationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
             };
             readonly relations: {
+              readonly organization: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Organization';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['organizationId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly persons: {
                 readonly to: {
                   readonly namespace: 'genealogy' & NamespaceId;
@@ -3388,6 +3437,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
+                readonly organizationId: { readonly column: 'organizationId' };
               };
             };
           };
@@ -3646,6 +3696,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly trees: {
+                readonly to: {
+                  readonly namespace: 'genealogy' & NamespaceId;
+                  readonly model: 'Tree';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['organizationId'];
+                };
+              };
               readonly users: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:M';
@@ -4004,6 +4065,7 @@ type ContractBase = Omit<
               { readonly name: 'Editor'; readonly value: 'editor' },
               { readonly name: 'Contributor'; readonly value: 'contributor' },
               { readonly name: 'Viewer'; readonly value: 'viewer' },
+              { readonly name: 'Invited'; readonly value: 'invited' },
             ];
           };
         };
@@ -4017,6 +4079,7 @@ type ContractBase = Omit<
             { readonly name: 'Editor'; readonly value: 'editor' },
             { readonly name: 'Contributor'; readonly value: 'contributor' },
             { readonly name: 'Viewer'; readonly value: 'viewer' },
+            { readonly name: 'Invited'; readonly value: 'invited' },
           ];
         };
       };

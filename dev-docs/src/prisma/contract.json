@@ -1279,9 +1279,32 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "organizationId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
+              "organization": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organizationId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Organization",
+                  "namespace": "public"
+                }
+              },
               "persons": {
                 "cardinality": "1:N",
                 "on": {
@@ -1305,6 +1328,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "organizationId": {
+                  "column": "organizationId"
                 }
               },
               "namespaceId": "genealogy",
@@ -1346,6 +1372,10 @@
               {
                 "name": "Viewer",
                 "value": "viewer"
+              },
+              {
+                "name": "Invited",
+                "value": "invited"
               }
             ]
           }
@@ -1761,6 +1791,21 @@
               }
             },
             "relations": {
+              "trees": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "organizationId"
+                  ]
+                },
+                "to": {
+                  "model": "Tree",
+                  "namespace": "genealogy"
+                }
+              },
               "users": {
                 "cardinality": "N:M",
                 "on": {
@@ -3199,10 +3244,44 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "organizationId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Tree_organizationId_idx_2e17ef41"
+                  },
+                  "source": {
+                    "columns": [
+                      "organizationId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Tree"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Organization"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "organizationId"
+                  ],
+                  "name": "Tree_organizationId_idx_2e17ef41",
+                  "prefix": "Tree_organizationId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -3884,8 +3963,8 @@
             "UserOrganizations": {
               "checks": [
                 {
-                  "expression": "\"role\" IN ('owner', 'editor', 'contributor', 'viewer')",
-                  "name": "UserOrganizations_role_check_8ddc8756",
+                  "expression": "\"role\" IN ('owner', 'editor', 'contributor', 'viewer', 'invited')",
+                  "name": "UserOrganizations_role_check_785ad40c",
                   "prefix": "UserOrganizations_role_check"
                 }
               ],
@@ -3900,7 +3979,7 @@
                   "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
-                    "value": "viewer"
+                    "value": "invited"
                   },
                   "nullable": false,
                   "valueSet": {
@@ -3997,7 +4076,8 @@
                 "owner",
                 "editor",
                 "contributor",
-                "viewer"
+                "viewer",
+                "invited"
               ]
             }
           }
@@ -4006,7 +4086,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ae2cd825472c3e23b78783c124362adfc736a63a4ad891e2b4e20b6b8225afbb"
+    "storageHash": "a6dc0871dafa52f03dab2985920cf6342c8deede0bb09f6b48594240969d919d"
   },
   "execution": {
     "executionHash": "0119707118afb5c2f468389216f19aae7da8e7407ff1a0a8a0b6dfd5be50d3bf",
