@@ -10,132 +10,168 @@ model Tree {
   organization     Organization @relation(fields: [organizationId], references: [id])
 }
 
-// Individual in a family tree
-model Person {
-  id            String @id @default(cuid(2))
-  gedcomId      String?
+  // Individual in a family tree
+  model Person {
+    id            String @id @default(cuid(2))
+    gedcomId      String?
 
-  treeId        String
-  tree          Tree @relation(fields: [treeId], references: [id])
+    treeId        String
+    tree          Tree @relation(fields: [treeId], references: [id])
 
-  gender        String?
+    gender        String?
 
-  fullName      String?
-  givenName     String?
-  surName       String?
+    fullName      String?
+    givenName     String?
+    surName       String?
 
-  nickName      String?
-  maidenName    String?
-  marriedName   String?
+    nickName      String?
+    maidenName    String?
+    marriedName   String?
 
-  birthDate     TimestamptzString?
-  birthPlace    String?
+    birthDateId	  String? @unique
+    birthDate	  Date?	@relation(fields: [birthDateId], references: [id])
+    birthPlace	  String?
 
-  deceased      Boolean?
+    deceased      Boolean?
 
-  deathDate     TimestamptzString?
-  deathPlace    String?
+    deathDateId	  String? @unique
+    deathDate	  Date? @relation(fields: [deathDateId], references: [id])
+    deathPlace    String?
 
-  occupation	String?
-  occuDate	String?
-  occuDeath	String?
+    burialDateId  String? @unique
+    burialDate	  Date? @relation(fields: [burialDateId], references: [id])
 
-  resiDate	String?
-  resiPlace	String?
-  resiAddress	String?
-  resiCity	String?
-  resiPost	String?
-  resiCountry	String?
+    occupation	String?
 
-  medias        Media[]?
+    occuDateId	String? @unique
+    occuDate	Date? @relation(fields: [occuDateId], references: [id])
+    occuDeath	String?
 
-  partnerLinks  PartnerLink[]?
-  childLinks    ChildLink[]?
-}
+    residenceId	String?	 @unique
+    residence	Address? @relation(fields: [residenceId], references: [id])
+    // resiDate	String?
+    // resiPlace	String?
+    // resiAddress	String?
+    // resiCity	String?
+    // resiPost	String?
+    // resiCountry	String?
 
-// Partnership between individuals, including type and start/end dates
-model Partnership {
-  id              String        @id @default(cuid(2))
-  treeId          String
-  gedcomId        String?
+    medias        Media[]?
 
-  marriageDate     TimestamptzString?
-  marriagePlace    String?
+    partnerLinks  PartnerLink[]?
+    childLinks    ChildLink[]?
+  }
 
-  divorceDate     TimestamptzString?
-  divorcePlace    String?
+  // Partnership between individuals, including type and start/end dates
+  model Partnership {
+    id              String        @id @default(cuid(2))
+    treeId          String
+    gedcomId        String?
 
-  partnerLinks    PartnerLink[]
-  childLinks      ChildLink[]
-  sources	  Source[]
-}
+    marriageDateId	String? @unique
+    marriageDate	Date? @relation(fields: [marriageDateId], references: [id])
+    marriagePlace	String?
 
-// Links a person to a partnership
-model PartnerLink {
-  id              String @id @default(cuid(2))
+    divorceDateId	String? @unique
+    divorceDate	      	Date? @relation(fields: [divorceDateId], references: [id])
+    divorcePlace	String?
 
-  personId        String
-  personGedcomId  String
+    partnerLinks    PartnerLink[]
+    childLinks      ChildLink[]
+    sources	    Source[]
+  }
 
-  partnershipId   String
-  partnerShip     Partnership @relation(fields: [partnershipId], references: [id])
+  // Links a person to a partnership
+  model PartnerLink {
+    id              String @id @default(cuid(2))
 
-  person          Person @relation(fields: [personId], references: [id])
+    personId        String
+    personGedcomId  String
 
-  type            String?
-}
+    partnershipId   String
+    partnerShip     Partnership @relation(fields: [partnershipId], references: [id])
 
-// Links a child to a partnership with a parentage type
-model ChildLink {
-  id              String @id @default(cuid(2))
-  personId        String
-  personGedcomId  String
+    person          Person @relation(fields: [personId], references: [id])
 
-  person          Person @relation(fields: [personId], references: [id])
+    type            String?
+  }
 
-  partnershipId   String
-  partnerShip     Partnership @relation(fields: [partnershipId], references: [id])
-}
+  // Links a child to a partnership with a parentage type
+  model ChildLink {
+    id              String @id @default(cuid(2))
+    personId        String
+    personGedcomId  String
 
-// Media file attached to a person
-model Media {
-  id              String @id @default(cuid(2))
-  personId        String
-  person          Person @relation(fields: [personId], references: [id])
-}
+    person          Person @relation(fields: [personId], references: [id])
 
-model Source {
-  id		String @id @default(cuid(2))
-  treeId        String
-  gedcomId	String
-  
-  title		String?
-  author	String?
-  callNumber	String?
+    partnershipId   String
+    partnerShip     Partnership @relation(fields: [partnershipId], references: [id])
+  }
 
-  partnershipId   String
-  partnerShip     Partnership @relation(fields: [partnershipId], references: [id])
+  // Media file attached to a person
+  model Media {
+    id              String @id @default(cuid(2))
+    personId        String
+    person          Person @relation(fields: [personId], references: [id])
+  }
 
-  Repositories	Repository[]
-}
+  model Source {
+    id		String @id @default(cuid(2))
+    treeId      String
+    gedcomId	String
+    
+    title	String?
+    author	String?
+    callNumber	String?
 
-model Repository {
-  id		String @id @default(cuid(2))
-  treeId        String
-  gedcomId	String
+    partnershipId   String
+    partnerShip     Partnership @relation(fields: [partnershipId], references: [id])
 
-  name		String?
-  address	String?
-  city		String?
-  zipCode	String?
-  country	String?
+    Repositories	Repository[]
+  }
 
-  website	String?
+  model Date {
+    id		String @id @default(cuid(2))
 
-  sourceId	String
-  source	Source	@relation(fields: [sourceId], references: [id])
-}
+    raw		String
+    qualifier	String?
 
+    startDay	Int?
+    startMonth	Int?
+    startYear	Int?
+
+    endDay	Int?
+    endMonth	Int?
+    endYear	Int?
+    
+    calendar	String?
+    phrase	String?
+  }
+
+  model Address {
+    id		String @id @default(cuid(2))
+
+    value	String?
+    city	String?
+    state	String?
+    post	String?
+    country	String?
+  }
+
+  model Repository {
+    id		String @id @default(cuid(2))
+    treeId      String
+    gedcomId	String
+    website	String?
+    name	String?
+    address	String?
+    city      	String?
+    zipCode	String?
+    country	String?
+
+    sourceId	String
+    source	Source	@relation(fields: [sourceId], references: [id])
+  }
 }
 
 // Family group chat or direct conversation

@@ -1,25 +1,31 @@
 import { GedcomDocument } from "@domorium/validator";
-import {
-  parseIndividual,
-  parseSubmitter,
-} from "#lib/server/gedcom/parsing/parsingPerson.ts";
+import { parseIndividual } from "#lib/server/gedcom/parsing/parsingPerson.ts";
+import { parseRepository } from "#lib/server/gedcom/parsing/parsingRepository.ts";
 import { parseFamily } from "#lib/server/gedcom/parsing/parsingFamily.ts";
 import { geneaDB } from "#lib/server/db/gedcom.ts";
-import { utilsGedcom } from "#lib/server/gedcom/utilsGedcom.ts";
 import { db } from "#prisma";
 
-import type { Person, Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import type {
+  Person,
+  Family,
+  // Repository,
+} from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode, GedcomError } from "@domorium/validator";
 import type { ImportResult } from "#lib/../routes/import/+page.server.ts";
 import type { ImportGed } from "#lib/schemas/import.js";
 import type { LocalsUser } from "#lib/localsUser.js";
-import { getOrgaIdFrom, getUserStatusInOrga, tryCreateNewOrga, tryCreateTree } from "#lib/server/db/organizations.ts";
+import {
+  getOrgaIdFrom,
+  getUserStatusInOrga,
+  tryCreateNewOrga,
+  tryCreateTree,
+} from "#lib/server/db/organizations.ts";
 import type { PostgresClient } from "@prisma/orm-postgres/runtime";
 import type { Contract } from "#prisma/contract.d.ts";
 import { ImportGedErrors } from "../../../../routes/(app)/import/types";
 
 export async function importGedcomFile(caller: LocalsUser, parsed: ImportGed) {
-  const gedcomFile: FormDataEntryValue | null = parsed.file
+  const gedcomFile: FormDataEntryValue | null = parsed.file;
   const fileName = gedcomFile.name;
 
   const gedcomString: string | null = await gedcomFile.text();
@@ -43,9 +49,9 @@ export async function importGedcomFile(caller: LocalsUser, parsed: ImportGed) {
       };
     } else {
       const res: ImportResult = parseAST(
-		caller,
+        caller,
         document.getNodes(),
-		parsed,
+        parsed,
         fileName.split(".")[0],
       );
       if (!res.success) return res;
@@ -53,13 +59,19 @@ export async function importGedcomFile(caller: LocalsUser, parsed: ImportGed) {
   }
 }
 
-async function parseAST(caller: LocalsUser, nodes: ASTNode[], parsed: ImportGed, fileName: string) {
+async function parseAST(
+  caller: LocalsUser,
+  nodes: ASTNode[],
+  parsed: ImportGed,
+  fileName: string,
+) {
   let res: ImportResult;
   let i = 0;
   let max = nodes.length;
 
   let persons: Person[] = [];
   let families: Family[] = [];
+  let repositories: Repository[] = [];
 
   while (i < max) {
     let tag = nodes[i].tokens.TAG?.value;
@@ -67,55 +79,70 @@ async function parseAST(caller: LocalsUser, nodes: ASTNode[], parsed: ImportGed,
     switch (tag) {
       default: // following line is strange no ? can 'res' be null ? why not just 'res && ...' (jules)
         if (res != undefined && !res.success) return res;
+        break;
       // case "SUBM":
       //   console.log("SUBM CASE tag : ", tag, " VALUE: ", value);
       //   res = await parseSubmitter(nodes[i]);
       // treeId = res.data;
       // break;
       case "INDI":
-        res = parseIndividual(nodes[i], persons);
+        res = await parseIndividual(nodes[i], persons);
         break;
       case "FAM":
         res = await parseFamily(nodes[i], families, value);
         break;
+      case "REPO":
+        res = await parseRepository(nodes[i], repositories);
+        break;
     }
-    if (res && !res.success) return res;
+    if (res && !res.success) {
+      return res;
+    }
     i++;
   }
 
   let treeId = "";
 
   await db.transaction(async (tx) => {
-		console.log("begin of transaction");
-	if (parsed.orgaOption === "new") {
+    console.log("begin of transaction");
+    if (parsed.orgaOption === "new") {
+      console.log("before try createNewOrga");
+      const respOrga = await tryCreateNewOrga(tx, caller.id, parsed.orgaName);
+      if (respOrga.status === false) {
+        throw new ImportGedErrors({ orgaName: respOrga.message });
+      }
 
-		console.log("before try createNewOrga");
-		const respOrga = await tryCreateNewOrga(tx, caller.id, parsed.orgaName);
-		if (respOrga.status === false) {
-			throw new ImportGedErrors({orgaName: respOrga.message});
-		}
-
-		console.log("before try create tree");
-		const respTree = await tryCreateTree(tx, caller.id, parsed.orgaName, parsed.newTreeName);
-		if (respTree.status === false || !respTree.data) {
-			throw new ImportGedErrors({newTreeName: respTree.message});
-		}
-		console.log("after try create tree");
-		treeId = respTree.data.id;
-	}
-	else { // parsed.orgaOption === "existing"
-		console.log("before try create tree (no creation of orga");
-		const resp = await tryCreateTree(tx, caller.id, parsed.orgaName, parsed.newTreeName);
-		if (resp.status === false || !resp.data) {
-			throw new ImportGedErrors({orgaName: resp.message});
-		}
-		treeId = resp.data.id;
-	}
+      console.log("before try create tree");
+      const respTree = await tryCreateTree(
+        tx,
+        caller.id,
+        parsed.orgaName,
+        parsed.newTreeName,
+      );
+      if (respTree.status === false || !respTree.data) {
+        throw new ImportGedErrors({ newTreeName: respTree.message });
+      }
+      console.log("after try create tree");
+      treeId = respTree.data.id;
+    } else {
+      // parsed.orgaOption === "existing"
+      console.log("before try create tree (no creation of orga");
+      const resp = await tryCreateTree(
+        tx,
+        caller.id,
+        parsed.orgaName,
+        parsed.newTreeName,
+      );
+      if (resp.status === false || !resp.data) {
+        throw new ImportGedErrors({ orgaName: resp.message });
+      }
+      treeId = resp.data.id;
+    }
     let genea = tx.orm.genealogy;
 
-	console.log("before geneaDB.addToDB");
+    console.log("before geneaDB.addToDB");
     res = await geneaDB.addToDB(genea, persons, families, treeId);
-	console.log("after geneaDB.addToDB");
+    console.log("after geneaDB.addToDB");
     if (res && !res.success) return res;
   });
 
@@ -123,12 +150,35 @@ async function parseAST(caller: LocalsUser, nodes: ASTNode[], parsed: ImportGed,
 }
 
 async function testDbToZod(persons: Person[], treeId: string) {
+  // console.log("persons: ", persons);
+  // let genea = db.orm.genealogy;
+  // const person = await genea.Person.where({
+  //   fullName: "Lucas D'adamo",
+  // })
+  //   .include("partnerLinks")
+  //   .include("childLinks")
+  //   .first();
+  // console.log("ZOD PERSON: ", zodPerson);
   let treeData = await geneaDB.getTree(treeId);
+  console.log("TREE DATA: ", treeData);
+  console.log("TREE DATA persons: ", treeData.persons);
   console.log("TREE DATA families: ", treeData.families);
-  for (let family of treeData.families) {
-    console.log("TREE DATA families marriage: ", family.marriage);
-    console.log("TREE DATA families divorce: ", family.divorce);
-  }
+  // await utilsGedcom.printTrees();
+  // for (let family of treeData.families) {
+  //   console.log("TREE DATA families marriage: ", family.marriage);
+  //   console.log("TREE DATA families divorce: ", family.divorce);
+  // }
+  // for (let person of treeData.persons) {
+  //   console.log("TREE DATE persons name", person.fullName);
+  //   console.log("TREE DATE persons birth", person.birth);
+  //   console.log("TREE DATE persons death", person.death);
+  //   console.log("TREE DATE persons burial", person.burial);
+  // }
+  // await utilsGedcom.printByPerson(person);
+  // let test = await utilsGedcom.getFamilyByPerson(person);
+  // console.log("test: ", test);
+  // const tree = await geneaDB.getTreeByGeneration(person.id, 20);
+  // console.log("tree: ", tree);
 }
 
 function validateGedcomFile(document: GedcomDocument): string[] {
@@ -208,44 +258,6 @@ function validateGedcomFile(document: GedcomDocument): string[] {
  *
  */
 // parseSource()
-
-// ----------------------------------------------------------------------------------------------------------------------------------- //
-
-// TODO: to conform with my prisma schema.
-// 0 @R1@ REPO
-// 1 NAME Archives de Paris
-// 1 ADDR 18 Boulevard Sérurier
-// 2 ADR1 18 Boulevard Sérurier
-// 2 CITY Paris
-// 2 STAE Île-de-France
-// 2 POST 75019
-// 2 CTRY France
-// 1 PHON +33 1 53 72 41 23
-// 1 WWW https://archives.paris.fr
-
-//NOTE:
-//  NAME  Nom du dépôt
-//  ADDR  Adresse complète
-//  ADR1  Première ligne de l’adresse
-//  ADR2  Deuxième ligne de l’adresse
-//  CITY  Ville
-//  STAE  État, région ou département
-//  POST  Code postal
-//  CTRY  Pays
-//  PHON  Téléphone
-//  EMAIL  Adresse électronique
-//  WWW  Site internet
-//  NOTE  Remarque
-//  DATA  Informations complémentaires
-
-/**
- * @brief REPO refers to the repository where a source is stored: archives, library, city hall, court, etc.
- * @param
- * @param
- * @return
- *
- */
-// parseRepository()
 
 // ----------------------------------------------------------------------------------------------------------------------------------- //
 

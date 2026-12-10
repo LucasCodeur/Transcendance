@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-const optionalText = z.string().trim().min(1).max(200);
+const optionalText = z.string().trim().max(200);
 
 const addressSchema = z.object({
   value: optionalText,
@@ -10,6 +10,44 @@ const addressSchema = z.object({
   country: optionalText,
 });
 
+export type Address = z.infer<typeof addressSchema>;
+
+export const geneaDateSchema = z.object({
+  raw: z.string().min(1),
+
+  qualifier: z
+    .enum([
+      "EXACT",
+      "ABT",
+      "CAL",
+      "EST",
+      "BEF",
+      "AFT",
+      "BET",
+      "FROM",
+      "TO",
+      "FROM_TO",
+      "INT",
+      "PHRASE",
+    ])
+    .default("EXACT")
+    .optional(),
+
+  calendar: z.enum(["GREGORIAN"]),
+
+  startDay: z.number().int().min(1).max(31).nullish(),
+  startMonth: z.number().int().min(1).max(12).nullish(),
+  startYear: z.number().int().nullish(),
+
+  endDay: z.number().int().min(1).max(31).nullish(),
+  endMonth: z.number().int().min(1).max(12).nullish(),
+  endYear: z.number().int().nullish(),
+
+  phrase: z.string().nullish(),
+});
+
+export type GeneaDate = z.infer<typeof geneaDateSchema>;
+
 const sourceReferenceSchema = z.object({
   gedcomId: z.string().min(1),
 
@@ -17,13 +55,15 @@ const sourceReferenceSchema = z.object({
 });
 
 const eventSchema = z.object({
-  date: optionalText.optional(),
+  date: geneaDateSchema.optional(),
   place: optionalText.optional(),
   address: addressSchema.optional(),
 
   note: optionalText.optional(),
   sourceIds: z.array(z.string()).default([]).optional(),
 });
+
+export type Event = z.infer<typeof eventSchema>;
 
 export const personSchema = z.object({
   gender: z.enum(["M", "F", "U"]).optional(),
