@@ -171,7 +171,7 @@
 				label: 'Delete',
 				icon: Trash2,
 				danger: true,
-				confirmTitle: `Ate you sure to delete ${person.fullname ?? 'cette personne'} ?`,
+				confirmTitle: `Are you sure to delete ${person.fullname ?? 'cette personne'} ?`,
 				onselect: () => console.log('delete', person.gedcomId)
 			}
 		];
