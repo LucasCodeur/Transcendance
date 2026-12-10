@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'a6dc0871dafa52f03dab2985920cf6342c8deede0bb09f6b48594240969d919d'>;
+  StorageHashBase<'10d7b15c0fbfe8788460b61e1bb90c94744fce1b89df2e4135a1e581dee379cd'>;
 export type ExecutionHash =
   ExecutionHashBase<'0119707118afb5c2f468389216f19aae7da8e7407ff1a0a8a0b6dfd5be50d3bf'>;
 export type ProfileHash =
@@ -1475,11 +1475,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'genealogy' & NamespaceId;
                     readonly tableName: 'PartnerLink';
-                    readonly columns: readonly ['partnershipId'];
+                    readonly columns: readonly ['personId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'genealogy' & NamespaceId;
-                    readonly tableName: 'Partnership';
+                    readonly tableName: 'Person';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1487,11 +1487,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'genealogy' & NamespaceId;
                     readonly tableName: 'PartnerLink';
-                    readonly columns: readonly ['personId'];
+                    readonly columns: readonly ['partnershipId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'genealogy' & NamespaceId;
-                    readonly tableName: 'Person';
+                    readonly tableName: 'Partnership';
                     readonly columns: readonly ['id'];
                   };
                 },

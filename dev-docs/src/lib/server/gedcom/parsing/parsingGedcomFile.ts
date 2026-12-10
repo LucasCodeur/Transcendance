@@ -151,16 +151,17 @@ async function parseAST(
 
 async function testDbToZod(persons: Person[], treeId: string) {
   // console.log("persons: ", persons);
-  // let genea = db.orm.genealogy;
-  // const person = await genea.Person.where({
-  //   fullName: "Lucas D'adamo",
-  // })
-  //   .include("partnerLinks")
-  //   .include("childLinks")
-  //   .first();
+  let genea = db.orm.genealogy;
+  const person = await genea.Person.where({
+    fullName: "Lucas D'adamo",
+  })
+    .include("partnerLinks")
+    .include("childLinks")
+    .first();
   // console.log("ZOD PERSON: ", zodPerson);
-  let treeData = await geneaDB.getTree(treeId);
-  console.log("TREE DATA: ", treeData);
+  const hdr: TreeHeader = await genea.Tree.where({ id: treeId }).first();
+  let treeData = await geneaDB.getTreeByGeneration(person.id, 2, hdr);
+  // console.log("TREE DATA: ", treeData);
   console.log("TREE DATA persons: ", treeData.persons);
   console.log("TREE DATA families: ", treeData.families);
   // await utilsGedcom.printTrees();

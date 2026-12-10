@@ -19,9 +19,9 @@ type PartnershipDB = Scalars<Models.genealogy_Partnership>;
 export namespace geneaDB {
   export async function addToDB(
     genea: any,
-    persons: Person,
+    persons: Person[],
     families: Family[],
-    treeId: String,
+    treeId: string,
   ) {
     for (let person of persons) {
       await addPerson(genea, person, treeId);
@@ -45,20 +45,20 @@ export namespace geneaDB {
           divorcePlace: family.divorce?.place,
         });
 
-        let divorceDate = {};
-        let marriageDate = {};
+        let divorceDateId: string | null = null;
+        let marriageDateId: string | null = null;
 
         if (family.marriage != undefined && family.marriage.date != undefined)
-          marriageDate = await addDate(family.marriage.date);
+          marriageDateId = await addDate(family.marriage.date);
 
         if (family.divorce != undefined && family.divorce.date != undefined)
-          divorceDate = await addDate(family.divorce.date);
+          divorceDateId = await addDate(family.divorce.date);
 
         const updatePartnership = await genea.Partnership.where({
           id: partnerShip.id,
         }).update({
-          marriageDateId: marriageDate?.id,
-          divorceDateId: divorceDate?.id,
+          marriageDateId: marriageDateId,
+          divorceDateId: divorceDateId,
         });
 
         await addRelations(genea, family, treeId, partnerShip.id);
@@ -72,9 +72,9 @@ export namespace geneaDB {
   }
 
   export async function addPerson(genea: any, person: Person, treeId: string) {
-    let birthDateId: undefined | string = "";
-    let deathDateId: undefined | string = "";
-    let burialDateId: undefined | string = "";
+    let birthDateId: null | string = null;
+    let deathDateId: null | string = null;
+    let burialDateId: null | string = null;
     // let occuDate: undefined | string = "";
 
     if (person.birth != undefined && person.birth.date != undefined)
@@ -134,7 +134,7 @@ export namespace geneaDB {
     return newPerson;
   }
 
-  async function addDate(date: GeneaDate): Promise<string | undefined> {
+  async function addDate(date: GeneaDate): Promise<string | null> {
     if (date != undefined) {
       const newDate = await genea.Date.create({
         raw: date.raw,
@@ -152,7 +152,7 @@ export namespace geneaDB {
       });
       return newDate.id;
     }
-    return undefined;
+    return null;
   }
 
   // export async function addRepository(
@@ -218,28 +218,6 @@ export namespace geneaDB {
     }
   }
 
-  export function dateOrNull(value?: string): Date | null {
-    if (!value) return null;
-
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) return null;
-
-    return date;
-  }
-
-  export async function getTree(treeId: String): Tree {
-    let treeDB = await db.orm.genealogy.Tree.where({ id: treeId }).first();
-    let treeData: Tree = { header: {} };
-
-    treeData.header.id = treeDB.id;
-    treeData.header.name = treeDB.name;
-    treeData.persons = await getPersons(treeId);
-    treeData.families = await getFamilies(treeId);
-
-    return treeData;
-  }
-
   export async function getPersons(treeId: string): Promise<Person[]> {
     let persons: Person[] = [];
 
@@ -274,80 +252,7 @@ export namespace geneaDB {
     return persons;
   }
 
-  export async function getFamilies(treeId: string): Promise<Family[]> {
-    let families: Family[] = [];
-
-    const partnerships = await db.orm.genealogy.Partnership.where({
-      treeId: treeId,
-    })
-      .include("partnerLinks", (partnerLinks) =>
-        partnerLinks.select(
-          "id",
-          "personId",
-          "partnershipId",
-          "type",
-          "personGedcomId",
-        ),
-      )
-      .include("childLinks", (childLinks) =>
-        childLinks.select("id", "personId", "partnershipId", "personGedcomId"),
-      )
-      .select(
-        "id",
-        "gedcomId",
-
-        "marriagePlace",
-
-        "divorcePlace",
-      )
-      .all();
-
-    for (let partnership of partnerships) {
-      let family: Family = {
-        id: partnership.id,
-
-        gedcomId: partnership.gedcomId,
-
-        husbandId: "",
-        husbandGedcomId: "",
-
-        wifeId: "",
-        wifeGedcomId: "",
-
-        childIds: [],
-        childGedcomIds: [],
-
-        marriage: {
-          date: partnership.marriageDate,
-          place: partnership.marriagePlace,
-        },
-        divorce: {
-          date: partnership.divorceDate,
-          place: partnership.divorcePlace,
-        },
-
-        sourceIds: [],
-        notes: [],
-      };
-      for (let link of partnership.partnerLinks) {
-        if (link.type === "HUSB") {
-          family.husbandId = link.personId;
-          family.husbandGedcomId = link.personGedcomId;
-        } else if (link.type === "WIFE") {
-          family.wifeId = link.personId;
-          family.wifeGedcomId = link.personGedcomId;
-        }
-      }
-      for (let link of partnership.childLinks) {
-        family.childIds.push(link.personId);
-        family.childGedcomIds.push(link.personGedcomId);
-      }
-      families.push(family);
-    }
-    return families;
-  }
-
-  function mapDate(date: Date): GeneaDate {
+  function getDate(date: Date): GeneaDate {
     return {
       raw: date.raw,
       qualifier: date.qualifier,
@@ -365,15 +270,15 @@ export namespace geneaDB {
     };
   }
 
-  function mapEvent(date: Date, place: string, address: AddressDB): Event {
+  function getEvent(date: Date, place: string, address: AddressDB): Event {
     return {
-      date: date ? mapDate(date) : undefined,
+      date: date ? getDate(date) : undefined,
       place: place ?? undefined,
       address: address,
     };
   }
 
-  function mapAddress(address: AddressDB): Address {
+  function getAddress(address: AddressDB): Address {
     return {
       value: address.value,
       city: address.city,
@@ -388,8 +293,9 @@ export namespace geneaDB {
   export async function getTreeByGeneration(
     personId: String,
     generation: number,
-	header: TreeHeader
+    header: TreeHeader,
   ) {
+    console.log("GET TREE BY GENERATION");
     let resPersons = new Map<string, Person>();
     let resFamilies = new Map<string, Family>();
 
@@ -398,20 +304,31 @@ export namespace geneaDB {
 
     const person = await genea.Person.where({
       id: personId,
-    }).first();
+    })
+      .include("birthDate")
+      .include("deathDate")
+      .include("burialDate")
+      .include("occuDate")
+      .include("partnerLinks")
+      .include("childLinks")
+      .first();
     if (person === null) return null;
 
     const personMapped: Person = getPerson(person);
 
     currentPersons.push(personMapped);
+
+    if (personMapped.id === undefined) return null;
+
     resPersons.set(personMapped.id, personMapped);
 
     let i = 0;
     while (i < generation) {
       for (let person of currentPersons) {
+        console.log("hellooloolool");
         const res: Tree | null = await getFamiliesByPerson(person.id);
 
-        if (res?.persons != undefined) {
+        if (res?.persons != null) {
           for (let person of res.persons) {
             if (!resPersons.has(person.id)) {
               resPersons.set(person.id, person);
@@ -419,8 +336,9 @@ export namespace geneaDB {
             }
           }
         }
-        if (res?.families != undefined) {
+        if (res?.families != null) {
           for (let family of res.families) {
+            console.log("helllo fmaili");
             if (!resFamilies.has(family.id)) {
               resFamilies.set(family.id, family);
             }
@@ -438,15 +356,20 @@ export namespace geneaDB {
       families: [...resFamilies.values()],
     };
 
+    console.log("treee: ", tree);
     return tree;
   }
 
   export async function getFamiliesByPerson(
-    personId: string,
+    personId: string | undefined,
   ): Promise<Tree | null> {
     const person = await genea.Person.where({
       id: personId,
     })
+      .include("birthDate")
+      .include("deathDate")
+      .include("burialDate")
+      .include("occuDate")
       .include("partnerLinks")
       .include("childLinks")
       .first();
@@ -484,6 +407,7 @@ export namespace geneaDB {
       families: resultFamilies,
     };
 
+    console.log("tree: ", tree);
     return tree;
   }
 
@@ -492,11 +416,13 @@ export namespace geneaDB {
   ): Promise<{ family: Family; persons: Person[] } | null> {
     if (!partnershipId) return null;
 
-    const partnership = await genea.Partnership.where({
+    const partnership: PartnershipDB = await genea.Partnership.where({
       id: partnershipId,
     })
       .include("partnerLinks")
       .include("childLinks")
+      .include("marriageDate")
+      .include("divorceDate")
       .first();
 
     if (!partnership) return null;
@@ -505,6 +431,14 @@ export namespace geneaDB {
       id: partnership.id,
       childIds: [],
       childGedcomIds: [],
+      marriage: {
+        date: getDate(partnership.marriageDate),
+        place: partnership.marriagePlace,
+      },
+      divorce: {
+        date: getDate(partnership.divorceDate),
+        place: partnership.divorcePlace,
+      },
       sourceIds: [],
       notes: [],
     };
@@ -514,18 +448,23 @@ export namespace geneaDB {
     for (const link of partnership.partnerLinks) {
       const parent = await genea.Person.where({
         id: link.personId,
-      }).first();
+      })
+        .include("birthDate")
+        .include("deathDate")
+        .include("burialDate")
+        .include("occuDate")
+        .first();
 
       if (!parent) continue;
 
       persons.push(getPerson(parent));
 
-      if (link.role === "HUSB") {
+      if (link.type === "HUSB") {
         family.husbandId = parent.id;
         family.husbandGedcomId = parent.gedcomId ?? undefined;
       }
 
-      if (link.role === "WIFE") {
+      if (link.type === "WIFE") {
         family.wifeId = parent.id;
         family.wifeGedcomId = parent.gedcomId ?? undefined;
       }
@@ -534,7 +473,12 @@ export namespace geneaDB {
     for (const link of partnership.childLinks) {
       const child = await genea.Person.where({
         id: link.personId,
-      }).first();
+      })
+        .include("birthDate")
+        .include("deathDate")
+        .include("burialDate")
+        .include("occuDate")
+        .first();
 
       if (!child) continue;
 
@@ -557,9 +501,9 @@ export namespace geneaDB {
       surname: person.surName,
       givenname: person.givenName,
 
-      birth: mapEvent(person.birthDate, person.birthPlace, person.Address),
-      death: mapEvent(person.deathDate, person.deathPlace, person.Address),
-      burial: mapEvent(person.burialDate, person.burialPlace, person.Address),
+      birth: getEvent(person.birthDate, person.birthPlace, person.Address),
+      death: getEvent(person.deathDate, person.deathPlace, person.Address),
+      burial: getEvent(person.burialDate, person.burialPlace, person.Address),
 
       familyAsSpouseIds: [],
       familyAsChildIds: [],
@@ -570,7 +514,7 @@ export namespace geneaDB {
     };
   }
 
-  export function mapFamily(partnership): Family {
+  export function getFamily(partnership: PartnershipDB): Family {
     const family: Family = {
       id: partnership.id,
       childIds: [],
@@ -606,5 +550,15 @@ export namespace geneaDB {
     }
 
     return familySchema.parse(family);
+  }
+
+  export function dateOrNull(value?: string): Date | null {
+    if (!value) return null;
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return null;
+
+    return date;
   }
 }

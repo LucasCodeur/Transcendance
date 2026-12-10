@@ -2631,25 +2631,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "PartnerLink_partnershipId_idx_23b13417"
-                  },
-                  "source": {
-                    "columns": [
-                      "partnershipId"
-                    ],
-                    "namespaceId": "genealogy",
-                    "tableName": "PartnerLink"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "genealogy",
-                    "tableName": "Partnership"
-                  }
-                },
-                {
-                  "index": {
                     "name": "PartnerLink_personId_idx_e5e06b80"
                   },
                   "source": {
@@ -2665,6 +2646,25 @@
                     ],
                     "namespaceId": "genealogy",
                     "tableName": "Person"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "PartnerLink_partnershipId_idx_23b13417"
+                  },
+                  "source": {
+                    "columns": [
+                      "partnershipId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "PartnerLink"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Partnership"
                   }
                 }
               ],
@@ -4086,7 +4086,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "a6dc0871dafa52f03dab2985920cf6342c8deede0bb09f6b48594240969d919d"
+    "storageHash": "10d7b15c0fbfe8788460b61e1bb90c94744fce1b89df2e4135a1e581dee379cd"
   },
   "execution": {
     "executionHash": "0119707118afb5c2f468389216f19aae7da8e7407ff1a0a8a0b6dfd5be50d3bf",

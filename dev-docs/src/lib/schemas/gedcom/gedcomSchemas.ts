@@ -66,7 +66,7 @@ const eventSchema = z.object({
 export type Event = z.infer<typeof eventSchema>;
 
 export const personSchema = z.object({
-  gender: z.enum(["M", "F", "U"]).optional(),
+  gender: z.enum(["M", "F", "U"]).nullish(),
 
   fullname: optionalText.optional(),
   givenname: optionalText.optional(),
@@ -100,19 +100,19 @@ export type Person = z.infer<typeof personSchema>;
 export const familySchema = z.object({
   id: z.string().optional(),
 
-  gedcomId: z.string().optional(),
+  gedcomId: z.string().nullish(),
 
-  husbandId: z.string().optional(),
-  husbandGedcomId: z.string().optional(),
+  husbandId: z.string().nullish(),
+  husbandGedcomId: z.string().nullish(),
 
-  wifeId: z.string().optional(),
-  wifeGedcomId: z.string().optional(),
+  wifeId: z.string().nullish(),
+  wifeGedcomId: z.string().nullish(),
 
   childIds: z.array(z.string()).default([]),
   childGedcomIds: z.array(z.string()).default([]),
 
-  marriage: eventSchema.optional(),
-  divorce: eventSchema.optional(),
+  marriage: eventSchema.nullish(),
+  divorce: eventSchema.nullish(),
 
   sourceIds: z.array(z.string()).default([]),
   notes: z.array(z.string()).default([]),
