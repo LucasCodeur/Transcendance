@@ -108,12 +108,28 @@
 		return Math.max(paletteMinRadius, diagonal + 16);
 	});
 
+	let beforePalette = { x: 1,  y: 1, k: 1 };
+
 	function openPalette(id: string): void {
 		const node = simulation.nodes.find((n) => n.id === id);
 		if (!node || !interactive) return;
+		beforePalette = { x: viewport.x, y: viewport.y, k: viewport.k };
 		paletteNodeId = id;
 		viewport.locked = true;
 		viewport.centerOn(node.x, node.y, Math.max(viewport.k, paletteZoom));
+	}
+
+	function closePalette(): void {
+		const node = paletteNode;
+		paletteNodeId = null;
+		viewport.locked = false;
+		if (node) {
+			viewport.centerOn(
+				-beforePalette.x / beforePalette.k,
+				-beforePalette.y / beforePalette.k,
+				beforePalette.k
+			);
+		}
 	}
 
 	const viewBox = $derived(
@@ -125,11 +141,6 @@
 	const highlightedLinks = $derived(
 		paletteNodeId ? animator.links.filter((l) => l.source === paletteNodeId || l.target === paletteNodeId) : []
 	);
-
-	function closePalette(): void {
-		paletteNodeId = null;
-		viewport.locked = false;
-	}
 
 	const paletteActions = $derived.by((): PaletteAction[] => {
 		if (!paletteNode) return [];
