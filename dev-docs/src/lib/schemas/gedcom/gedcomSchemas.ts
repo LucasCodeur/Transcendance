@@ -10,6 +10,8 @@ const addressSchema = z.object({
   country: optionalText,
 });
 
+export type Address = z.infer<typeof addressSchema>;
+
 export const geneaDateSchema = z.object({
   raw: z.string().min(1),
 
@@ -60,6 +62,8 @@ const eventSchema = z.object({
   note: optionalText.optional(),
   sourceIds: z.array(z.string()).default([]).optional(),
 });
+
+export type Event = z.infer<typeof eventSchema>;
 
 export const personSchema = z.object({
   gender: z.enum(["M", "F", "U"]).optional(),

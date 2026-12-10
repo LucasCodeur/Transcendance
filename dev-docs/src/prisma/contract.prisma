@@ -45,12 +45,14 @@ namespace genealogy {
     occuDate	Date? @relation(fields: [occuDateId], references: [id])
     occuDeath	String?
 
-    resiDate	String?
-    resiPlace	String?
-    resiAddress	String?
-    resiCity	String?
-    resiPost	String?
-    resiCountry	String?
+    residenceId	String?	 @unique
+    residence	Address? @relation(fields: [residenceId], references: [id])
+    // resiDate	String?
+    // resiPlace	String?
+    // resiAddress	String?
+    // resiCity	String?
+    // resiPost	String?
+    // resiCountry	String?
 
     medias        Media[]?
 
@@ -142,6 +144,16 @@ namespace genealogy {
     
     calendar	String?
     phrase	String?
+  }
+
+  model Address {
+    id		String @id @default(cuid(2))
+
+    value	String?
+    city	String?
+    state	String?
+    post	String?
+    country	String?
   }
 
   model Repository {

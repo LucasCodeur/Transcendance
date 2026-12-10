@@ -110,20 +110,20 @@ async function testDbToZod(persons: Person[], treeId: string) {
   //   .first();
   // console.log("ZOD PERSON: ", zodPerson);
   let treeData = await geneaDB.getTree(treeId);
-  // console.log("TREE DATA: ", treeData);
-  // console.log("TREE DATA persons: ", treeData.persons);
-  // console.log("TREE DATA families: ", treeData.families);
+  console.log("TREE DATA: ", treeData);
+  console.log("TREE DATA persons: ", treeData.persons);
+  console.log("TREE DATA families: ", treeData.families);
   // await utilsGedcom.printTrees();
-  for (let family of treeData.families) {
-    console.log("TREE DATA families marriage: ", family.marriage);
-    console.log("TREE DATA families divorce: ", family.divorce);
-  }
-  for (let person of treeData.persons) {
-    console.log("TREE DATE persons name", person.fullName);
-    console.log("TREE DATE persons birth", person.birth);
-    console.log("TREE DATE persons death", person.death);
-    console.log("TREE DATE persons burial", person.burial);
-  }
+  // for (let family of treeData.families) {
+  //   console.log("TREE DATA families marriage: ", family.marriage);
+  //   console.log("TREE DATA families divorce: ", family.divorce);
+  // }
+  // for (let person of treeData.persons) {
+  //   console.log("TREE DATE persons name", person.fullName);
+  //   console.log("TREE DATE persons birth", person.birth);
+  //   console.log("TREE DATE persons death", person.death);
+  //   console.log("TREE DATE persons burial", person.burial);
+  // }
   // await utilsGedcom.printByPerson(person);
   // let test = await utilsGedcom.getFamilyByPerson(person);
   // console.log("test: ", test);

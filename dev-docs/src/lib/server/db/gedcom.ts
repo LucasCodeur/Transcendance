@@ -2,11 +2,19 @@ import { db } from "./client.ts";
 import {
   personSchema,
   familySchema,
-  GeneaDate,
+  type GeneaDate,
+  type Event,
+  type Address,
 } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 
 import type { Tree, TreeHeader } from "#lib/server/tree/types.ts";
 import { type Person, type Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import type { Scalars } from "@prisma/orm-postgres/components";
+
+type Date = Scalars<Models.genealogy_Date>;
+type AddressDB = Scalars<Models.genealogy_Address>;
+type PersonDB = Scalars<Models.genealogy_Person>;
+type PartnershipDB = Scalars<Models.genealogy_Partnership>;
 
 export namespace geneaDB {
   export async function addToDB(
@@ -232,7 +240,7 @@ export namespace geneaDB {
     return treeData;
   }
 
-  export async function getPersons(treeId: string): Person[] {
+  export async function getPersons(treeId: string): Promise<Person[]> {
     let persons: Person[] = [];
 
     const personsFromDB = await db.orm.genealogy.Person.where({
@@ -266,7 +274,7 @@ export namespace geneaDB {
     return persons;
   }
 
-  export async function getFamilies(treeId: string): Family[] {
+  export async function getFamilies(treeId: string): Promise<Family[]> {
     let families: Family[] = [];
 
     const partnerships = await db.orm.genealogy.Partnership.where({
@@ -339,90 +347,40 @@ export namespace geneaDB {
     return families;
   }
 
-  export async function getPerson(person) {
-    let res: Person = {
-      id: person.id,
-      gedcomId: person.gedcomId,
-      birth: {
-        date: {
-          raw: "",
-          qualifier: "EXACT",
-          calendar: "GREGORIAN",
+  function mapDate(date: Date): GeneaDate {
+    return {
+      raw: date.raw,
+      qualifier: date.qualifier,
+      calendar: date.calendar,
 
-          startDay: null,
-          startMonth: null,
-          startYear: null,
+      startDay: date.startDay ?? null,
+      startMonth: date.startMonth ?? null,
+      startYear: date.startYear ?? null,
 
-          endDay: null,
-          endMonth: null,
-          endYear: null,
-          phrase: null,
-        },
-      },
-      death: {
-        date: {
-          raw: "",
-          qualifier: "EXACT",
-          calendar: "GREGORIAN",
+      endDay: date.endDay,
+      endMonth: date.endMonth,
+      endYear: date.endYear,
 
-          startDay: null,
-          startMonth: null,
-          startYear: null,
-
-          endDay: null,
-          endMonth: null,
-          endYear: null,
-          phrase: null,
-        },
-      },
-      burial: {
-        date: {
-          raw: "",
-          qualifier: "EXACT",
-          calendar: "GREGORIAN",
-
-          startDay: null,
-          startMonth: null,
-          startYear: null,
-
-          endDay: null,
-          endMonth: null,
-          endYear: null,
-          phrase: null,
-        },
-      },
-      familyAsSpouseIds: [],
-      familyAsChildIds: [],
-      occupations: [],
-      education: [],
-      notes: [],
-      objectIds: [],
+      phrase: date.phrase ?? null,
     };
+  }
 
-    res.fullname = person.fullName;
-    res.surname = person.surName;
-    res.givenname = person.givenName;
+  function mapEvent(date: Date, place: string, address: AddressDB): Event {
+    return {
+      date: date ? mapDate(date) : undefined,
+      place: place ?? undefined,
+      address: address,
+    };
+  }
 
-    if (person.birthDate != undefined) {
-      if (res.birth != undefined && res.birth.date != undefined) {
-        res.birth.date.raw = person.birthDate.raw;
-        res.birth.date.startDay = person.birthDate.startDay;
-        res.birth.date.startMonth = person.birthDate.startMonth;
-        res.birth.date.startYear = person.birthDate.startYear;
-        res.birth.place = person.birthPlace;
-      }
-    }
-
-    if (person.deathDate != undefined) {
-      if (res.death != undefined && res.death.date != undefined) {
-        res.death.date.raw = person.deathDate.raw;
-        res.death.date.startDay = person.deathDate.startDay;
-        res.death.date.startMonth = person.deathDate.startMonth;
-        res.death.date.startYear = person.deathDate.startYear;
-        res.death.place = person.deathPlace;
-      }
-    }
-    return res;
+  function mapAddress(address: AddressDB): Address {
+    return {
+      value: address.value,
+      city: address.city,
+      state: address.state,
+      postalCode: address.post,
+      country: address.country,
+    };
   }
 
   let genea = db.orm.genealogy;
@@ -559,7 +517,7 @@ export namespace geneaDB {
 
       if (!parent) continue;
 
-      persons.push(mapPerson(parent));
+      persons.push(getPerson(parent));
 
       if (link.role === "HUSB") {
         family.husbandId = parent.id;
@@ -579,7 +537,7 @@ export namespace geneaDB {
 
       if (!child) continue;
 
-      persons.push(mapPerson(child));
+      persons.push(getPerson(child));
 
       family.childIds.push(child.id);
 
@@ -589,45 +547,26 @@ export namespace geneaDB {
     return { family, persons };
   }
 
-  export function mapPerson(person): Person {
-    const result: Person = {
+  export function getPerson(person: PersonDB): Person {
+    return {
       id: person.id,
+      gedcomId: person.gedcomId,
+
+      fullname: person.fullName,
+      surname: person.surName,
+      givenname: person.givenName,
+
+      birth: mapEvent(person.birthDate, person.birthPlace, person.Address),
+      death: mapEvent(person.deathDate, person.deathPlace, person.Address),
+      burial: mapEvent(person.burialDate, person.burialPlace, person.Address),
+
+      familyAsSpouseIds: [],
+      familyAsChildIds: [],
       occupations: [],
       education: [],
-      deceased: false,
+      notes: [],
+      objectIds: [],
     };
-
-    if (person.gedcomId) result.gedcomId = person.gedcomId;
-
-    if (person.gender) result.gender = person.gender;
-
-    if (person.fullName) result.fullname = person.fullName;
-
-    if (person.givenName) result.givenname = person.givenName;
-
-    if (person.surName) result.surname = person.surName;
-
-    if (person.nickName) result.nickname = person.nickName;
-
-    if (person.marriedName) result.marriedname = person.marriedName;
-
-    if (person.deceased) result.deceased = person.deceased;
-
-    if (person.birthDate || person.birthPlace) {
-      result.birth = {};
-
-      if (person.birthDate) result.birth.date = person.birthDate;
-      if (person.birthPlace) result.birth.place = person.birthPlace;
-    }
-
-    if (person.deathDate || person.deathPlace) {
-      result.death = {};
-
-      if (person.deathDate) result.death.date = person.deathDate;
-      if (person.deathPlace) result.death.place = person.deathPlace;
-    }
-
-    return personSchema.parse(result);
   }
 
   export function mapFamily(partnership): Family {
