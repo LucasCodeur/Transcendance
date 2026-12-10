@@ -70,14 +70,14 @@
 <Card.Root class="mt-4">
 	<Card.Header>
 
-	{#if orgas.length === 1 }
+	{#if orgas.length === 0 }
 		<p class="text-red-600">Following option is not availaible: you have no organization in which you have permission to create a tree!</p>
 	{/if}
 
 	<Field.Label for="existingOrganization">
 		<Field.Field orientation="horizontal">
 			<Field.Content>
-				{#if orgas.length === 1 }
+				{#if orgas.length === 0 }
 				<Field.Title class="opacity-25">Existing Organization</Field.Title>
 				<Field.Description class="opacity-25">to import tree in an existing org</Field.Description>
 				{:else}
@@ -85,7 +85,7 @@
 				<Field.Description>to import tree in an existing org</Field.Description>
 				{/if}
 			</Field.Content>
-		{#if orgas.length === 1 }
+		{#if orgas.length === 0 }
 			<RadioGroup.Item disabled value="existing" id="existingOrganization" />
 		{:else}
 			<RadioGroup.Item  value="existing" id="existingOrganization" />
