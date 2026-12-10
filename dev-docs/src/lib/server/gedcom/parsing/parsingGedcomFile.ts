@@ -11,8 +11,14 @@ import { db } from "#prisma";
 import type { Person, Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode, GedcomError } from "@domorium/validator";
 import type { ImportResult } from "#lib/../routes/import/+page.server.ts";
+import type { ImportGed } from "#lib/schemas/import.js";
+import type { LocalsUser } from "#lib/localsUser.js";
+import { getOrgaIdFrom, getUserStatusInOrga, tryCreateNewOrga, tryCreateTree } from "#lib/server/db/organizations.ts";
+import type { PostgresClient } from "@prisma/orm-postgres/runtime";
+import type { Contract } from "#prisma/contract.d.ts";
 
-export async function importGedcomFile(gedcomFile: FormDataEntryValue | null) {
+export async function importGedcomFile(caller: LocalsUser, parsed: ImportGed) {
+  const gedcomFile: FormDataEntryValue | null = parsed.file
   const fileName = gedcomFile.name;
 
   const gedcomString: string | null = await gedcomFile.text();
@@ -36,7 +42,9 @@ export async function importGedcomFile(gedcomFile: FormDataEntryValue | null) {
       };
     } else {
       const res: ImportResult = parseAST(
+		caller,
         document.getNodes(),
+		parsed,
         fileName.split(".")[0],
       );
       if (!res.success) return res;
@@ -44,7 +52,7 @@ export async function importGedcomFile(gedcomFile: FormDataEntryValue | null) {
   }
 }
 
-async function parseAST(nodes: ASTNode[], fileName: string) {
+async function parseAST(caller: LocalsUser, nodes: ASTNode[], parsed: ImportGed, fileName: string) {
   let res;
   let i = 0;
   let max = nodes.length;
@@ -78,9 +86,33 @@ async function parseAST(nodes: ASTNode[], fileName: string) {
   let treeId = "";
 
   await db.transaction(async (tx) => {
+	let orgaId = null;
+	if (parsed.orgaOption === "new") {
+		// caller want to create a new organization
+		const respOrga = await tryCreateNewOrga(tx, caller.id, parsed.orgaName);
+		if (respOrga.status === false) {
+			throw new Error(respOrga.message);
+		}
+
+		// try create tree in new orga
+		const respTree = await tryCreateTree(tx, caller.id, parsed.orgaName, parsed.treeName);
+		if (respTree.status === false) {
+			throw new Error (respTree.message);
+		}
+		orgaId = respOrga.data.id;
+	}
+	else {
+		const resp = await tryCreateTree(tx, caller.id, parsed.orgaName, parsed.treeName);
+		if (resp.status === false) {
+			throw new Error(resp.message);
+		}
+		orgaId = resp.data.id;
+	}
     let genea = tx.orm.genealogy;
+
     const tree = await genea.Tree.create({
       name: name,
+	  organizationId: orgaId,
     });
 
     res = await geneaDB.addToDB(genea, persons, families, tree.id);
