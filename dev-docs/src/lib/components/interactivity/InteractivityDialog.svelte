@@ -1,5 +1,6 @@
 <script lang="ts" module>
 	import type { Person, Family } from '#lib/schemas/gedcom/gedcomSchemas.ts';
+	import { page } from '$app/state';
 
 	export type InteractivityTarget = { type: 'person'; person: Person } | { type: 'family'; family: Family };
 </script>
@@ -30,10 +31,10 @@
 
 	const fullscreenHref = $derived.by(() => {
 		if (target?.type === 'person' && target.person.id) {
-			return `/tree/interactivity/person/${encodeURIComponent(target.person.id)}`;
+			return `${page.url}/interactivity/person/${encodeURIComponent(target.person.id)}`;
 		}
 		if (target?.type === 'family' && target.family.id) {
-			return `/tree/interactivity/family/${encodeURIComponent(target.family.id)}`;
+			return `${page.url}/interactivity/family/${encodeURIComponent(target.family.id)}`;
 		}
 		return null;
 	});
