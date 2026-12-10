@@ -1,11 +1,14 @@
-<script lang="ts">
-	import { page } from '$app/state';
+<script lang="ts" module>
 	import type { Person, Family } from '#lib/schemas/gedcom/gedcomSchemas.ts';
+
 	export type InteractivityTarget = { type: 'person'; person: Person } | { type: 'family'; family: Family };
+</script>
+
+<script lang="ts">
 	import { Maximize2 } from '@lucide/svelte';
 	import * as Dialog from '#lib/components/ui/dialog';
 	import { Button } from '#lib/components/ui/button';
-	import PersonInteractivity from './PersonInteractivity.svelte';
+	import PersonInteractivity, { toPersonData } from './PersonInteractivity.svelte';
 	import FamilyInteractivity from './FamilyInteractivity.svelte';
 
 	type Props = {
@@ -16,28 +19,38 @@
 	let { target, onclose }: Props = $props();
 
 	const title = $derived.by(() => {
-		if (target?.type === 'person') return target.person.fullname ?? 'Personne';
-		if (target?.type === 'family') return 'Famille';
+		if (target?.type === 'person') {
+			const person = toPersonData(target.person);
+			const name = person.fullName ?? [person.givenName, person.surName].filter(Boolean).join(' ');
+			return name || 'Person';
+		}
+		if (target?.type === 'family') return 'Family';
 		return '';
 	});
 
 	const fullscreenHref = $derived.by(() => {
 		if (target?.type === 'person' && target.person.id) {
-			return `${page.url.pathname.replace(/\/$/, '')}/interactivity/person/${encodeURIComponent(target.person.id)}`;
+			return `/tree/interactivity/person/${encodeURIComponent(target.person.id)}`;
 		}
 		if (target?.type === 'family' && target.family.id) {
-			return `${page.url.pathname.replace(/\/$/, '')}/interactivity/family/${encodeURIComponent(target.family.id)}`;
+			return `/tree/interactivity/family/${encodeURIComponent(target.family.id)}`;
 		}
 		return null;
 	});
 </script>
 
 <Dialog.Root open={target !== null} onOpenChange={(open) => { if (!open) onclose(); }}>
-	<Dialog.Content class="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-		<Dialog.Header class="flex-row items-center gap-2 pr-8">
-			<Dialog.Title class="flex-1">{title}</Dialog.Title>
+	<Dialog.Content showCloseButton={false} class="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+		<Dialog.Header class="flex-row items-center justify-between gap-2">
+			<Dialog.Title class="truncate text-lg font-semibold">{title}</Dialog.Title>
 			{#if fullscreenHref}
-				<Button href={fullscreenHref} variant="ghost" size="icon" aria-label="Ouvrir en plein écran">
+				<Button
+					href={fullscreenHref}
+					variant="ghost"
+					size="icon"
+					class="-me-2 shrink-0"
+					aria-label="Open full screen"
+				>
 					<Maximize2 />
 				</Button>
 			{/if}

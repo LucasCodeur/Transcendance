@@ -59,7 +59,7 @@
 		return {
 			marriageDate: toDateInput(family.marriageDate),
 			marriagePlace: family.marriagePlace ?? '',
-			divorced: Boolean(family.divorceDate !== undefined),
+			divorced: Boolean(family.divorceDate != null || family.divorcePlace != null),
 			divorceDate: toDateInput(family.divorceDate),
 			divorcePlace: family.divorcePlace ?? ''
 		};
