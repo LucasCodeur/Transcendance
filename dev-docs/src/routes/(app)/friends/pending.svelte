@@ -26,9 +26,9 @@
 		</Card.Content>
 	{/if}
 
-	{#each pending as pending_i}
-		<Card.Content class="flex flex-col gap-4">
-			<ul class="flex flex-col divide-y">
+	<Card.Content class="flex flex-col gap-4">
+		<ul class="flex flex-col divide-y">
+			{#each pending as pending_i}
 				<li class="flex flex-wrap items-center gap-3 py-3">
 					<Button variant={'outline'} class="flex-1 font-medium">{pending_i}</Button>
 					<QuestionMark />
@@ -59,7 +59,7 @@
 						</Button>
 					</form>
 				</li>
-			</ul>
-		</Card.Content>
-	{/each}
+			{/each}
+		</ul>
+	</Card.Content>
 </Card.Root>
