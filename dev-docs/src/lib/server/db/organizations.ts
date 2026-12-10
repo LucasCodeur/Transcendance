@@ -1,7 +1,7 @@
 import { db, type Tx } from "#prisma/db"
 import type { Role } from "#lib/schemas/orga.ts";
-import type { Contract, Models } from '#prisma/contract.d.ts';
 import type { PostgresClient } from "@prisma/orm-postgres/runtime";
+import type { Contract, Models } from '#prisma/contract.d.ts';
 
 // status at false -> failure
 // status at true -> success
