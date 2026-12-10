@@ -398,7 +398,7 @@ export namespace geneaDB {
     const person = await genea.Person.where({
       id: personId,
     }).first();
-    if (person === null) return;
+    if (person === null) return null;
 
     const personMapped: Person = mapPerson(person);
 
