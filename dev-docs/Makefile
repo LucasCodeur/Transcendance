@@ -11,6 +11,21 @@ all:
 	@echo '	make stop: will stop the development server'
 	@echo '	make down: stop_db + stop'
 	@echo '	make rm_db: will remove the db directory (erase all database data)'
+	@echo ' make update_db: will update db (erase all database data)'
+
+wait_db:
+	@until docker exec postgres pg_isready --host=127.0.0.1 --username=postgres --quiet; do \
+		echo 'waiting for postgres...'; \
+		sleep 2; \
+	done
+
+update_db:
+	$(MAKE) stop_db
+	$(MAKE) rm_db
+	$(MAKE) start_db
+	$(MAKE) wait_db
+	npx prisma contract emit
+	npx prisma db init
 
 install:
 	npm install
