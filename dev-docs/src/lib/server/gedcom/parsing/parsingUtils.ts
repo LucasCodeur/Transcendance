@@ -8,9 +8,12 @@ import type { Address, Event } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 // 2 STAE Île-de-France
 // 2 POST 75019
 // 2 CTRY France
-export function parseAddress(nodes: ASTNode[], textAddress: string): Address {
+export function parseAddress(
+  nodes: ASTNode[],
+  textAddress: string | null,
+): Address {
   const address: Address = {
-    address: textAddress,
+    value: textAddress,
     city: "",
     state: "",
     postalCode: "",
@@ -40,12 +43,16 @@ export function parseAddress(nodes: ASTNode[], textAddress: string): Address {
   return address;
 }
 
-export function parseEvent(nodes: ASTNode[]) {
-  const event: Event = {};
+export function parseEvent(nodes: ASTNode[], value: string | null) {
+  const event: Event = {
+    value: value,
+  };
 
   for (const node of nodes) {
     const tag = node.tokens?.TAG?.value;
-    const value = node.tokens?.VALUE?.value;
+    let value;
+    if (node.tokens.VALUE) value = node.tokens.VALUE.value;
+    else value = null;
 
     if (!value) continue;
 
@@ -54,7 +61,7 @@ export function parseEvent(nodes: ASTNode[]) {
     } else if (tag === "PLAC") {
       event.place = value;
     } else if (tag === "ADDR") {
-      event.address = value;
+      event.address = parseAddress(node.children, value);
     }
   }
 

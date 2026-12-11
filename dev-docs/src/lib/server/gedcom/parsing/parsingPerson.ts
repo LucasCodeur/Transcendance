@@ -53,7 +53,9 @@ export function parseIndividual(
  */
 function parsePerson(nodes: ASTNode[], person: Person) {
   for (let node of nodes) {
-    let value = node.tokens?.VALUE?.value;
+    let value;
+    if (node.tokens.VALUE) value = node.tokens.VALUE.value;
+    else value = null;
     let tag = node.tokens?.TAG?.value;
 
     switch (tag) {
@@ -61,16 +63,32 @@ function parsePerson(nodes: ASTNode[], person: Person) {
         parseName(node, person);
         break;
       case "SEX":
-        person.gender = value;
+        if (value === undefined) person.gender = null;
+        else {
+          if (value === "M") person.gender = "M";
+          else person.gender = "F";
+        }
         break;
       case "BIRT":
-        person.birth = parseEvent(node.children);
+        person.birth = parseEvent(node.children, value);
         break;
       case "DEAT":
-        person.death = parseEvent(node.children);
+        person.death = parseEvent(node.children, value);
         break;
       case "BURI":
-        person.burial = parseEvent(node.children);
+        person.burial = parseEvent(node.children, value);
+        break;
+      case "OCCU":
+        person.occupations.push(parseEvent(node.children, value));
+        break;
+      case "EDUC":
+        person.educations.push(parseEvent(node.children, value));
+        break;
+      case "RELI":
+        person.educations.push(parseEvent(node.children, value));
+        break;
+      case "NATI":
+        person.educations.push(parseEvent(node.children, value));
         break;
       case "FAMS":
         if (node.tokens?.XREF?.value) {

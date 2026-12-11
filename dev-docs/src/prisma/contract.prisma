@@ -1,14 +1,15 @@
 // use prisma-8 namespace genealogy
 
 namespace genealogy {
+
 // Family tree belonging to an organization
-model Tree {
-  id               String   @id @default(cuid(2))
-  name             String
-  persons          Person[]
-  organizationId   String
-  organization     Organization @relation(fields: [organizationId], references: [id])
-}
+  model Tree {
+    id               String   @id @default(cuid(2))
+    name             String
+    persons          Person[]
+    organizationId   String
+    organization     Organization @relation(fields: [organizationId], references: [id])
+  }
 
   // Individual in a family tree
   model Person {
@@ -28,38 +29,13 @@ model Tree {
     maidenName    String?
     marriedName   String?
 
-    birthDateId	  String? @unique
-    birthDate	  Date?	@relation(fields: [birthDateId], references: [id])
-    birthPlace	  String?
-
     deceased      Boolean?
 
-    deathDateId	  String? @unique
-    deathDate	  Date? @relation(fields: [deathDateId], references: [id])
-    deathPlace    String?
+    events	  Event[]
 
-    burialDateId  String? @unique
-    burialDate	  Date? @relation(fields: [burialDateId], references: [id])
-
-    occupation	String?
-
-    occuDateId	String? @unique
-    occuDate	Date? @relation(fields: [occuDateId], references: [id])
-    occuDeath	String?
-
-    residenceId	String?	 @unique
-    residence	Address? @relation(fields: [residenceId], references: [id])
-    // resiDate	String?
-    // resiPlace	String?
-    // resiAddress	String?
-    // resiCity	String?
-    // resiPost	String?
-    // resiCountry	String?
-
-    medias        Media[]?
-
-    partnerLinks  PartnerLink[]?
-    childLinks    ChildLink[]?
+    medias        Media[]
+    partnerLinks  PartnerLink[]
+    childLinks    ChildLink[]
   }
 
   // Partnership between individuals, including type and start/end dates
@@ -68,13 +44,7 @@ model Tree {
     treeId          String
     gedcomId        String?
 
-    marriageDateId	String? @unique
-    marriageDate	Date? @relation(fields: [marriageDateId], references: [id])
-    marriagePlace	String?
-
-    divorceDateId	String? @unique
-    divorceDate	      	Date? @relation(fields: [divorceDateId], references: [id])
-    divorcePlace	String?
+    events	    Event[]
 
     partnerLinks    PartnerLink[]
     childLinks      ChildLink[]
@@ -146,6 +116,8 @@ model Tree {
     
     calendar	String?
     phrase	String?
+
+    event	Event?
   }
 
   model Address {
@@ -156,6 +128,8 @@ model Tree {
     state	String?
     post	String?
     country	String?
+
+    event	Event?
   }
 
   model Repository {
@@ -172,6 +146,51 @@ model Tree {
     sourceId	String
     source	Source	@relation(fields: [sourceId], references: [id])
   }
+
+  enum EventType {
+    BIRT
+    DEAT
+    BURI
+
+    // Individual attributes
+    OCCU
+    EDUC
+    RESI
+    RELI
+    NATI
+
+    // Family events
+    MARR
+    DIV
+    // Generic event
+    EVEN
+  }
+
+  model Event {
+    id            String @id @default(cuid(2))
+
+    type          EventType
+    customType    String?
+    value         String?
+
+    dateId        String? @unique
+    date          Date? @relation(fields: [dateId], references: [id])
+
+    place         String?
+
+    addressId     String? @unique
+    address       Address? @relation(fields: [addressId], references: [id])
+
+    personId      String?
+    person        Person? @relation(fields: [personId], references: [id])
+
+    partnershipId String?
+    partnership   Partnership? @relation(fields: [partnershipId], references: [id])
+
+    sourceCitations SourceCitation[]
+
+    notes         String[]
+}
 }
 
 // Family group chat or direct conversation

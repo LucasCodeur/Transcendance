@@ -3,6 +3,7 @@ import { parseIndividual } from "#lib/server/gedcom/parsing/parsingPerson.ts";
 import { parseRepository } from "#lib/server/gedcom/parsing/parsingRepository.ts";
 import { parseFamily } from "#lib/server/gedcom/parsing/parsingFamily.ts";
 import { geneaDB } from "#lib/server/db/gedcom.ts";
+import { addDB } from "#lib/server/db/gedcom/addToDb.ts";
 import { db } from "#prisma";
 
 import type {
@@ -77,19 +78,16 @@ async function parseAST(
     let tag = nodes[i].tokens.TAG?.value;
     let value = nodes[i].tokens.VALUE?.value;
     switch (tag) {
-      default: // following line is strange no ? can 'res' be null ? why not just 'res && ...' (jules)
-        if (res != undefined && !res.success) return res;
-        break;
       // case "SUBM":
       //   console.log("SUBM CASE tag : ", tag, " VALUE: ", value);
       //   res = await parseSubmitter(nodes[i]);
       // treeId = res.data;
       // break;
       case "INDI":
-        res = await parseIndividual(nodes[i], persons);
+        res = await parseIndividual(nodes[i], persons); // WARN: Have to put await
         break;
       case "FAM":
-        res = await parseFamily(nodes[i], families, value);
+        res = await parseFamily(nodes[i], families);
         break;
       case "REPO":
         res = await parseRepository(nodes[i], repositories);
@@ -104,15 +102,12 @@ async function parseAST(
   let treeId = "";
 
   await db.transaction(async (tx) => {
-    console.log("begin of transaction");
     if (parsed.orgaOption === "new") {
-      console.log("before try createNewOrga");
       const respOrga = await tryCreateNewOrga(tx, caller.id, parsed.orgaName);
       if (respOrga.status === false) {
         throw new ImportGedErrors({ orgaName: respOrga.message });
       }
 
-      console.log("before try create tree");
       const respTree = await tryCreateTree(
         tx,
         caller.id,
@@ -122,11 +117,9 @@ async function parseAST(
       if (respTree.status === false || !respTree.data) {
         throw new ImportGedErrors({ newTreeName: respTree.message });
       }
-      console.log("after try create tree");
       treeId = respTree.data.id;
     } else {
       // parsed.orgaOption === "existing"
-      console.log("before try create tree (no creation of orga");
       const resp = await tryCreateTree(
         tx,
         caller.id,
@@ -140,9 +133,7 @@ async function parseAST(
     }
     let genea = tx.orm.genealogy;
 
-    console.log("before geneaDB.addToDB");
-    res = await geneaDB.addToDB(genea, persons, families, treeId);
-    console.log("after geneaDB.addToDB");
+    res = await addDB.all(genea, persons, families, treeId);
     if (res && !res.success) return res;
   });
 

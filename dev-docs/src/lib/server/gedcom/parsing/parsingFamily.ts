@@ -7,11 +7,7 @@ import type { ASTNode } from "@domorium/validator";
 
 let genea = db.orm.genealogy;
 
-export async function parseFamily(
-  node: ASTNode,
-  families: Family[],
-  gedcomId: string,
-) {
+export async function parseFamily(node: ASTNode, families: Family[]) {
   let nodes: ASTNode[] = node.children;
 
   const family: Family = {

@@ -3,11 +3,11 @@ import * as z from "zod";
 const optionalText = z.string().trim().max(200);
 
 const addressSchema = z.object({
-  value: optionalText,
-  city: optionalText,
-  state: optionalText,
-  postalCode: optionalText,
-  country: optionalText,
+  value: optionalText.nullish(),
+  city: optionalText.nullish(),
+  state: optionalText.nullish(),
+  postalCode: optionalText.nullish(),
+  country: optionalText.nullish(),
 });
 
 export type Address = z.infer<typeof addressSchema>;
@@ -31,7 +31,7 @@ export const geneaDateSchema = z.object({
       "PHRASE",
     ])
     .default("EXACT")
-    .optional(),
+    .nullish(),
 
   calendar: z.enum(["GREGORIAN"]),
 
@@ -55,50 +55,51 @@ const sourceReferenceSchema = z.object({
 });
 
 const eventSchema = z.object({
-  date: geneaDateSchema.optional(),
-  place: optionalText.optional(),
-  address: addressSchema.optional(),
+  value: optionalText.nullish(),
+  date: geneaDateSchema.nullish(),
+  place: optionalText.nullish(),
+  address: addressSchema.nullish(),
 
-  note: optionalText.optional(),
-  sourceIds: z.array(z.string()).default([]).optional(),
+  note: optionalText.nullish(),
+  sourceIds: z.array(z.string()).default([]).nullish(),
 });
 
 export type Event = z.infer<typeof eventSchema>;
 
 export const personSchema = z.object({
-  gender: z.enum(["M", "F", "U"]).nullish(),
+  gender: z.enum(["M", "F"]).nullish(),
 
-  fullname: optionalText.optional(),
-  givenname: optionalText.optional(),
-  surname: optionalText.optional(),
-  nickname: optionalText.optional(),
-  marriedname: optionalText.optional(),
+  fullname: optionalText.nullish(),
+  givenname: optionalText.nullish(),
+  surname: optionalText.nullish(),
+  nickname: optionalText.nullish(),
+  marriedname: optionalText.nullish(),
 
-  birth: eventSchema.optional(),
-  death: eventSchema.optional(),
-  burial: eventSchema.optional(),
+  birth: eventSchema.nullish(),
+  death: eventSchema.nullish(),
+  burial: eventSchema.nullish(),
 
-  occupations: z.array(optionalText).default([]),
-  education: z.array(optionalText).default([]),
-  nationality: optionalText.optional(),
-  religion: optionalText.optional(),
-  deceased: z.boolean().optional(),
+  occupations: z.array(eventSchema).default([]),
+  educations: z.array(eventSchema).default([]),
+  nationalities: z.array(eventSchema).default([]),
+  religions: z.array(eventSchema).default([]),
+  deceased: z.boolean().nullish(),
 
-  id: z.string().min(1).optional(),
-  gedcomId: z.string().min(1).optional(),
+  id: z.string().min(1).nullish(),
+  gedcomId: z.string().min(1).nullish(),
 
-  familyAsSpouseIds: z.array(z.string()).default([]).optional(),
-  familyAsChildIds: z.array(z.string()).default([]).optional(),
+  familyAsSpouseIds: z.array(z.string()).default([]).nullish(),
+  familyAsChildIds: z.array(z.string()).default([]).nullish(),
 
-  notes: z.array(optionalText).default([]).optional(),
-  sources: z.array(sourceReferenceSchema).default([]).optional(),
-  objectIds: z.array(z.string()).default([]).optional(),
+  notes: z.array(optionalText).default([]).nullish(),
+  sources: z.array(sourceReferenceSchema).default([]).nullish(),
+  objectIds: z.array(z.string()).default([]).nullish(),
 });
 
 export type Person = z.infer<typeof personSchema>;
 
 export const familySchema = z.object({
-  id: z.string().optional(),
+  id: z.string().nullish(),
 
   gedcomId: z.string().nullish(),
 
