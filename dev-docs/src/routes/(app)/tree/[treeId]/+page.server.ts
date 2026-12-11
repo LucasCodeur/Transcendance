@@ -1,7 +1,7 @@
 import { redirect } from "@sveltejs/kit";
 import { db } from "#lib/server/db/client.ts";
 import type { Tree } from "#lib/server/tree/types.ts";
-import { geneaDB } from "#lib/server/db/gedcom.ts";
+import { geneaDB } from "#lib/server/db/gedcom/gedcom.ts";
 
 export async function load({ locals, params, url }) {
   if (!locals.user)

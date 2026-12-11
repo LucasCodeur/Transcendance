@@ -2,7 +2,7 @@ import { GedcomDocument } from "@domorium/validator";
 import { parseIndividual } from "#lib/server/gedcom/parsing/parsingPerson.ts";
 import { parseRepository } from "#lib/server/gedcom/parsing/parsingRepository.ts";
 import { parseFamily } from "#lib/server/gedcom/parsing/parsingFamily.ts";
-import { geneaDB } from "#lib/server/db/gedcom.ts";
+import { geneaDB } from "#lib/server/db/gedcom/gedcom.ts";
 import { addDB } from "#lib/server/db/gedcom/addToDb.ts";
 import { db } from "#prisma";
 

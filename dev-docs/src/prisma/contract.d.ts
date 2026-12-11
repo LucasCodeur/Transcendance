@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'10d7b15c0fbfe8788460b61e1bb90c94744fce1b89df2e4135a1e581dee379cd'>;
+  StorageHashBase<'54524f13a10110476441dd688b29d702177951c214580962827e9889ff75b405'>;
 export type ExecutionHash =
-  ExecutionHashBase<'0119707118afb5c2f468389216f19aae7da8e7407ff1a0a8a0b6dfd5be50d3bf'>;
+  ExecutionHashBase<'dd4f15ecbddea48cd29bab4ef8afa8799d742816a1eb317afe6f291a7ca95323'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -261,6 +261,29 @@ export type FieldOutputTypes = {
       readonly startMonth: CodecTypes['pg/int4@1']['output'] | null;
       readonly startYear: CodecTypes['pg/int4@1']['output'] | null;
     };
+    readonly Event: {
+      readonly addressId: CodecTypes['pg/text@1']['output'] | null;
+      readonly customType: CodecTypes['pg/text@1']['output'] | null;
+      readonly dateId: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly notes: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+      readonly partnershipId: CodecTypes['pg/text@1']['output'] | null;
+      readonly personId: CodecTypes['pg/text@1']['output'] | null;
+      readonly place: CodecTypes['pg/text@1']['output'] | null;
+      readonly type:
+        | 'BIRT'
+        | 'DEAT'
+        | 'BURI'
+        | 'OCCU'
+        | 'EDUC'
+        | 'RESI'
+        | 'RELI'
+        | 'NATI'
+        | 'MARR'
+        | 'DIV'
+        | 'EVEN';
+      readonly value: CodecTypes['pg/text@1']['output'] | null;
+    };
     readonly Media: {
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly personId: CodecTypes['pg/text@1']['output'];
@@ -273,20 +296,11 @@ export type FieldOutputTypes = {
       readonly type: CodecTypes['pg/text@1']['output'] | null;
     };
     readonly Partnership: {
-      readonly divorceDateId: CodecTypes['pg/text@1']['output'] | null;
-      readonly divorcePlace: CodecTypes['pg/text@1']['output'] | null;
       readonly gedcomId: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
-      readonly marriageDateId: CodecTypes['pg/text@1']['output'] | null;
-      readonly marriagePlace: CodecTypes['pg/text@1']['output'] | null;
       readonly treeId: CodecTypes['pg/text@1']['output'];
     };
     readonly Person: {
-      readonly birthDateId: CodecTypes['pg/text@1']['output'] | null;
-      readonly birthPlace: CodecTypes['pg/text@1']['output'] | null;
-      readonly burialDateId: CodecTypes['pg/text@1']['output'] | null;
-      readonly deathDateId: CodecTypes['pg/text@1']['output'] | null;
-      readonly deathPlace: CodecTypes['pg/text@1']['output'] | null;
       readonly deceased: CodecTypes['pg/bool@1']['output'] | null;
       readonly fullName: CodecTypes['pg/text@1']['output'] | null;
       readonly gedcomId: CodecTypes['pg/text@1']['output'] | null;
@@ -296,10 +310,6 @@ export type FieldOutputTypes = {
       readonly maidenName: CodecTypes['pg/text@1']['output'] | null;
       readonly marriedName: CodecTypes['pg/text@1']['output'] | null;
       readonly nickName: CodecTypes['pg/text@1']['output'] | null;
-      readonly occuDateId: CodecTypes['pg/text@1']['output'] | null;
-      readonly occuDeath: CodecTypes['pg/text@1']['output'] | null;
-      readonly occupation: CodecTypes['pg/text@1']['output'] | null;
-      readonly residenceId: CodecTypes['pg/text@1']['output'] | null;
       readonly surName: CodecTypes['pg/text@1']['output'] | null;
       readonly treeId: CodecTypes['pg/text@1']['output'];
     };
@@ -427,6 +437,29 @@ export type FieldInputTypes = {
       readonly startMonth: CodecTypes['pg/int4@1']['input'] | null;
       readonly startYear: CodecTypes['pg/int4@1']['input'] | null;
     };
+    readonly Event: {
+      readonly addressId: CodecTypes['pg/text@1']['input'] | null;
+      readonly customType: CodecTypes['pg/text@1']['input'] | null;
+      readonly dateId: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly notes: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
+      readonly partnershipId: CodecTypes['pg/text@1']['input'] | null;
+      readonly personId: CodecTypes['pg/text@1']['input'] | null;
+      readonly place: CodecTypes['pg/text@1']['input'] | null;
+      readonly type:
+        | 'BIRT'
+        | 'DEAT'
+        | 'BURI'
+        | 'OCCU'
+        | 'EDUC'
+        | 'RESI'
+        | 'RELI'
+        | 'NATI'
+        | 'MARR'
+        | 'DIV'
+        | 'EVEN';
+      readonly value: CodecTypes['pg/text@1']['input'] | null;
+    };
     readonly Media: {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly personId: CodecTypes['pg/text@1']['input'];
@@ -439,20 +472,11 @@ export type FieldInputTypes = {
       readonly type: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly Partnership: {
-      readonly divorceDateId: CodecTypes['pg/text@1']['input'] | null;
-      readonly divorcePlace: CodecTypes['pg/text@1']['input'] | null;
       readonly gedcomId: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
-      readonly marriageDateId: CodecTypes['pg/text@1']['input'] | null;
-      readonly marriagePlace: CodecTypes['pg/text@1']['input'] | null;
       readonly treeId: CodecTypes['pg/text@1']['input'];
     };
     readonly Person: {
-      readonly birthDateId: CodecTypes['pg/text@1']['input'] | null;
-      readonly birthPlace: CodecTypes['pg/text@1']['input'] | null;
-      readonly burialDateId: CodecTypes['pg/text@1']['input'] | null;
-      readonly deathDateId: CodecTypes['pg/text@1']['input'] | null;
-      readonly deathPlace: CodecTypes['pg/text@1']['input'] | null;
       readonly deceased: CodecTypes['pg/bool@1']['input'] | null;
       readonly fullName: CodecTypes['pg/text@1']['input'] | null;
       readonly gedcomId: CodecTypes['pg/text@1']['input'] | null;
@@ -462,10 +486,6 @@ export type FieldInputTypes = {
       readonly maidenName: CodecTypes['pg/text@1']['input'] | null;
       readonly marriedName: CodecTypes['pg/text@1']['input'] | null;
       readonly nickName: CodecTypes['pg/text@1']['input'] | null;
-      readonly occuDateId: CodecTypes['pg/text@1']['input'] | null;
-      readonly occuDeath: CodecTypes['pg/text@1']['input'] | null;
-      readonly occupation: CodecTypes['pg/text@1']['input'] | null;
-      readonly residenceId: CodecTypes['pg/text@1']['input'] | null;
       readonly surName: CodecTypes['pg/text@1']['input'] | null;
       readonly treeId: CodecTypes['pg/text@1']['input'];
     };
@@ -593,6 +613,29 @@ export type StorageColumnTypes = {
       readonly startMonth: CodecTypes['pg/int4@1']['output'] | null;
       readonly startYear: CodecTypes['pg/int4@1']['output'] | null;
     };
+    readonly Event: {
+      readonly addressId: CodecTypes['pg/text@1']['output'] | null;
+      readonly customType: CodecTypes['pg/text@1']['output'] | null;
+      readonly dateId: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly notes: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+      readonly partnershipId: CodecTypes['pg/text@1']['output'] | null;
+      readonly personId: CodecTypes['pg/text@1']['output'] | null;
+      readonly place: CodecTypes['pg/text@1']['output'] | null;
+      readonly type:
+        | 'BIRT'
+        | 'DEAT'
+        | 'BURI'
+        | 'OCCU'
+        | 'EDUC'
+        | 'RESI'
+        | 'RELI'
+        | 'NATI'
+        | 'MARR'
+        | 'DIV'
+        | 'EVEN';
+      readonly value: CodecTypes['pg/text@1']['output'] | null;
+    };
     readonly Media: {
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly personId: CodecTypes['pg/text@1']['output'];
@@ -605,20 +648,11 @@ export type StorageColumnTypes = {
       readonly type: CodecTypes['pg/text@1']['output'] | null;
     };
     readonly Partnership: {
-      readonly divorceDateId: CodecTypes['pg/text@1']['output'] | null;
-      readonly divorcePlace: CodecTypes['pg/text@1']['output'] | null;
       readonly gedcomId: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
-      readonly marriageDateId: CodecTypes['pg/text@1']['output'] | null;
-      readonly marriagePlace: CodecTypes['pg/text@1']['output'] | null;
       readonly treeId: CodecTypes['pg/text@1']['output'];
     };
     readonly Person: {
-      readonly birthDateId: CodecTypes['pg/text@1']['output'] | null;
-      readonly birthPlace: CodecTypes['pg/text@1']['output'] | null;
-      readonly burialDateId: CodecTypes['pg/text@1']['output'] | null;
-      readonly deathDateId: CodecTypes['pg/text@1']['output'] | null;
-      readonly deathPlace: CodecTypes['pg/text@1']['output'] | null;
       readonly deceased: CodecTypes['pg/bool@1']['output'] | null;
       readonly fullName: CodecTypes['pg/text@1']['output'] | null;
       readonly gedcomId: CodecTypes['pg/text@1']['output'] | null;
@@ -628,10 +662,6 @@ export type StorageColumnTypes = {
       readonly maidenName: CodecTypes['pg/text@1']['output'] | null;
       readonly marriedName: CodecTypes['pg/text@1']['output'] | null;
       readonly nickName: CodecTypes['pg/text@1']['output'] | null;
-      readonly occuDateId: CodecTypes['pg/text@1']['output'] | null;
-      readonly occuDeath: CodecTypes['pg/text@1']['output'] | null;
-      readonly occupation: CodecTypes['pg/text@1']['output'] | null;
-      readonly residenceId: CodecTypes['pg/text@1']['output'] | null;
       readonly surName: CodecTypes['pg/text@1']['output'] | null;
       readonly treeId: CodecTypes['pg/text@1']['output'];
     };
@@ -759,6 +789,29 @@ export type StorageColumnInputTypes = {
       readonly startMonth: CodecTypes['pg/int4@1']['input'] | null;
       readonly startYear: CodecTypes['pg/int4@1']['input'] | null;
     };
+    readonly Event: {
+      readonly addressId: CodecTypes['pg/text@1']['input'] | null;
+      readonly customType: CodecTypes['pg/text@1']['input'] | null;
+      readonly dateId: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly notes: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
+      readonly partnershipId: CodecTypes['pg/text@1']['input'] | null;
+      readonly personId: CodecTypes['pg/text@1']['input'] | null;
+      readonly place: CodecTypes['pg/text@1']['input'] | null;
+      readonly type:
+        | 'BIRT'
+        | 'DEAT'
+        | 'BURI'
+        | 'OCCU'
+        | 'EDUC'
+        | 'RESI'
+        | 'RELI'
+        | 'NATI'
+        | 'MARR'
+        | 'DIV'
+        | 'EVEN';
+      readonly value: CodecTypes['pg/text@1']['input'] | null;
+    };
     readonly Media: {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly personId: CodecTypes['pg/text@1']['input'];
@@ -771,20 +824,11 @@ export type StorageColumnInputTypes = {
       readonly type: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly Partnership: {
-      readonly divorceDateId: CodecTypes['pg/text@1']['input'] | null;
-      readonly divorcePlace: CodecTypes['pg/text@1']['input'] | null;
       readonly gedcomId: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
-      readonly marriageDateId: CodecTypes['pg/text@1']['input'] | null;
-      readonly marriagePlace: CodecTypes['pg/text@1']['input'] | null;
       readonly treeId: CodecTypes['pg/text@1']['input'];
     };
     readonly Person: {
-      readonly birthDateId: CodecTypes['pg/text@1']['input'] | null;
-      readonly birthPlace: CodecTypes['pg/text@1']['input'] | null;
-      readonly burialDateId: CodecTypes['pg/text@1']['input'] | null;
-      readonly deathDateId: CodecTypes['pg/text@1']['input'] | null;
-      readonly deathPlace: CodecTypes['pg/text@1']['input'] | null;
       readonly deceased: CodecTypes['pg/bool@1']['input'] | null;
       readonly fullName: CodecTypes['pg/text@1']['input'] | null;
       readonly gedcomId: CodecTypes['pg/text@1']['input'] | null;
@@ -794,10 +838,6 @@ export type StorageColumnInputTypes = {
       readonly maidenName: CodecTypes['pg/text@1']['input'] | null;
       readonly marriedName: CodecTypes['pg/text@1']['input'] | null;
       readonly nickName: CodecTypes['pg/text@1']['input'] | null;
-      readonly occuDateId: CodecTypes['pg/text@1']['input'] | null;
-      readonly occuDeath: CodecTypes['pg/text@1']['input'] | null;
-      readonly occupation: CodecTypes['pg/text@1']['input'] | null;
-      readonly residenceId: CodecTypes['pg/text@1']['input'] | null;
       readonly surName: CodecTypes['pg/text@1']['input'] | null;
       readonly treeId: CodecTypes['pg/text@1']['input'];
     };
@@ -905,7 +945,8 @@ export namespace Models {
     post: CodecTypes['pg/text@1']['output'] | null;
     state: CodecTypes['pg/text@1']['output'] | null;
     value: CodecTypes['pg/text@1']['output'] | null;
-    readonly [RelationKeys]?: never;
+    event: genealogy_Event | null;
+    readonly [RelationKeys]?: 'event';
   };
   export type genealogy_ChildLink = {
     id: CodecTypes['pg/text@1']['output'];
@@ -928,7 +969,36 @@ export namespace Models {
     startDay: CodecTypes['pg/int4@1']['output'] | null;
     startMonth: CodecTypes['pg/int4@1']['output'] | null;
     startYear: CodecTypes['pg/int4@1']['output'] | null;
-    readonly [RelationKeys]?: never;
+    event: genealogy_Event | null;
+    readonly [RelationKeys]?: 'event';
+  };
+  export type genealogy_Event = {
+    addressId: CodecTypes['pg/text@1']['output'] | null;
+    customType: CodecTypes['pg/text@1']['output'] | null;
+    dateId: CodecTypes['pg/text@1']['output'] | null;
+    id: CodecTypes['pg/text@1']['output'];
+    notes: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+    partnershipId: CodecTypes['pg/text@1']['output'] | null;
+    personId: CodecTypes['pg/text@1']['output'] | null;
+    place: CodecTypes['pg/text@1']['output'] | null;
+    type:
+      | 'BIRT'
+      | 'DEAT'
+      | 'BURI'
+      | 'OCCU'
+      | 'EDUC'
+      | 'RESI'
+      | 'RELI'
+      | 'NATI'
+      | 'MARR'
+      | 'DIV'
+      | 'EVEN';
+    value: CodecTypes['pg/text@1']['output'] | null;
+    address: genealogy_Address | null;
+    date: genealogy_Date | null;
+    partnership: genealogy_Partnership | null;
+    person: genealogy_Person | null;
+    readonly [RelationKeys]?: 'address' | 'date' | 'partnership' | 'person';
   };
   export type genealogy_Media = {
     id: CodecTypes['pg/text@1']['output'];
@@ -947,27 +1017,16 @@ export namespace Models {
     readonly [RelationKeys]?: 'partnerShip' | 'person';
   };
   export type genealogy_Partnership = {
-    divorceDateId: CodecTypes['pg/text@1']['output'] | null;
-    divorcePlace: CodecTypes['pg/text@1']['output'] | null;
     gedcomId: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/text@1']['output'];
-    marriageDateId: CodecTypes['pg/text@1']['output'] | null;
-    marriagePlace: CodecTypes['pg/text@1']['output'] | null;
     treeId: CodecTypes['pg/text@1']['output'];
     childLinks: genealogy_ChildLink[];
-    divorceDate: genealogy_Date | null;
-    marriageDate: genealogy_Date | null;
+    events: genealogy_Event[];
     partnerLinks: genealogy_PartnerLink[];
     sources: genealogy_Source[];
-    readonly [RelationKeys]?:
-      'childLinks' | 'divorceDate' | 'marriageDate' | 'partnerLinks' | 'sources';
+    readonly [RelationKeys]?: 'childLinks' | 'events' | 'partnerLinks' | 'sources';
   };
   export type genealogy_Person = {
-    birthDateId: CodecTypes['pg/text@1']['output'] | null;
-    birthPlace: CodecTypes['pg/text@1']['output'] | null;
-    burialDateId: CodecTypes['pg/text@1']['output'] | null;
-    deathDateId: CodecTypes['pg/text@1']['output'] | null;
-    deathPlace: CodecTypes['pg/text@1']['output'] | null;
     deceased: CodecTypes['pg/bool@1']['output'] | null;
     fullName: CodecTypes['pg/text@1']['output'] | null;
     gedcomId: CodecTypes['pg/text@1']['output'] | null;
@@ -977,31 +1036,14 @@ export namespace Models {
     maidenName: CodecTypes['pg/text@1']['output'] | null;
     marriedName: CodecTypes['pg/text@1']['output'] | null;
     nickName: CodecTypes['pg/text@1']['output'] | null;
-    occuDateId: CodecTypes['pg/text@1']['output'] | null;
-    occuDeath: CodecTypes['pg/text@1']['output'] | null;
-    occupation: CodecTypes['pg/text@1']['output'] | null;
-    residenceId: CodecTypes['pg/text@1']['output'] | null;
     surName: CodecTypes['pg/text@1']['output'] | null;
     treeId: CodecTypes['pg/text@1']['output'];
-    birthDate: genealogy_Date | null;
-    burialDate: genealogy_Date | null;
     childLinks: genealogy_ChildLink[];
-    deathDate: genealogy_Date | null;
+    events: genealogy_Event[];
     medias: genealogy_Media[];
-    occuDate: genealogy_Date | null;
     partnerLinks: genealogy_PartnerLink[];
-    residence: genealogy_Address | null;
     tree: genealogy_Tree;
-    readonly [RelationKeys]?:
-      | 'birthDate'
-      | 'burialDate'
-      | 'childLinks'
-      | 'deathDate'
-      | 'medias'
-      | 'occuDate'
-      | 'partnerLinks'
-      | 'residence'
-      | 'tree';
+    readonly [RelationKeys]?: 'childLinks' | 'events' | 'medias' | 'partnerLinks' | 'tree';
   };
   export type genealogy_Repository = {
     address: CodecTypes['pg/text@1']['output'] | null;
@@ -1152,6 +1194,7 @@ export declare const models: {
     Address: Models.genealogy_Address;
     ChildLink: Models.genealogy_ChildLink;
     Date: Models.genealogy_Date;
+    Event: Models.genealogy_Event;
     Media: Models.genealogy_Media;
     PartnerLink: Models.genealogy_PartnerLink;
     Partnership: Models.genealogy_Partnership;
@@ -1381,6 +1424,139 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly Event: {
+              columns: {
+                readonly addressId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly customType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly dateId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly notes: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: { readonly elementNullable: false };
+                };
+                readonly partnershipId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly personId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly place: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly type: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly value: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['dateId'] },
+                { readonly columns: readonly ['addressId'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'Event_partnershipId_idx_23b13417';
+                  readonly prefix: 'Event_partnershipId_idx';
+                  readonly columns: readonly ['partnershipId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Event_personId_idx_e5e06b80';
+                  readonly prefix: 'Event_personId_idx';
+                  readonly columns: readonly ['personId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'genealogy' & NamespaceId;
+                    readonly tableName: 'Event';
+                    readonly columns: readonly ['dateId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'genealogy' & NamespaceId;
+                    readonly tableName: 'Date';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'genealogy' & NamespaceId;
+                    readonly tableName: 'Event';
+                    readonly columns: readonly ['addressId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'genealogy' & NamespaceId;
+                    readonly tableName: 'Address';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'genealogy' & NamespaceId;
+                    readonly tableName: 'Event';
+                    readonly columns: readonly ['personId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'genealogy' & NamespaceId;
+                    readonly tableName: 'Person';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'genealogy' & NamespaceId;
+                    readonly tableName: 'Event';
+                    readonly columns: readonly ['partnershipId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'genealogy' & NamespaceId;
+                    readonly tableName: 'Partnership';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Media: {
               columns: {
                 readonly id: {
@@ -1499,18 +1675,6 @@ type ContractBase = Omit<
             };
             readonly Partnership: {
               columns: {
-                readonly divorceDateId: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly divorcePlace: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
                 readonly gedcomId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1523,18 +1687,6 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly marriageDateId: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly marriagePlace: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
                 readonly treeId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1543,70 +1695,12 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [
-                { readonly columns: readonly ['marriageDateId'] },
-                { readonly columns: readonly ['divorceDateId'] },
-              ];
+              uniques: readonly [];
               indexes: readonly [];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'genealogy' & NamespaceId;
-                    readonly tableName: 'Partnership';
-                    readonly columns: readonly ['marriageDateId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'genealogy' & NamespaceId;
-                    readonly tableName: 'Date';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'genealogy' & NamespaceId;
-                    readonly tableName: 'Partnership';
-                    readonly columns: readonly ['divorceDateId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'genealogy' & NamespaceId;
-                    readonly tableName: 'Date';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
+              foreignKeys: readonly [];
             };
             readonly Person: {
               columns: {
-                readonly birthDateId: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly birthPlace: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly burialDateId: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly deathDateId: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly deathPlace: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
                 readonly deceased: {
                   readonly dataType: 'pg/bool';
                   readonly codecId: 'pg/bool@1';
@@ -1661,30 +1755,6 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
-                readonly occuDateId: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly occuDeath: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly occupation: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly residenceId: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
                 readonly surName: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1699,13 +1769,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [
-                { readonly columns: readonly ['birthDateId'] },
-                { readonly columns: readonly ['deathDateId'] },
-                { readonly columns: readonly ['burialDateId'] },
-                { readonly columns: readonly ['occuDateId'] },
-                { readonly columns: readonly ['residenceId'] },
-              ];
+              uniques: readonly [];
               indexes: readonly [
                 {
                   readonly name: 'Person_treeId_idx_b6ba669b';
@@ -1724,66 +1788,6 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'genealogy' & NamespaceId;
                     readonly tableName: 'Tree';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'genealogy' & NamespaceId;
-                    readonly tableName: 'Person';
-                    readonly columns: readonly ['birthDateId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'genealogy' & NamespaceId;
-                    readonly tableName: 'Date';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'genealogy' & NamespaceId;
-                    readonly tableName: 'Person';
-                    readonly columns: readonly ['deathDateId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'genealogy' & NamespaceId;
-                    readonly tableName: 'Date';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'genealogy' & NamespaceId;
-                    readonly tableName: 'Person';
-                    readonly columns: readonly ['burialDateId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'genealogy' & NamespaceId;
-                    readonly tableName: 'Date';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'genealogy' & NamespaceId;
-                    readonly tableName: 'Person';
-                    readonly columns: readonly ['occuDateId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'genealogy' & NamespaceId;
-                    readonly tableName: 'Date';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'genealogy' & NamespaceId;
-                    readonly tableName: 'Person';
-                    readonly columns: readonly ['residenceId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'genealogy' & NamespaceId;
-                    readonly tableName: 'Address';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2587,6 +2591,22 @@ type ContractBase = Omit<
             };
           };
           readonly valueSet: {
+            readonly EventType: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'BIRT',
+                'DEAT',
+                'BURI',
+                'OCCU',
+                'EDUC',
+                'RESI',
+                'RELI',
+                'NATI',
+                'MARR',
+                'DIV',
+                'EVEN',
+              ];
+            };
             readonly FriendStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['pending', 'accepted'];
@@ -2616,6 +2636,7 @@ type ContractBase = Omit<
       readonly model: 'Conversation';
     };
     readonly Date: { readonly namespace: 'genealogy' & NamespaceId; readonly model: 'Date' };
+    readonly Event: { readonly namespace: 'genealogy' & NamespaceId; readonly model: 'Event' };
     readonly Friend: { readonly namespace: 'public' & NamespaceId; readonly model: 'Friend' };
     readonly Message: { readonly namespace: 'public' & NamespaceId; readonly model: 'Message' };
     readonly Notification: {
@@ -2695,7 +2716,20 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly event: {
+                readonly to: {
+                  readonly namespace: 'genealogy' & NamespaceId;
+                  readonly model: 'Event';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['addressId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'Address';
               readonly namespaceId: 'genealogy';
@@ -2812,7 +2846,20 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly event: {
+                readonly to: {
+                  readonly namespace: 'genealogy' & NamespaceId;
+                  readonly model: 'Event';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['dateId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'Date';
               readonly namespaceId: 'genealogy';
@@ -2828,6 +2875,117 @@ type ContractBase = Omit<
                 readonly startDay: { readonly column: 'startDay' };
                 readonly startMonth: { readonly column: 'startMonth' };
                 readonly startYear: { readonly column: 'startYear' };
+              };
+            };
+          };
+          readonly Event: {
+            readonly fields: {
+              readonly addressId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly customType: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly dateId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly notes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
+              };
+              readonly partnershipId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly personId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly place: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly value: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly address: {
+                readonly to: {
+                  readonly namespace: 'genealogy' & NamespaceId;
+                  readonly model: 'Address';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['addressId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly date: {
+                readonly to: {
+                  readonly namespace: 'genealogy' & NamespaceId;
+                  readonly model: 'Date';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['dateId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly partnership: {
+                readonly to: {
+                  readonly namespace: 'genealogy' & NamespaceId;
+                  readonly model: 'Partnership';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['partnershipId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly person: {
+                readonly to: {
+                  readonly namespace: 'genealogy' & NamespaceId;
+                  readonly model: 'Person';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['personId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Event';
+              readonly namespaceId: 'genealogy';
+              readonly fields: {
+                readonly addressId: { readonly column: 'addressId' };
+                readonly customType: { readonly column: 'customType' };
+                readonly dateId: { readonly column: 'dateId' };
+                readonly id: { readonly column: 'id' };
+                readonly notes: { readonly column: 'notes' };
+                readonly partnershipId: { readonly column: 'partnershipId' };
+                readonly personId: { readonly column: 'personId' };
+                readonly place: { readonly column: 'place' };
+                readonly type: { readonly column: 'type' };
+                readonly value: { readonly column: 'value' };
               };
             };
           };
@@ -2928,28 +3086,12 @@ type ContractBase = Omit<
           };
           readonly Partnership: {
             readonly fields: {
-              readonly divorceDateId: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly divorcePlace: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly gedcomId: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly id: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly marriageDateId: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly marriagePlace: {
-                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly treeId: {
@@ -2969,28 +3111,15 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['partnershipId'];
                 };
               };
-              readonly divorceDate: {
+              readonly events: {
                 readonly to: {
                   readonly namespace: 'genealogy' & NamespaceId;
-                  readonly model: 'Date';
+                  readonly model: 'Event';
                 };
-                readonly cardinality: 'N:1';
-                readonly nullable: true;
+                readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['divorceDateId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly marriageDate: {
-                readonly to: {
-                  readonly namespace: 'genealogy' & NamespaceId;
-                  readonly model: 'Date';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: true;
-                readonly on: {
-                  readonly localFields: readonly ['marriageDateId'];
-                  readonly targetFields: readonly ['id'];
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['partnershipId'];
                 };
               };
               readonly partnerLinks: {
@@ -3020,38 +3149,14 @@ type ContractBase = Omit<
               readonly table: 'Partnership';
               readonly namespaceId: 'genealogy';
               readonly fields: {
-                readonly divorceDateId: { readonly column: 'divorceDateId' };
-                readonly divorcePlace: { readonly column: 'divorcePlace' };
                 readonly gedcomId: { readonly column: 'gedcomId' };
                 readonly id: { readonly column: 'id' };
-                readonly marriageDateId: { readonly column: 'marriageDateId' };
-                readonly marriagePlace: { readonly column: 'marriagePlace' };
                 readonly treeId: { readonly column: 'treeId' };
               };
             };
           };
           readonly Person: {
             readonly fields: {
-              readonly birthDateId: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly birthPlace: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly burialDateId: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly deathDateId: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly deathPlace: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly deceased: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
@@ -3088,22 +3193,6 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly occuDateId: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly occuDeath: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly occupation: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly residenceId: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly surName: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -3114,30 +3203,6 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
-              readonly birthDate: {
-                readonly to: {
-                  readonly namespace: 'genealogy' & NamespaceId;
-                  readonly model: 'Date';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: true;
-                readonly on: {
-                  readonly localFields: readonly ['birthDateId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly burialDate: {
-                readonly to: {
-                  readonly namespace: 'genealogy' & NamespaceId;
-                  readonly model: 'Date';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: true;
-                readonly on: {
-                  readonly localFields: readonly ['burialDateId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
               readonly childLinks: {
                 readonly to: {
                   readonly namespace: 'genealogy' & NamespaceId;
@@ -3149,16 +3214,15 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['personId'];
                 };
               };
-              readonly deathDate: {
+              readonly events: {
                 readonly to: {
                   readonly namespace: 'genealogy' & NamespaceId;
-                  readonly model: 'Date';
+                  readonly model: 'Event';
                 };
-                readonly cardinality: 'N:1';
-                readonly nullable: true;
+                readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['deathDateId'];
-                  readonly targetFields: readonly ['id'];
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['personId'];
                 };
               };
               readonly medias: {
@@ -3172,18 +3236,6 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['personId'];
                 };
               };
-              readonly occuDate: {
-                readonly to: {
-                  readonly namespace: 'genealogy' & NamespaceId;
-                  readonly model: 'Date';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: true;
-                readonly on: {
-                  readonly localFields: readonly ['occuDateId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
               readonly partnerLinks: {
                 readonly to: {
                   readonly namespace: 'genealogy' & NamespaceId;
@@ -3193,18 +3245,6 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['personId'];
-                };
-              };
-              readonly residence: {
-                readonly to: {
-                  readonly namespace: 'genealogy' & NamespaceId;
-                  readonly model: 'Address';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: true;
-                readonly on: {
-                  readonly localFields: readonly ['residenceId'];
-                  readonly targetFields: readonly ['id'];
                 };
               };
               readonly tree: {
@@ -3224,11 +3264,6 @@ type ContractBase = Omit<
               readonly table: 'Person';
               readonly namespaceId: 'genealogy';
               readonly fields: {
-                readonly birthDateId: { readonly column: 'birthDateId' };
-                readonly birthPlace: { readonly column: 'birthPlace' };
-                readonly burialDateId: { readonly column: 'burialDateId' };
-                readonly deathDateId: { readonly column: 'deathDateId' };
-                readonly deathPlace: { readonly column: 'deathPlace' };
                 readonly deceased: { readonly column: 'deceased' };
                 readonly fullName: { readonly column: 'fullName' };
                 readonly gedcomId: { readonly column: 'gedcomId' };
@@ -3238,10 +3273,6 @@ type ContractBase = Omit<
                 readonly maidenName: { readonly column: 'maidenName' };
                 readonly marriedName: { readonly column: 'marriedName' };
                 readonly nickName: { readonly column: 'nickName' };
-                readonly occuDateId: { readonly column: 'occuDateId' };
-                readonly occuDeath: { readonly column: 'occuDeath' };
-                readonly occupation: { readonly column: 'occupation' };
-                readonly residenceId: { readonly column: 'residenceId' };
                 readonly surName: { readonly column: 'surName' };
                 readonly treeId: { readonly column: 'treeId' };
               };
@@ -4051,6 +4082,22 @@ type ContractBase = Omit<
           };
         };
         readonly enum: {
+          readonly EventType: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'BIRT'; readonly value: 'BIRT' },
+              { readonly name: 'DEAT'; readonly value: 'DEAT' },
+              { readonly name: 'BURI'; readonly value: 'BURI' },
+              { readonly name: 'OCCU'; readonly value: 'OCCU' },
+              { readonly name: 'EDUC'; readonly value: 'EDUC' },
+              { readonly name: 'RESI'; readonly value: 'RESI' },
+              { readonly name: 'RELI'; readonly value: 'RELI' },
+              { readonly name: 'NATI'; readonly value: 'NATI' },
+              { readonly name: 'MARR'; readonly value: 'MARR' },
+              { readonly name: 'DIV'; readonly value: 'DIV' },
+              { readonly name: 'EVEN'; readonly value: 'EVEN' },
+            ];
+          };
           readonly FriendStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -4070,6 +4117,19 @@ type ContractBase = Omit<
           };
         };
         readonly enumMemberTypes?: {
+          readonly EventType: readonly [
+            { readonly name: 'BIRT'; readonly value: 'BIRT' },
+            { readonly name: 'DEAT'; readonly value: 'DEAT' },
+            { readonly name: 'BURI'; readonly value: 'BURI' },
+            { readonly name: 'OCCU'; readonly value: 'OCCU' },
+            { readonly name: 'EDUC'; readonly value: 'EDUC' },
+            { readonly name: 'RESI'; readonly value: 'RESI' },
+            { readonly name: 'RELI'; readonly value: 'RELI' },
+            { readonly name: 'NATI'; readonly value: 'NATI' },
+            { readonly name: 'MARR'; readonly value: 'MARR' },
+            { readonly name: 'DIV'; readonly value: 'DIV' },
+            { readonly name: 'EVEN'; readonly value: 'EVEN' },
+          ];
           readonly FriendStatus: readonly [
             { readonly name: 'Pending'; readonly value: 'pending' },
             { readonly name: 'Accepted'; readonly value: 'accepted' },
@@ -4137,6 +4197,14 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'Date';
+            readonly field: 'id';
+            readonly namespace: 'genealogy';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'Event';
             readonly field: 'id';
             readonly namespace: 'genealogy';
           };
