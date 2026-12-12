@@ -141,36 +141,48 @@ async function parseAST(
 }
 
 async function testDbToZod(persons: Person[], treeId: string) {
-  // console.log("persons: ", persons);
-  let genea = db.orm.genealogy;
-  const person = await genea.Person.where({
-    fullName: "Lucas D'adamo",
-  })
-    .include("partnerLinks")
-    .include("childLinks")
-    .first();
-  // console.log("ZOD PERSON: ", zodPerson);
-  const hdr: TreeHeader = await genea.Tree.where({ id: treeId }).first();
-  let treeData = await geneaDB.getTreeByGeneration(person.id, 2, hdr);
-  // console.log("TREE DATA: ", treeData);
-  console.log("TREE DATA persons: ", treeData.persons);
-  console.log("TREE DATA families: ", treeData.families);
-  // await utilsGedcom.printTrees();
-  // for (let family of treeData.families) {
-  //   console.log("TREE DATA families marriage: ", family.marriage);
-  //   console.log("TREE DATA families divorce: ", family.divorce);
-  // }
-  // for (let person of treeData.persons) {
-  //   console.log("TREE DATE persons name", person.fullName);
-  //   console.log("TREE DATE persons birth", person.birth);
-  //   console.log("TREE DATE persons death", person.death);
-  //   console.log("TREE DATE persons burial", person.burial);
-  // }
-  // await utilsGedcom.printByPerson(person);
-  // let test = await utilsGedcom.getFamilyByPerson(person);
-  // console.log("test: ", test);
-  // const tree = await geneaDB.getTreeByGeneration(person.id, 20);
-  // console.log("tree: ", tree);
+  try {
+    // console.log("persons: ", persons);
+    console.log("TEST DB TO ZOD");
+    let genea = db.orm.genealogy;
+    const person = await genea.Person.where({
+      fullName: persons[0].fullname,
+    })
+      .include("partnerLinks")
+      .include("childLinks")
+      .first();
+    // console.log("ZOD PERSON: ", zodPerson);
+    const hdr: TreeHeader = await genea.Tree.where({ id: treeId }).first();
+    let treeData = await geneaDB.getTreeByGeneration(genea, person.id, 3, hdr);
+    // console.log("TREE DATA: ", treeData);
+    //console.log(JSON.stringify(obj, null, 2));
+    console.log(
+      "TREE DATA persons: ",
+      JSON.stringify(treeData.persons, null, 2),
+    );
+    console.log(
+      "TREE DATA families: ",
+      JSON.stringify(treeData.families, null, 2),
+    );
+    // await utilsGedcom.printTrees();
+    // for (let family of treeData.families) {
+    //   console.log("TREE DATA families marriage: ", family.marriage);
+    //   console.log("TREE DATA families divorce: ", family.divorce);
+    // }
+    // for (let person of treeData.persons) {
+    //   console.log("TREE DATE persons name", person.fullName);
+    //   console.log("TREE DATE persons birth", person.birth);
+    //   console.log("TREE DATE persons death", person.death);
+    //   console.log("TREE DATE persons burial", person.burial);
+    // }
+    // await utilsGedcom.printByPerson(person);
+    // let test = await utilsGedcom.getFamilyByPerson(person);
+    // console.log("test: ", test);
+    // const tree = await geneaDB.getTreeByGeneration(person.id, 20);
+    // console.log("tree: ", tree);
+  } catch (error) {
+    console.error(error);
+  }
 }
 
 function validateGedcomFile(document: GedcomDocument): string[] {

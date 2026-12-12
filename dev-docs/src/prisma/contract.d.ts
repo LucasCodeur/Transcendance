@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'54524f13a10110476441dd688b29d702177951c214580962827e9889ff75b405'>;
+  StorageHashBase<'603e1047c11e5c548b6ad056aeac6ee0c6b22e7c09bd844aaffc6bea4f753b8f'>;
 export type ExecutionHash =
   ExecutionHashBase<'dd4f15ecbddea48cd29bab4ef8afa8799d742816a1eb317afe6f291a7ca95323'>;
 export type ProfileHash =
@@ -266,7 +266,6 @@ export type FieldOutputTypes = {
       readonly customType: CodecTypes['pg/text@1']['output'] | null;
       readonly dateId: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
-      readonly notes: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
       readonly partnershipId: CodecTypes['pg/text@1']['output'] | null;
       readonly personId: CodecTypes['pg/text@1']['output'] | null;
       readonly place: CodecTypes['pg/text@1']['output'] | null;
@@ -442,7 +441,6 @@ export type FieldInputTypes = {
       readonly customType: CodecTypes['pg/text@1']['input'] | null;
       readonly dateId: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
-      readonly notes: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
       readonly partnershipId: CodecTypes['pg/text@1']['input'] | null;
       readonly personId: CodecTypes['pg/text@1']['input'] | null;
       readonly place: CodecTypes['pg/text@1']['input'] | null;
@@ -618,7 +616,6 @@ export type StorageColumnTypes = {
       readonly customType: CodecTypes['pg/text@1']['output'] | null;
       readonly dateId: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
-      readonly notes: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
       readonly partnershipId: CodecTypes['pg/text@1']['output'] | null;
       readonly personId: CodecTypes['pg/text@1']['output'] | null;
       readonly place: CodecTypes['pg/text@1']['output'] | null;
@@ -794,7 +791,6 @@ export type StorageColumnInputTypes = {
       readonly customType: CodecTypes['pg/text@1']['input'] | null;
       readonly dateId: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
-      readonly notes: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
       readonly partnershipId: CodecTypes['pg/text@1']['input'] | null;
       readonly personId: CodecTypes['pg/text@1']['input'] | null;
       readonly place: CodecTypes['pg/text@1']['input'] | null;
@@ -977,7 +973,6 @@ export namespace Models {
     customType: CodecTypes['pg/text@1']['output'] | null;
     dateId: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/text@1']['output'];
-    notes: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
     partnershipId: CodecTypes['pg/text@1']['output'] | null;
     personId: CodecTypes['pg/text@1']['output'] | null;
     place: CodecTypes['pg/text@1']['output'] | null;
@@ -1449,12 +1444,6 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly many: false;
-                };
-                readonly notes: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: { readonly elementNullable: false };
                 };
                 readonly partnershipId: {
                   readonly dataType: 'pg/text';
@@ -2896,11 +2885,6 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly notes: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-                readonly many: { readonly elementNullable: false };
-              };
               readonly partnershipId: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2980,7 +2964,6 @@ type ContractBase = Omit<
                 readonly customType: { readonly column: 'customType' };
                 readonly dateId: { readonly column: 'dateId' };
                 readonly id: { readonly column: 'id' };
-                readonly notes: { readonly column: 'notes' };
                 readonly partnershipId: { readonly column: 'partnershipId' };
                 readonly personId: { readonly column: 'personId' };
                 readonly place: { readonly column: 'place' };

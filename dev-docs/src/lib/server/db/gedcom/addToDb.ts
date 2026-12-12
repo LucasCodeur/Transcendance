@@ -1,4 +1,4 @@
-import { db } from "./client.ts";
+import { db } from "../client.ts";
 import {
   personSchema,
   familySchema,
@@ -16,16 +16,18 @@ type AddressDB = Scalars<Models.genealogy_Address>;
 type PersonDB = Scalars<Models.genealogy_Person>;
 type PartnershipDB = Scalars<Models.genealogy_Partnership>;
 type EventDB = Scalars<Models.genealogy_Event>;
+type GeneaDB = typeof db.orm.genealogy;
 
 type EventType = EventDB["type"];
 
 export namespace addDB {
   export async function all(
-    genea: any,
+    genea: GeneaDB,
     persons: Person[],
     families: Family[],
     treeId: string,
   ) {
+    // try {
     for (let person of persons) {
       await addPerson(genea, person, treeId);
     }
@@ -40,10 +42,14 @@ export namespace addDB {
 
       if (partnership == null) {
         partnership = await addPartnership(genea, treeId, family);
-        await addRelations(genea, family, treeId, partnership.id);
+        if (partnership && partnership.id)
+          await addRelations(genea, family, treeId, partnership.id);
+        else return;
       }
     }
-
+    // } catch (error) {
+    // console.error(error);
+    // }
     return {
       success: true,
       data: undefined,
@@ -52,7 +58,7 @@ export namespace addDB {
 }
 
 export async function addRelations(
-  genea: any,
+  genea: GeneaDB,
   family: Family,
   treeId: string,
   partnershipId: string,
@@ -108,7 +114,7 @@ export async function addRelations(
 }
 
 export async function addPartnership(
-  genea: any,
+  genea: GeneaDB,
   treeId: string,
   family: Family,
 ): PartnershipDB {
@@ -122,13 +128,17 @@ export async function addPartnership(
     treeId,
     gedcomId: family.gedcomId,
 
-    events: {
-      create: events,
-    },
+    ...(events.length > 0 && {
+      events: (event) => event.create(events),
+    }),
   });
 }
 
-export async function addPerson(genea: any, person: Person, treeId: string) {
+export async function addPerson(
+  genea: GeneaDB,
+  person: Person,
+  treeId: string,
+) {
   const events: EventDB[] = [];
 
   if (person.birth) events.push(mapEvent("BIRT", person.birth));
@@ -137,26 +147,29 @@ export async function addPerson(genea: any, person: Person, treeId: string) {
   for (let occu of person.occupations) events.push(mapEvent("OCCU", occu));
   for (let educ of person.educations) events.push(mapEvent("EDUC", educ));
   for (let reli of person.religions) events.push(mapEvent("RELI", reli));
-  for (let nati of person.nationalies) events.push(mapEvent("NATI", nati));
+  for (let nati of person.nationalities) events.push(mapEvent("NATI", nati));
 
-  const newPerson = await genea.Person.create({
-    treeId: treeId,
-    gedcomId: person.id,
+  let newPerson;
 
-    fullName: person.fullname,
-    givenName: person.givenname,
-    surName: person.surname,
-    nickName: person.nickname,
+  try {
+    newPerson = await genea.Person.create({
+      treeId: treeId,
+      gedcomId: person.id,
 
-    gender: person.gender ?? null,
+      fullName: person.fullname,
+      givenName: person.givenname,
+      surName: person.surname,
+      nickName: person.nickname,
 
-    deceased: person.deceased ?? false,
+      gender: person.gender ?? null,
 
-    events: {
-      create: events,
-    },
-  });
+      deceased: person.deceased ?? false,
 
+      events: (event: EventDB) => event.create(events),
+    });
+  } catch (error) {
+    console.error(error);
+  }
   return newPerson;
 }
 
@@ -182,7 +195,14 @@ function mapEvent(type: EventType, event: Event) {
   return {
     type,
     place: event.place,
+    value: event.value,
 
-    date: event.date ? { create: [mapDate(event.date)] } : undefined,
+    ...(event.date != null && {
+      date: (date) => date.create(mapDate(event.date!)),
+    }),
+
+    ...(event.address != null && {
+      address: (address) => address.create(mapAddress(event.address!)),
+    }),
   };
 }

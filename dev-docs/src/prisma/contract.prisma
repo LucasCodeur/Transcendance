@@ -167,7 +167,7 @@ namespace genealogy {
     partnershipId String?
     partnership   Partnership? @relation(fields: [partnershipId], references: [id])
 
-    notes         String[]
+    // notes         String[]
 }
 }
 

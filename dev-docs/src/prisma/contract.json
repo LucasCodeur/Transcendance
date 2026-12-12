@@ -437,16 +437,6 @@
                   "kind": "scalar"
                 }
               },
-              "notes": {
-                "many": {
-                  "elementNullable": false
-                },
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "partnershipId": {
                 "nullable": true,
                 "type": {
@@ -568,9 +558,6 @@
                 },
                 "id": {
                   "column": "id"
-                },
-                "notes": {
-                  "column": "notes"
                 },
                 "partnershipId": {
                   "column": "partnershipId"
@@ -2612,11 +2599,6 @@
             "Event": {
               "checks": [
                 {
-                  "expression": "array_position(\"notes\", NULL) IS NULL",
-                  "name": "Event_notes_elem_not_null_f914e30f",
-                  "prefix": "Event_notes_elem_not_null"
-                },
-                {
                   "expression": "\"type\" IN ('BIRT', 'DEAT', 'BURI', 'OCCU', 'EDUC', 'RESI', 'RELI', 'NATI', 'MARR', 'DIV', 'EVEN')",
                   "name": "Event_type_check_7582c36b",
                   "prefix": "Event_type_check"
@@ -2641,14 +2623,6 @@
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
-                },
-                "notes": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "many": {
-                    "elementNullable": false
-                  },
                   "nullable": false
                 },
                 "partnershipId": {
@@ -4104,7 +4078,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "54524f13a10110476441dd688b29d702177951c214580962827e9889ff75b405"
+    "storageHash": "603e1047c11e5c548b6ad056aeac6ee0c6b22e7c09bd844aaffc6bea4f753b8f"
   },
   "execution": {
     "executionHash": "dd4f15ecbddea48cd29bab4ef8afa8799d742816a1eb317afe6f291a7ca95323",
