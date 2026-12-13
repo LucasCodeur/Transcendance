@@ -1,4 +1,9 @@
-import type { Repository } from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import {
+  repositorySchema,
+  type Repository,
+} from "#lib/schemas/gedcom/gedcomSchemas.ts";
+
+import type { ASTNode } from "@domorium/validator";
 
 import { parseAddress } from "#lib/server/gedcom/parsing/parsingUtils.js";
 
@@ -30,10 +35,10 @@ import { parseAddress } from "#lib/server/gedcom/parsing/parsingUtils.js";
  * @return
  *
  */
-export function parseRepository(node: ASTNode, repositories: Repository[]) {
+export function parseRepository(nodes: ASTNode, repositories: Repository[]) {
   const repository: Repository = {
     id: "",
-    gedcomId: node.tokens.POINTER?.value,
+    gedcomId: nodes.tokens.POINTER?.value,
     name: undefined,
     address: {
       value: "",
@@ -47,16 +52,17 @@ export function parseRepository(node: ASTNode, repositories: Repository[]) {
     sourceIds: [],
   };
 
-  for (let node of node.children) {
+  for (let node of nodes.children) {
     let value = node.tokens?.VALUE?.value;
     let tag = node.tokens?.TAG?.value;
 
+    if (value === undefined || value === null) continue;
     switch (tag) {
       case "NAME":
         repository.name = value;
         break;
       case "ADDR":
-        repository.address = parseAddress(node.children(), value);
+        repository.address = parseAddress(node.children, value);
         break;
       case "WWW":
         repository.website = value;
@@ -84,6 +90,7 @@ export function parseRepository(node: ASTNode, repositories: Repository[]) {
 
 function validateRepository(repository: Repository) {
   const validRepository = repositorySchema.safeParse(repository);
-  if (!validRepository.success)
+  if (!validRepository.success) {
     return validRepository.error.issues.map((issue) => issue.message);
+  }
 }

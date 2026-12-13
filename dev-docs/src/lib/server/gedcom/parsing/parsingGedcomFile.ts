@@ -143,7 +143,6 @@ async function parseAST(
 async function testDbToZod(persons: Person[], treeId: string) {
   try {
     // console.log("persons: ", persons);
-    console.log("TEST DB TO ZOD");
     let genea = db.orm.genealogy;
     const person = await genea.Person.where({
       fullName: persons[0].fullname,

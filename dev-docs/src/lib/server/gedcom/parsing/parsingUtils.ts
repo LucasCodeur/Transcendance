@@ -46,6 +46,10 @@ export function parseAddress(
 export function parseEvent(nodes: ASTNode[], value: string | null) {
   const event: Event = {
     value: value,
+    place: null,
+    date: undefined,
+    address: undefined,
+    sourceIds: [],
   };
 
   for (const node of nodes) {
@@ -53,8 +57,6 @@ export function parseEvent(nodes: ASTNode[], value: string | null) {
     let value;
     if (node.tokens.VALUE) value = node.tokens.VALUE.value;
     else value = null;
-
-    if (!value) continue;
 
     if (tag === "DATE") {
       event.date = utilsGedcom.fillDate(value);
@@ -65,5 +67,6 @@ export function parseEvent(nodes: ASTNode[], value: string | null) {
     }
   }
 
+  console.log("parse event: ", event);
   return event;
 }

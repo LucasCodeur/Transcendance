@@ -27,29 +27,29 @@ export namespace addDB {
     families: Family[],
     treeId: string,
   ) {
-    // try {
-    for (let person of persons) {
-      await addPerson(genea, person, treeId);
-    }
-
-    for (let family of families) {
-      let partnership = await genea.Partnership.where({
-        gedcomId: family.gedcomId,
-        treeId: treeId,
-      })
-        .select("id", "gedcomId")
-        .first();
-
-      if (partnership == null) {
-        partnership = await addPartnership(genea, treeId, family);
-        if (partnership && partnership.id)
-          await addRelations(genea, family, treeId, partnership.id);
-        else return;
+    try {
+      for (let person of persons) {
+        await addPerson(genea, person, treeId);
       }
+
+      for (let family of families) {
+        let partnership = await genea.Partnership.where({
+          gedcomId: family.gedcomId,
+          treeId: treeId,
+        })
+          .select("id", "gedcomId")
+          .first();
+
+        if (partnership == null) {
+          partnership = await addPartnership(genea, treeId, family);
+          if (partnership && partnership.id)
+            await addRelations(genea, family, treeId, partnership.id);
+          else return;
+        }
+      }
+    } catch (error) {
+      console.error(error);
     }
-    // } catch (error) {
-    // console.error(error);
-    // }
     return {
       success: true,
       data: undefined,
@@ -120,9 +120,9 @@ export async function addPartnership(
 ): PartnershipDB {
   const events: EventDB[] = [];
 
-  if (family.marriage) events.push(mapEvent("MARR", family.marriage));
+  if (family.marriage) events.push(mapEvent(family.marriage, "MARR"));
 
-  if (family.divorce) events.push(mapEvent("DIV", family.divorce));
+  if (family.divorce) events.push(mapEvent(family.divorce, "DIV"));
 
   return await genea.Partnership.create({
     treeId,
@@ -141,35 +141,35 @@ export async function addPerson(
 ) {
   const events: EventDB[] = [];
 
-  if (person.birth) events.push(mapEvent("BIRT", person.birth));
-  if (person.death) events.push(mapEvent("DEAT", person.death));
-  if (person.burial) events.push(mapEvent("BURI", person.burial));
-  for (let occu of person.occupations) events.push(mapEvent("OCCU", occu));
-  for (let educ of person.educations) events.push(mapEvent("EDUC", educ));
-  for (let reli of person.religions) events.push(mapEvent("RELI", reli));
-  for (let nati of person.nationalities) events.push(mapEvent("NATI", nati));
+  if (person.birth) events.push(mapEvent(person.birth, "BIRT"));
+  if (person.death) events.push(mapEvent(person.death, "DEAT"));
+  if (person.burial) events.push(mapEvent(person.burial, "BURI"));
+  for (let occu of person.occupations) events.push(mapEvent(occu, "OCCU"));
+  for (let educ of person.educations) events.push(mapEvent(educ, "EDUC"));
+  for (let reli of person.religions) events.push(mapEvent(reli, "RELI"));
+  for (let nati of person.nationalities) events.push(mapEvent(nati, "NATI"));
 
   let newPerson;
 
-  try {
-    newPerson = await genea.Person.create({
-      treeId: treeId,
-      gedcomId: person.id,
+  // try {
+  newPerson = await genea.Person.create({
+    treeId: treeId,
+    gedcomId: person.id,
 
-      fullName: person.fullname,
-      givenName: person.givenname,
-      surName: person.surname,
-      nickName: person.nickname,
+    fullName: person.fullname,
+    givenName: person.givenname,
+    surName: person.surname,
+    nickName: person.nickname,
 
-      gender: person.gender ?? null,
+    gender: person.gender,
 
-      deceased: person.deceased ?? false,
+    deceased: person.deceased,
 
-      events: (event: EventDB) => event.create(events),
-    });
-  } catch (error) {
-    console.error(error);
-  }
+    events: (event: EventDB) => event.create(events),
+  });
+  // } catch (error) {
+  // console.error(error);
+  // }
   return newPerson;
 }
 
@@ -191,9 +191,9 @@ function mapDate(date: GeneaDate) {
   };
 }
 
-function mapEvent(type: EventType, event: Event) {
+function mapEvent(event: Event, type: string) {
   return {
-    type,
+    type: type,
     place: event.place,
     value: event.value,
 
@@ -204,5 +204,15 @@ function mapEvent(type: EventType, event: Event) {
     ...(event.address != null && {
       address: (address) => address.create(mapAddress(event.address!)),
     }),
+  };
+}
+
+function mapAddress(address: Address) {
+  return {
+    value: address.value ?? null,
+    city: address.city ?? null,
+    state: address.state ?? null,
+    post: address.postalCode ?? null,
+    country: address.country ?? null,
   };
 }

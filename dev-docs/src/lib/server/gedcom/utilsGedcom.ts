@@ -1,6 +1,8 @@
 import { GedcomDocument } from "@domorium/validator";
 import { db } from "#prisma";
 import { geneaDateSchema } from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import pkg from "read-gedcom";
+import { parseDate, type ValueDate, type ValuePartDate } from "read-gedcom";
 
 import type { ASTNode } from "@domorium/validator";
 import type { Person, GeneaDate } from "#lib/schemas/gedcom/gedcomSchemas.ts";
@@ -8,63 +10,62 @@ import type { Tree } from "#lib/server/tree/types.ts";
 
 export const genea = db.orm.genealogy;
 export namespace utilsGedcom {
-  const MONTHS: Record<string, string> = {
-    JAN: "1",
-    FEB: "2",
-    MAR: "3",
-    APR: "4",
-    MAY: "5",
-    JUN: "6",
-    JUL: "7",
-    AUG: "8",
-    SEP: "9",
-    OCT: "10",
-    NOV: "11",
-    DEC: "12",
-  };
+  export function fillDate(value: string): GeneaDate | null {
+    const parsedDate = parseDate(value);
+    if (!parsedDate) return null;
 
-  export function fillDate(date: string): GeneaDate {
-    const geneaDate: GeneaDate = {
-      raw: date,
-      qualifier: "EXACT",
-      calendar: "GREGORIAN",
+    let calendar;
+    let qualifier: GeneaDate["qualifier"] = "EXACT";
+    let start: ValuePartDate | null = null;
+    let end: ValuePartDate | null = null;
+    let type;
 
-      startDay: null,
-      startMonth: null,
-      startYear: null,
+    if (parsedDate.isDatePunctual) {
+      start = parsedDate.date;
+      if (parsedDate.isDateInterpreted) qualifier = "INT";
+      else if (parsedDate.isDateApproximated) {
+        type = parsedDate.approximationKind;
+        if (type.isAbout) qualifier = "ABT";
+        else if (type.isEstimated) qualifier = "EST";
+        else if (type.isCalculated) qualifier = "CAL";
+      }
+    } else if (parsedDate.isDateRange) {
+      if ("dateAfter" in parsedDate) start = parsedDate.dateAfter;
+      if ("dateBefore" in parsedDate) end = parsedDate.dateBefore;
+      if (start && end) qualifier = "BET";
+      else if (start) qualifier = "AFT";
+      else qualifier = "BEF";
+    } else if (parsedDate.isDatePeriod) {
+      if ("dateFrom" in parsedDate) start = parsedDate.dateFrom;
+      if ("dateTo" in parsedDate) end = parsedDate.dateTo;
+      if (start) qualifier = "FROM";
+      else qualifier = "TO";
+    } else qualifier = undefined;
 
-      endDay: null,
-      endMonth: null,
-      endYear: null,
+    if (start) calendar = start.calendar;
+    else if (end) calendar = end.calendar;
+    let typeCalendar: string;
+    if (calendar?.isHebrew) typeCalendar = "HEBREW";
+    else if (calendar?.isJulian) typeCalendar = "JULIAN";
+    else if (calendar?.isFrenchRepublican) typeCalendar = "FRENCH_REPUBLICAN";
+    else if (calendar?.isUnknown) typeCalendar = "UNKNOWN";
+    else typeCalendar = "GREGORIAN";
 
-      phrase: null,
+    return {
+      raw: value,
+      qualifier: qualifier,
+      calendar: typeCalendar,
+
+      startDay: start && "day" in start ? start.day : null,
+      startMonth: start && "month" in start ? start.month : null,
+      startYear: start ? start.year.value : null,
+
+      endDay: end && "day" in end ? end.day : null,
+      endMonth: end && "month" in end ? end.month : null,
+      endYear: end ? end.year.value : null,
+
+      phrase: parsedDate.hasPhrase ? parsedDate.phrase : null,
     };
-
-    let parts: string[] = date.split(" ");
-
-    if (parts.length === 3) {
-      geneaDate.startDay = Number(parts[0]);
-      geneaDate.startMonth = Number(MONTHS[parts[1]]);
-      geneaDate.startYear = Number(parts[2]);
-    } else if (parts.length === 2) {
-      const res = geneaDateSchema.shape.qualifier.safeParse(parts[0]);
-      if (res.success) {
-        geneaDate.qualifier = res.data;
-        geneaDate.startYear = Number(parts[1]);
-      }
-    } else if (parts.length === 4) {
-      const res = geneaDateSchema.shape.qualifier.safeParse(parts[0]);
-      if (res.success) {
-        geneaDate.qualifier = res.data;
-        geneaDate.startYear = Number(parts[1]);
-        geneaDate.endYear = Number(parts[3]);
-      }
-    } else if (parts.length === 1) {
-      geneaDate.qualifier = undefined;
-      geneaDate.startYear = Number(parts[0]);
-    }
-
-    return geneaDate;
   }
 
   export function printGedcomTree(document: GedcomDocument) {

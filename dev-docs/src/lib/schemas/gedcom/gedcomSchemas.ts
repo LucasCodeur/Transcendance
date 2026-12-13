@@ -33,7 +33,7 @@ export const geneaDateSchema = z.object({
     .default("EXACT")
     .nullish(),
 
-  calendar: z.enum(["GREGORIAN"]),
+  calendar: z.string().trim().max(200),
 
   startDay: z.number().int().min(1).max(31).nullish(),
   startMonth: z.number().int().min(1).max(12).nullish(),
@@ -127,3 +127,18 @@ export const gedcomFileSchema = z
   .refine((file) => file.name.toLowerCase().endsWith(".ged"), {
     error: "Expected a GEDCOM (.ged) file",
   });
+
+export const repositorySchema = z.object({
+  id: z.string().nullish(),
+  gedcomId: z.string().nullish(),
+
+  name: optionalText.nullish(),
+  address: addressSchema.nullish(),
+
+  website: optionalText.nullish(),
+  phone: optionalText.nullish(),
+
+  sourceIds: z.array(z.string().min(1)).default([]),
+});
+
+export type Repository = z.infer<typeof repositorySchema>;

@@ -13,30 +13,36 @@ export async function parseFamily(node: ASTNode, families: Family[]) {
   const family: Family = {
     id: "",
     gedcomId: node.tokens.POINTER?.value,
-    husbandId: undefined,
-    wifeId: undefined,
+    husbandId: null,
+    wifeId: null,
     childIds: [],
     childGedcomIds: [],
-    marriage: undefined,
-    divorce: undefined,
+    marriage: null,
+    divorce: null,
     sourceIds: [],
     notes: [],
   };
 
   for (let node of nodes) {
-    let value = node.tokens.XREF?.value;
+    let value;
+    if (node.tokens.XREF) value = node.tokens.XREF?.value;
+    else value = null;
+
     let tag = node.tokens?.TAG?.value;
 
     if (tag === "HUSB") family.husbandGedcomId = value;
     else if (tag === "WIFE") family.wifeGedcomId = value;
     else if (tag === "CHIL") {
-      family.childGedcomIds.push(value);
+      if (value != null && value != undefined)
+        family.childGedcomIds.push(value);
     } else if (tag === "DIV") {
-      family.divorce = parseEvent(node.children);
-    } else if (tag === "MARR") family.marriage = parseEvent(node.children);
+      family.divorce = parseEvent(node.children, value);
+    } else if (tag === "MARR") {
+      family.marriage = parseEvent(node.children, value);
+    }
   }
 
-  let errors: String = validateFamily(family);
+  let errors = validateFamily(family);
   if (errors != undefined && errors.length > 0) {
     return {
       success: false,

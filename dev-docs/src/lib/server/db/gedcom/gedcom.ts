@@ -266,7 +266,7 @@ export namespace geneaDB {
   }
 
   export function getPerson(person: PersonDB): Person {
-    return personSchema.parse({
+    return {
       id: person.id,
       gedcomId: person.gedcomId,
 
@@ -298,7 +298,7 @@ export namespace geneaDB {
       notes: [],
       sources: [],
       objectIds: [],
-    });
+    };
   }
 
   export function getFamily(partnership: PartnershipDB): Family {
@@ -330,7 +330,7 @@ export namespace geneaDB {
       family.childIds.push(link.personId);
     }
 
-    return familySchema.parse(family);
+    return family;
   }
 
   export function dateOrNull(value?: string): Date | null {

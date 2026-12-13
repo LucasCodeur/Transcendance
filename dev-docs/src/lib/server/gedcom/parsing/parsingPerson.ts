@@ -8,10 +8,7 @@ import type { ASTNode } from "@domorium/validator";
 
 let genea = db.orm.genealogy;
 
-export function parseIndividual(
-  node: ASTNode,
-  persons: Person[],
-): String | undefined {
+export function parseIndividual(node: ASTNode, persons: Person[]) {
   let person: Person = {
     id: node.tokens.POINTER?.value,
     birth: {},
@@ -20,14 +17,17 @@ export function parseIndividual(
     familyAsSpouseIds: [],
     familyAsChildIds: [],
     occupations: [],
-    education: [],
+    educations: [],
+    religions: [],
+    nationalities: [],
     notes: [],
     objectIds: [],
+    deceased: false,
   };
 
   parsePerson(node.children, person);
 
-  let errors: String = validateIndividual(persons, person);
+  let errors = validateIndividual(persons, person);
   if (errors != undefined && errors.length > 0)
     return {
       success: false,
@@ -73,6 +73,7 @@ function parsePerson(nodes: ASTNode[], person: Person) {
         person.birth = parseEvent(node.children, value);
         break;
       case "DEAT":
+        person.deceased = true;
         person.death = parseEvent(node.children, value);
         break;
       case "BURI":
@@ -80,6 +81,7 @@ function parsePerson(nodes: ASTNode[], person: Person) {
         break;
       case "OCCU":
         person.occupations.push(parseEvent(node.children, value));
+        console.log(person.occupations);
         break;
       case "EDUC":
         person.educations.push(parseEvent(node.children, value));
@@ -140,7 +142,7 @@ function parseName(nodeName: ASTNode, person: Person) {
 export function validateIndividual(persons: Person[], person: Person) {
   const validPerson = personSchema.safeParse(person);
   if (!validPerson.success) {
-    console.log("person not validate :", person);
+    console.log("validPerson: ", validPerson, "person: ", person);
     return validPerson.error.issues.map((issue) => issue.message);
   }
 
