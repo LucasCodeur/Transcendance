@@ -287,6 +287,7 @@ export namespace geneaDB {
       educations: getEvents(person.events, "EDUC"),
       nationalities: getEvents(person.events, "NATI"),
       religions: getEvents(person.events, "RELI"),
+      residences: getEvents(person.events, "RESI"),
 
       familyAsSpouseIds:
         person.partnerLinks?.map((link: PartnerLinkDB) => link.partnershipId) ??

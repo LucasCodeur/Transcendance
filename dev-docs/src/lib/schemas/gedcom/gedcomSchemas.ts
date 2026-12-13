@@ -82,6 +82,7 @@ export const personSchema = z.object({
   occupations: z.array(eventSchema).default([]),
   educations: z.array(eventSchema).default([]),
   nationalities: z.array(eventSchema).default([]),
+  residences: z.array(eventSchema).default([]),
   religions: z.array(eventSchema).default([]),
   deceased: z.boolean().nullish(),
 

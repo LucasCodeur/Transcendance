@@ -20,6 +20,7 @@ export function parseIndividual(node: ASTNode, persons: Person[]) {
     educations: [],
     religions: [],
     nationalities: [],
+    residences: [],
     notes: [],
     objectIds: [],
     deceased: false,
@@ -87,10 +88,13 @@ function parsePerson(nodes: ASTNode[], person: Person) {
         person.educations.push(parseEvent(node.children, value));
         break;
       case "RELI":
-        person.educations.push(parseEvent(node.children, value));
+        person.religions.push(parseEvent(node.children, value));
         break;
       case "NATI":
-        person.educations.push(parseEvent(node.children, value));
+        person.nationalities.push(parseEvent(node.children, value));
+        break;
+      case "RESI":
+        person.residences.push(parseEvent(node.children, value));
         break;
       case "FAMS":
         if (node.tokens?.XREF?.value) {

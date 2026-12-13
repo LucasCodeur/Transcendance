@@ -148,6 +148,7 @@ export async function addPerson(
   for (let educ of person.educations) events.push(mapEvent(educ, "EDUC"));
   for (let reli of person.religions) events.push(mapEvent(reli, "RELI"));
   for (let nati of person.nationalities) events.push(mapEvent(nati, "NATI"));
+  for (let resi of person.residences) events.push(mapEvent(resi, "RESI"));
 
   let newPerson;
 

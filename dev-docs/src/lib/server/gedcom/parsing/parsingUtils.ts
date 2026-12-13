@@ -47,8 +47,8 @@ export function parseEvent(nodes: ASTNode[], value: string | null) {
   const event: Event = {
     value: value,
     place: null,
-    date: undefined,
-    address: undefined,
+    date: null,
+    address: null,
     sourceIds: [],
   };
 
@@ -67,6 +67,5 @@ export function parseEvent(nodes: ASTNode[], value: string | null) {
     }
   }
 
-  console.log("parse event: ", event);
   return event;
 }
