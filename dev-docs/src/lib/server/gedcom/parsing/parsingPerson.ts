@@ -82,7 +82,6 @@ function parsePerson(nodes: ASTNode[], person: Person) {
         break;
       case "OCCU":
         person.occupations.push(parseEvent(node.children, value));
-        console.log(person.occupations);
         break;
       case "EDUC":
         person.educations.push(parseEvent(node.children, value));
@@ -146,7 +145,6 @@ function parseName(nodeName: ASTNode, person: Person) {
 export function validateIndividual(persons: Person[], person: Person) {
   const validPerson = personSchema.safeParse(person);
   if (!validPerson.success) {
-    console.log("validPerson: ", validPerson, "person: ", person);
     return validPerson.error.issues.map((issue) => issue.message);
   }
 

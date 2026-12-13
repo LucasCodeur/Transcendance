@@ -38,6 +38,12 @@ export function parseAddress(
       case "CTRY":
         address.country = value;
         break;
+      case "CONT":
+        address.value = address.value + "\n" + value;
+        break;
+      case "CONC":
+        address.value = address.value + value;
+        break;
     }
   }
   return address;
