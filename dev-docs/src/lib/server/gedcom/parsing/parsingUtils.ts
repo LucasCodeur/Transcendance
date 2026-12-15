@@ -24,7 +24,6 @@ export function parseAddress(
     const tag = node.tokens?.TAG?.value;
     const value = node.tokens?.VALUE?.value;
 
-    if (!value) continue;
     switch (tag) {
       case "CITY":
         address.city = value;
@@ -42,7 +41,8 @@ export function parseAddress(
         address.value = address.value + "\n" + value;
         break;
       case "CONC":
-        address.value = address.value + value;
+        if (value != null && value != undefined)
+          address.value = address.value + value;
         break;
     }
   }

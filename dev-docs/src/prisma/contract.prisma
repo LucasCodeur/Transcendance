@@ -3,11 +3,13 @@
 namespace genealogy { 
 // Family tree belonging to an organization
   model Tree {
-    id               String   @id @default(cuid(2))
-    name             String
-    persons          Person[]
-    organizationId   String
-    organization     Organization @relation(fields: [organizationId], references: [id])
+    id              String   @id @default(cuid(2))
+    name            String
+    organizationId  String
+    organization    Organization @relation(fields: [organizationId], references: [id])
+
+    persons	    Person[]
+    notes	    Note[]
   }
 
   // Individual in a family tree
@@ -31,10 +33,11 @@ namespace genealogy {
     deceased      Boolean?
 
     events	  Event[]
-
     medias        Media[]
     partnerLinks  PartnerLink[]
     childLinks    ChildLink[]
+    citations	  Citation[]
+    notes	  Note[]
   }
 
   // Partnership between individuals, including type and start/end dates
@@ -48,6 +51,8 @@ namespace genealogy {
     partnerLinks    PartnerLink[]
     childLinks      ChildLink[]
     sources	    Source[]
+    citations	    Citation[]
+    notes	    Note[]
   }
 
   // Links a person to a partnership
@@ -80,23 +85,50 @@ namespace genealogy {
   // Media file attached to a person
   model Media {
     id              String @id @default(cuid(2))
-    personId        String
-    person          Person @relation(fields: [personId], references: [id])
+
+    files	    MediaFile[]
+    persons	    Person[]
+    partnerships    Partnership[] 
+    events	    Event[]
+    sources	    Source[]
+    citations	    Citation[]
+    notes	    Note[]
+
+    treeId	    String
+    tree	    Tree @relation(fields: [treeId], references: [id])
+  }
+
+  model	MediaFile {
+    id              String @id @default(cuid(2))
+
+    path	    String
+    format	    String
+    title	    String?
+    mediaType	    String?
+    mediaPhrase	    String?
+
+    mediaId	    String
+    media	    Media @relation(fields: [mediaId], references: [id])
   }
 
   model Source {
-    id		String @id @default(cuid(2))
-    treeId      String
-    gedcomId	String
+    id		  String @id @default(cuid(2))
+    treeId	  String
+    gedcomId	  String
     
-    title	String?
-    author	String?
-    callNumber	String?
+    title	  String?
+    author	  String?
+    callNumber	  String?
+    abbreviation  String?
+    publication	  String?
+    text	  String?
+    mimeType	  String?
+    language	  String?
 
-    partnershipId   String
-    partnerShip     Partnership @relation(fields: [partnershipId], references: [id])
-
-    Repositories	Repository[]
+    repositories  SourceRepository[]
+    citations	  Citation[]
+    media	  Media[]
+    notes	  Note[]
   }
 
   model Date {
@@ -135,15 +167,39 @@ namespace genealogy {
     id		String @id @default(cuid(2))
     treeId      String
     gedcomId	String
-    website	String?
-    name	String?
-    address	String?
-    city      	String?
-    zipCode	String?
-    country	String?
 
-    sourceId	String
-    source	Source	@relation(fields: [sourceId], references: [id])
+    name	String?
+    address	Address?
+    websites	String[]
+    phones	String[]
+    faxes	String[]
+    emails	String[]
+    sources	SourceRepository[]
+    notes	note[]
+  }
+
+  model SourceRepository {
+    id		  String @id @default(cuid(2))
+
+    sourceId	  String
+    source	  Source @relation(fields: [sourceId], references: [id])
+
+    repositoryId  String?
+    repository	  Repository? @relation(fields: [repositoryId], references: [id])
+
+    callNumbers	  CallNumber[]
+    notes	  Note[]	
+  }
+
+  model CallNumber {
+    id			String @id @default(cuid(2))
+
+    value		String
+    mediaType		String?
+    mediaPhrase		String?
+
+    sourceRepositoryId	String
+    sourceRepository	SourceRepository
   }
 
   model Event {
@@ -167,8 +223,58 @@ namespace genealogy {
     partnershipId String?
     partnership   Partnership? @relation(fields: [partnershipId], references: [id])
 
-    // notes         String[]
+    notes         Note[]
 }
+  
+  model Note {
+    id			String @id @default(cuid(2))
+    treeId		String
+    tree		Tree @relation(fields: [treeId], references: [id])
+    gedcomId		String?
+
+    text		String
+    mimeType		String?
+    language		String?
+    isShared		Boolean @default(false)
+
+    persons		Person[]
+    partnerships	Partnership[]
+    events		Event[]
+    sources		Source[]
+    repositories	Repository[]
+    sourceRepositories	SourceRepository[]
+    citations		Citation[]
+    media		Media[]
+  }
+
+  model Citation {
+    id		  String @id @default(cuid(2))
+
+    page	  String?
+    quality	  Int?
+    texts	  String[]
+    eventType	  String?
+    role	  String?
+    description	  String?
+
+    dateId	  String? @unique
+    date	  Date? @relation(fields: [dateId], references: [id])
+
+    sourceId	  String?
+    source	  Source? @relation(fields: [sourceId], references: [id])
+
+    eventId	  String?
+    event	  Event? @relation(fields: [eventId], references: [id])
+
+    personId	  String? 
+    person	  Person? @relation(fields: [personId], references: [id])
+
+    partnershipId String?
+    partnership	  Partnership? @relation(fields: [personId], references: [id])
+
+    notes	  Note[]
+    media	  Media[]
+  }
 }
 
 // Family group chat or direct conversation

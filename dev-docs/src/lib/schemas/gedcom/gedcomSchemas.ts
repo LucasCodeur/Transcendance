@@ -2,6 +2,19 @@ import * as z from "zod";
 
 const optionalText = z.string().max(200);
 
+export const noteSchema = z.object({
+  id: z.string().optional(),
+  gedcomId: z.string().min(1).nullish(),
+
+  text: z.string(),
+  mimeType: optionalText.nullish(),
+  language: optionalText.nullish(),
+
+  isShared: z.boolean().default(false),
+});
+
+export type Note = z.infer<typeof noteSchema>;
+
 const addressSchema = z.object({
   value: optionalText.nullish(),
   city: optionalText.nullish(),
@@ -54,14 +67,139 @@ const sourceReferenceSchema = z.object({
   page: optionalText,
 });
 
+export const gedcomFileSchema = z
+  .file()
+  .min(1)
+  .refine((file) => file.name.toLowerCase().endsWith(".ged"), {
+    error: "Expected a GEDCOM (.ged) file",
+  });
+
+const callNumberSchema = z.object({
+  id: z.string().optional(),
+
+  value: z.string().min(1),
+  mediaType: optionalText.nullish(),
+  mediaPhrase: optionalText.nullish(),
+});
+
+export type CallNumber = z.infer<typeof callNumberSchema>;
+
+export const mediaFileSchema = z.object({
+  id: z.string().optional(),
+
+  path: z.string().min(1),
+  format: z.string().min(1),
+  title: optionalText.nullish(),
+
+  mediaType: optionalText.nullish(),
+  mediaPhrase: optionalText.nullish(),
+});
+
+export type MediaFile = z.infer<typeof mediaFileSchema>;
+
+export const mediaSchema = z.object({
+  id: z.string().optional(),
+  gedcomId: z.string().min(1).nullish(),
+
+  files: z.array(mediaFileSchema).min(1),
+
+  notes: z.array(noteSchema).default([]),
+  noteIds: z.array(z.string()).default([]),
+});
+
+export type Media = z.infer<typeof mediaSchema>;
+
+export const repositorySchema = z.object({
+  id: z.string().nullish(),
+  gedcomId: z.string().nullish(),
+
+  name: optionalText.nullish(),
+  address: addressSchema.nullish(),
+
+  phones: z.array(z.string()).default([]),
+  emails: z.array(z.string()).default([]),
+  websites: z.array(z.string()).default([]),
+  faxes: z.array(z.string()).default([]),
+
+  notes: z.array(noteSchema).default([]),
+  noteIds: z.array(z.string()).default([]),
+});
+
+export type Repository = z.infer<typeof repositorySchema>;
+
+const repositoryReferenceSchema = z.object({
+  id: z.string().optional(),
+
+  repositoryId: z.string().min(1).nullish(),
+
+  callNumbers: z.array(callNumberSchema).default([]),
+
+  notes: z.array(noteSchema).default([]),
+  noteIds: z.array(z.string()).default([]),
+});
+
+export type RepositoryReference = z.infer<typeof repositoryReferenceSchema>;
+
+const sourceSchema = z.object({
+  id: z.string().optional(),
+  gedcomId: z.string().min(1).nullish(),
+
+  title: optionalText.nullish(),
+  author: optionalText.nullish(),
+  abbreviation: optionalText.nullish(),
+  publication: optionalText.nullish(),
+  text: optionalText.nullish(),
+
+  mimeType: optionalText.nullish(),
+  language: optionalText.nullish(),
+
+  repositories: z.array(repositoryReferenceSchema).default([]),
+
+  notes: z.array(noteSchema).default([]),
+  noteIds: z.array(z.string()).default([]),
+
+  media: z.array(mediaSchema).default([]),
+  objectIds: z.array(z.string()).default([]),
+});
+
+export type Source = z.infer<typeof sourceSchema>;
+
+export const citationSchema = z.object({
+  id: z.string().optional(),
+  sourceId: z.string().min(1).nullish(),
+
+  page: optionalText.nullish(),
+  quality: z.number().int().min(0).max(3).nullish(),
+
+  date: geneaDateSchema.nullish(),
+  texts: z.array(z.string()).default([]),
+
+  eventType: optionalText.nullish(),
+  role: optionalText.nullish(),
+  description: optionalText.nullish(),
+
+  notes: z.array(noteSchema).default([]),
+  noteIds: z.array(z.string()).default([]),
+
+  media: z.array(mediaSchema).default([]),
+  objectIds: z.array(z.string()).default([]),
+});
+
+export type Citation = z.infer<typeof citationSchema>;
+
 const eventSchema = z.object({
   value: optionalText.nullish(),
   date: geneaDateSchema.nullish(),
   place: optionalText.nullish(),
   address: addressSchema.nullish(),
 
-  note: optionalText.nullish(),
-  sourceIds: z.array(z.string()).default([]).nullish(),
+  citations: z.array(citationSchema).default([]),
+
+  notes: z.array(noteSchema).default([]),
+  noteIds: z.array(z.string()).default([]),
+
+  media: z.array(mediaSchema).default([]),
+  objectIds: z.array(z.string()).default([]),
 });
 
 export type Event = z.infer<typeof eventSchema>;
@@ -92,9 +230,13 @@ export const personSchema = z.object({
   familyAsSpouseIds: z.array(z.string()).default([]).nullish(),
   familyAsChildIds: z.array(z.string()).default([]).nullish(),
 
-  notes: z.array(optionalText).default([]).nullish(),
-  sources: z.array(sourceReferenceSchema).default([]).nullish(),
-  objectIds: z.array(z.string()).default([]).nullish(),
+  citations: z.array(citationSchema).default([]),
+
+  notes: z.array(noteSchema).default([]),
+  noteIds: z.array(z.string()).default([]),
+
+  media: z.array(mediaSchema).default([]),
+  objectIds: z.array(z.string()).default([]),
 });
 
 export type Person = z.infer<typeof personSchema>;
@@ -116,30 +258,13 @@ export const familySchema = z.object({
   marriage: eventSchema.nullish(),
   divorce: eventSchema.nullish(),
 
-  sourceIds: z.array(z.string()).default([]),
-  notes: z.array(z.string()).default([]),
+  citations: z.array(citationSchema).default([]),
+
+  notes: z.array(noteSchema).default([]),
+  noteIds: z.array(z.string()).default([]),
+
+  media: z.array(mediaSchema).default([]),
+  objectIds: z.array(z.string()).default([]),
 });
 
 export type Family = z.infer<typeof familySchema>;
-
-export const gedcomFileSchema = z
-  .file()
-  .min(1)
-  .refine((file) => file.name.toLowerCase().endsWith(".ged"), {
-    error: "Expected a GEDCOM (.ged) file",
-  });
-
-export const repositorySchema = z.object({
-  id: z.string().nullish(),
-  gedcomId: z.string().nullish(),
-
-  name: optionalText.nullish(),
-  address: addressSchema.nullish(),
-
-  website: optionalText.nullish(),
-  phone: optionalText.nullish(),
-
-  sourceIds: z.array(z.string().min(1)).default([]),
-});
-
-export type Repository = z.infer<typeof repositorySchema>;
