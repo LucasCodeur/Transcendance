@@ -1,4 +1,5 @@
 import { utilsGedcom } from "#lib/server/gedcom/utilsGedcom";
+import { parseNote } from "#lib/server/gedcom/notes/notes.ts";
 
 import type { ASTNode } from "@domorium/validator";
 import type { Address, Event } from "#lib/schemas/gedcom/gedcomSchemas.ts";
@@ -55,14 +56,31 @@ export function parseEvent(nodes: ASTNode[], value: string | null) {
     place: null,
     date: null,
     address: null,
-    sourceIds: [],
+
+    citations: [],
+
+    notes: [],
+    noteIds: [],
+
+    media: [],
+    objectIds: [],
   };
 
   for (const node of nodes) {
-    const tag = node.tokens?.TAG?.value;
     let value;
     if (node.tokens.VALUE) value = node.tokens.VALUE.value;
     else value = null;
+
+    let tag = node.tokens?.TAG?.value;
+
+    let pointer = node.tokens.POINTER?.value;
+    let xref = node.tokens.XREF?.value;
+
+    let gedcomId;
+    if (pointer === undefined && xref) gedcomId = xref;
+    else gedcomId = pointer;
+
+    let res;
 
     if (tag === "DATE") {
       event.date = utilsGedcom.fillDate(value);
@@ -70,6 +88,12 @@ export function parseEvent(nodes: ASTNode[], value: string | null) {
       event.place = value;
     } else if (tag === "ADDR") {
       event.address = parseAddress(node.children, value);
+    } else if (tag === "NOTE") {
+      res = parseNote(node.children, value, gedcomId);
+      if (res?.success) {
+        if (typeof res.data === "string") event.noteIds.push(res.data);
+        else event.notes.push(res.data);
+      }
     }
   }
 

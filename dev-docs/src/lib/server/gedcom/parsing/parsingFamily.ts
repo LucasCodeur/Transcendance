@@ -1,6 +1,7 @@
 import { db } from "#prisma";
 import { familySchema } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import { parseEvent } from "#lib/server/gedcom/parsing/parsingUtils.ts";
+import { parseNote } from "#lib/server/gedcom/notes/notes.ts";
 
 import type { Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode } from "@domorium/validator";
@@ -19,17 +20,30 @@ export async function parseFamily(node: ASTNode, families: Family[]) {
     childGedcomIds: [],
     marriage: null,
     divorce: null,
-    sourceIds: [],
+    citations: [],
+
     notes: [],
+    noteIds: [],
+
+    media: [],
+    objectIds: [],
   };
 
   for (let node of nodes) {
     let value;
-    if (node.tokens.XREF) value = node.tokens.XREF?.value;
+    if (node.tokens.VALUE) value = node.tokens.VALUE.value;
     else value = null;
 
     let tag = node.tokens?.TAG?.value;
 
+    let pointer = node.tokens.POINTER?.value;
+    let xref = node.tokens.XREF?.value;
+
+    let gedcomId: string | undefined = "";
+    if (pointer === undefined && xref) gedcomId = xref;
+    else gedcomId = pointer;
+
+    let res;
     if (tag === "HUSB") family.husbandGedcomId = value;
     else if (tag === "WIFE") family.wifeGedcomId = value;
     else if (tag === "CHIL") {
@@ -39,6 +53,12 @@ export async function parseFamily(node: ASTNode, families: Family[]) {
       family.divorce = parseEvent(node.children, value);
     } else if (tag === "MARR") {
       family.marriage = parseEvent(node.children, value);
+    } else if (tag === "NOTE") {
+      res = parseNote(node.children, value, gedcomId);
+      if (res?.success) {
+        if (typeof res.data === "string") family.noteIds.push(res.data);
+        else family.notes.push(res.data);
+      }
     }
   }
 

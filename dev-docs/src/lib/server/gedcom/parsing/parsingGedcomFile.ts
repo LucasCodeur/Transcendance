@@ -2,6 +2,7 @@ import { GedcomDocument } from "@domorium/validator";
 import { parseIndividual } from "#lib/server/gedcom/parsing/parsingPerson.ts";
 import { parseRepository } from "#lib/server/gedcom/parsing/parsingRepository.ts";
 import { parseFamily } from "#lib/server/gedcom/parsing/parsingFamily.ts";
+import { parseNote } from "#lib/server/gedcom/notes/notes.ts";
 import { geneaDB } from "#lib/server/db/gedcom/gedcom.ts";
 import { addDB } from "#lib/server/db/gedcom/addToDb.ts";
 import { db } from "#prisma";
@@ -9,7 +10,8 @@ import { db } from "#prisma";
 import type {
   Person,
   Family,
-  // Repository,
+  Note,
+  Repository,
 } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode, GedcomError } from "@domorium/validator";
 import type { ImportResult } from "#lib/../routes/import/+page.server.ts";
@@ -73,10 +75,12 @@ async function parseAST(
   let persons: Person[] = [];
   let families: Family[] = [];
   let repositories: Repository[] = [];
+  let notes: Note[] = [];
 
   while (i < max) {
     let tag = nodes[i].tokens.TAG?.value;
     let value = nodes[i].tokens.VALUE?.value;
+    let gedcomId = nodes[i].tokens.POINTER?.value;
     switch (tag) {
       // case "SUBM":
       //   console.log("SUBM CASE tag : ", tag, " VALUE: ", value);
@@ -89,8 +93,15 @@ async function parseAST(
       case "FAM":
         res = await parseFamily(nodes[i], families);
         break;
-      case "REPO":
-        res = await parseRepository(nodes[i], repositories);
+      // case "REPO":
+      //   res = await parseRepository(nodes[i], repositories);
+      //   break;
+      case "NOTE":
+        console.log("TAG: ", tag, "VALUE: ", value, "GEDCOMID: ", gedcomId);
+        res = parseNote(nodes[i].children, value, gedcomId);
+
+        if (res.success) notes.push(res.data);
+        // console.log("res: ", res.data);
         break;
     }
     if (res && !res.success) {
@@ -99,6 +110,7 @@ async function parseAST(
     i++;
   }
 
+  console.log("NOTES: ", notes);
   let treeId = "";
 
   await db.transaction(async (tx) => {

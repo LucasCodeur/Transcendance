@@ -1,10 +1,12 @@
 import { db } from "../client.ts";
+import { addNote, addNotes } from "#lib/server/gedcom/notes/notes.ts";
 import {
   personSchema,
   familySchema,
   type GeneaDate,
   type Event,
   type Address,
+  type Note,
 } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 
 import type { Tree, TreeHeader } from "#lib/server/tree/types.ts";
@@ -25,9 +27,11 @@ export namespace addDB {
     genea: GeneaDB,
     persons: Person[],
     families: Family[],
+    notes: Note[],
     treeId: string,
   ) {
     try {
+      for (let note of notes) await addNote(genea, note, treeId);
       for (let person of persons) {
         await addPerson(genea, person, treeId);
       }

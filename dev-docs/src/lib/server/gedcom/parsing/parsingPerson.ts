@@ -2,6 +2,7 @@ import { utilsGedcom } from "#lib/server/gedcom/utilsGedcom";
 import { db } from "#prisma";
 import { personSchema } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import { parseEvent } from "#lib/server/gedcom/parsing/parsingUtils.ts";
+import { parseNote } from "#lib/server/gedcom/notes/notes.ts";
 
 import type { Person } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode } from "@domorium/validator";
@@ -9,24 +10,7 @@ import type { ASTNode } from "@domorium/validator";
 let genea = db.orm.genealogy;
 
 export function parseIndividual(node: ASTNode, persons: Person[]) {
-  let person: Person = {
-    id: node.tokens.POINTER?.value,
-    birth: {},
-    death: {},
-    burial: {},
-    familyAsSpouseIds: [],
-    familyAsChildIds: [],
-    occupations: [],
-    educations: [],
-    religions: [],
-    nationalities: [],
-    residences: [],
-    notes: [],
-    objectIds: [],
-    deceased: false,
-  };
-
-  parsePerson(node.children, person);
+  const person: Person = parsePerson(node.children);
 
   let errors = validateIndividual(persons, person);
   if (errors != undefined && errors.length > 0)
@@ -52,12 +36,69 @@ export function parseIndividual(node: ASTNode, persons: Person[]) {
  * @param
  * @return
  */
-function parsePerson(nodes: ASTNode[], person: Person) {
+function parsePerson(nodes: ASTNode[]): Person {
+  const person: Person = {
+    gender: null,
+
+    fullname: null,
+    givenname: null,
+    surname: null,
+    nickname: null,
+    marriedname: null,
+
+    birth: null,
+    death: null,
+    burial: null,
+
+    occupations: [],
+    educations: [],
+    nationalities: [],
+    residences: [],
+    religions: [],
+
+    deceased: null,
+
+    id: null,
+    gedcomId: null,
+
+    familyAsSpouseIds: [],
+    familyAsChildIds: [],
+
+    citations: [],
+
+    notes: [],
+    noteIds: [],
+
+    media: [],
+    objectIds: [],
+  };
+
   for (let node of nodes) {
     let value;
     if (node.tokens.VALUE) value = node.tokens.VALUE.value;
     else value = null;
+
     let tag = node.tokens?.TAG?.value;
+
+    let pointer = node.tokens.POINTER?.value;
+    let xref = node.tokens.XREF?.value;
+
+    let gedcomId;
+    let res;
+    console.log(
+      "PARSE PERSON",
+      "TAG: ",
+      tag,
+      "VALUE: ",
+      value,
+      "GEDCOMID: ",
+      pointer,
+      "test: ",
+      xref,
+    );
+
+    if (pointer === undefined && xref) gedcomId = xref;
+    else gedcomId = pointer;
 
     switch (tag) {
       case "NAME":
@@ -107,9 +148,17 @@ function parsePerson(nodes: ASTNode[], person: Person) {
           person.familyAsChildIds?.push(node.tokens.XREF.value);
         }
         break;
+      case "NOTE":
+        res = parseNote(node.children, value, gedcomId);
+        if (res?.success) {
+          if (typeof res.data === "string") person.noteIds.push(res.data);
+          else person.notes.push(res.data);
+        }
+        break;
     }
   }
-  return;
+  console.log("person: ", person);
+  return person;
 }
 
 function parseName(nodeName: ASTNode, person: Person) {
@@ -145,6 +194,7 @@ function parseName(nodeName: ASTNode, person: Person) {
 export function validateIndividual(persons: Person[], person: Person) {
   const validPerson = personSchema.safeParse(person);
   if (!validPerson.success) {
+    console.log("validPerson: ", JSON.stringify(validPerson, null, 2));
     return validPerson.error.issues.map((issue) => issue.message);
   }
 

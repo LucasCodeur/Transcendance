@@ -3,10 +3,10 @@ import * as z from "zod";
 const optionalText = z.string().max(200);
 
 export const noteSchema = z.object({
-  id: z.string().optional(),
-  gedcomId: z.string().min(1).nullish(),
+  id: z.string().nullish(),
+  gedcomId: z.string().nullish(),
 
-  text: z.string(),
+  text: z.string().nullish(),
   mimeType: optionalText.nullish(),
   language: optionalText.nullish(),
 
