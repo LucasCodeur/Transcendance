@@ -8,6 +8,8 @@ import {
   type Family,
 } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 
+import { getNotes } from "#lib/server/gedcom/notes/notes.ts";
+
 import type { Tree, TreeHeader } from "#lib/server/tree/types.ts";
 import type { Scalars } from "@prisma/orm-postgres/components";
 
@@ -44,12 +46,15 @@ export namespace geneaDB {
       )
       .include("partnerLinks")
       .include("childLinks")
+      .include("notes")
       .first();
 
+    console.log("GET TREE person: ", person);
     if (!person) return null;
 
-    const personMapped = getPerson(person);
+    const personMapped = await getPerson(genea, person.treeId, person);
 
+    console.log("personMApped: ", personMapped);
     if (!personMapped.id) return null;
 
     currentPersons.push(personMapped);
@@ -168,6 +173,7 @@ export namespace geneaDB {
         )
         .include("partnerLinks")
         .include("childLinks")
+        .include("NoteLink")
         .first();
 
       if (!parent) continue;
@@ -192,6 +198,7 @@ export namespace geneaDB {
         )
         .include("partnerLinks")
         .include("childLinks")
+        .include("NoteLink")
         .first();
 
       if (!child) continue;
@@ -265,7 +272,13 @@ export namespace geneaDB {
     return events?.filter((event) => event.type === type).map(mapEvent) ?? [];
   }
 
-  export function getPerson(person: PersonDB): Person {
+  export async function getPerson(
+    genea: string,
+    treeId: string,
+    person: PersonDB,
+  ): Promise<Person> {
+    console.log("person: ", person);
+    let notes: Note[] = await getNotes(genea, treeId, person.notes);
     return {
       id: person.id,
       gedcomId: person.gedcomId,
@@ -296,7 +309,7 @@ export namespace geneaDB {
       familyAsChildIds:
         person.childLinks?.map((link: ChildLinkDB) => link.partnershipId) ?? [],
 
-      notes: [],
+      notes: notes,
       sources: [],
       objectIds: [],
     };

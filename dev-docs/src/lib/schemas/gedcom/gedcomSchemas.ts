@@ -232,7 +232,7 @@ export const personSchema = z.object({
 
   citations: z.array(citationSchema).default([]),
 
-  notes: z.array(noteSchema).default([]),
+  notes: z.array(noteSchema).default([]).nullish(),
   noteIds: z.array(z.string()).default([]),
 
   media: z.array(mediaSchema).default([]),

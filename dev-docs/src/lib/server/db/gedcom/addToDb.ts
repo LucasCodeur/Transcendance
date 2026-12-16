@@ -1,5 +1,9 @@
 import { db } from "../client.ts";
-import { addNote, addNotes } from "#lib/server/gedcom/notes/notes.ts";
+import {
+  addNote,
+  mapNote,
+  addRelationsNotes,
+} from "#lib/server/gedcom/notes/notes.ts";
 import {
   personSchema,
   familySchema,
@@ -18,6 +22,7 @@ type AddressDB = Scalars<Models.genealogy_Address>;
 type PersonDB = Scalars<Models.genealogy_Person>;
 type PartnershipDB = Scalars<Models.genealogy_Partnership>;
 type EventDB = Scalars<Models.genealogy_Event>;
+type NoteDB = Scalars<Models.genealogy_Note>;
 type GeneaDB = typeof db.orm.genealogy;
 
 type EventType = EventDB["type"];
@@ -31,10 +36,12 @@ export namespace addDB {
     treeId: string,
   ) {
     try {
+      console.log("ADD DB ALL PERSONS: ", persons);
       for (let note of notes) await addNote(genea, note, treeId);
-      for (let person of persons) {
-        await addPerson(genea, person, treeId);
-      }
+      console.log("ADD DB ALL after add notes");
+
+      for (let person of persons) await addPerson(genea, person, treeId);
+      console.log("ADD DB ALL after add person");
 
       for (let family of families) {
         let partnership = await genea.Partnership.where({
@@ -144,6 +151,7 @@ export async function addPerson(
   treeId: string,
 ) {
   const events: EventDB[] = [];
+  const notes: NoteDB[] = [];
 
   if (person.birth) events.push(mapEvent(person.birth, "BIRT"));
   if (person.death) events.push(mapEvent(person.death, "DEAT"));
@@ -156,25 +164,41 @@ export async function addPerson(
 
   let newPerson;
 
-  // try {
-  newPerson = await genea.Person.create({
-    treeId: treeId,
-    gedcomId: person.id,
+  try {
+    newPerson = await genea.Person.create({
+      treeId: treeId,
+      gedcomId: person.id,
 
-    fullName: person.fullname,
-    givenName: person.givenname,
-    surName: person.surname,
-    nickName: person.nickname,
+      fullName: person.fullname,
+      givenName: person.givenname,
+      surName: person.surname,
+      nickName: person.nickname,
 
-    gender: person.gender,
+      gender: person.gender,
 
-    deceased: person.deceased,
+      deceased: person.deceased,
 
-    events: (event: EventDB) => event.create(events),
-  });
-  // } catch (error) {
-  // console.error(error);
-  // }
+      events: (event: EventDB) => event.create(events),
+    });
+    await addRelationsNotes(
+      genea,
+      person.notes,
+      person.noteIds,
+      "person",
+      treeId,
+      newPerson.id,
+    );
+    const testPerson = await genea.Person.where({
+      id: newPerson.id,
+      treeId: newPerson.treeId,
+    })
+      .include("notes")
+      .first();
+    console.log("TEST PERSON: ", testPerson);
+  } catch (error) {
+    console.error(error);
+  }
+
   return newPerson;
 }
 

@@ -145,7 +145,7 @@ async function parseAST(
     }
     let genea = tx.orm.genealogy;
 
-    res = await addDB.all(genea, persons, families, treeId);
+    res = await addDB.all(genea, persons, families, notes, treeId);
     if (res && !res.success) return res;
   });
 
@@ -161,6 +161,8 @@ async function testDbToZod(persons: Person[], treeId: string) {
     })
       .include("partnerLinks")
       .include("childLinks")
+      .include("notes")
+      .include("events")
       .first();
     // console.log("ZOD PERSON: ", zodPerson);
     const hdr: TreeHeader = await genea.Tree.where({ id: treeId }).first();
@@ -169,11 +171,11 @@ async function testDbToZod(persons: Person[], treeId: string) {
     //console.log(JSON.stringify(obj, null, 2));
     console.log(
       "TREE DATA persons: ",
-      JSON.stringify(treeData.persons, null, 2),
+      JSON.stringify(treeData.persons, null, 10),
     );
     console.log(
       "TREE DATA families: ",
-      JSON.stringify(treeData.families, null, 2),
+      JSON.stringify(treeData.families, null, 10),
     );
     // await utilsGedcom.printTrees();
     // for (let family of treeData.families) {
