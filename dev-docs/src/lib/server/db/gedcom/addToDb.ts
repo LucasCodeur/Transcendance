@@ -2,6 +2,7 @@ import { db } from "../client.ts";
 import {
   addNote,
   mapNote,
+  mapNotes,
   addRelationsNotes,
 } from "#lib/server/gedcom/notes/notes.ts";
 import {
@@ -35,6 +36,7 @@ export namespace addDB {
     notes: Note[],
     treeId: string,
   ) {
+    console.log("ADDDB ALL: NOTES: ", notes);
     try {
       for (let note of notes) await addNote(genea, note, treeId);
 
@@ -50,6 +52,15 @@ export namespace addDB {
 
         if (partnership == null) {
           partnership = await addPartnership(genea, treeId, family);
+          console.log("add relations notes: family.notes", family.notes);
+          await addRelationsNotes(
+            genea,
+            family.notes,
+            family.noteIds,
+            "family",
+            treeId,
+            partnership.id,
+          );
           if (partnership && partnership.id)
             await addRelations(genea, family, treeId, partnership.id);
           else return;
@@ -128,12 +139,13 @@ export async function addPartnership(
 ): PartnershipDB {
   const events: EventDB[] = [];
 
+  console.log("ADD PARTNERSHIP: FAMILY", family);
   if (family.marriage) events.push(mapEvent(family.marriage, "MARR"));
 
   if (family.divorce) events.push(mapEvent(family.divorce, "DIV"));
 
   return await genea.Partnership.create({
-    treeId,
+    treeId: treeId,
     gedcomId: family.gedcomId,
 
     ...(events.length > 0 && {
@@ -159,10 +171,22 @@ export async function addPerson(
   for (let nati of person.nationalities) events.push(mapEvent(nati, "NATI"));
   for (let resi of person.residences) events.push(mapEvent(resi, "RESI"));
 
-  let newPerson;
+  console.log("ADD PERSON: events: bleach", events);
 
+  // console.log("ADD PERSON: events: prout: ", events);
+  let newPerson;
+  // .include("childLinks", (childLinks) =>
+  //             childLinks.select(
+  //               "id",
+  //               "personId",
+  //               "partnershipId",
+  //               "personGedcomId",
+  //             ),
+  //           ),
   try {
-    newPerson = await genea.Person.create({
+    newPerson = await genea.Person.include("events", (events) =>
+      events.include("notes"),
+    ).create({
       treeId: treeId,
       gedcomId: person.gedcomId,
 
@@ -177,6 +201,8 @@ export async function addPerson(
 
       events: (event: EventDB) => event.create(events),
     });
+    console.log("ADD RELATIONS NOTES BEFORE: ", newPerson.id);
+
     await addRelationsNotes(
       genea,
       person.notes,
@@ -187,6 +213,25 @@ export async function addPerson(
     );
   } catch (error) {
     console.error(error);
+  }
+  const test = await genea.Person.where({
+    id: newPerson.id,
+  })
+    .include("events")
+    .first();
+
+  console.log("pinguin: ", newPerson);
+  for (let event of newPerson.events) {
+    console.log("event: patate: ", event.id);
+    if (event.notes || event.noteIds)
+      await addRelationsNotes(
+        genea,
+        event.notes,
+        event.noteIds,
+        "event",
+        treeId,
+        event.id,
+      );
   }
 
   return newPerson;
@@ -210,7 +255,7 @@ function mapDate(date: GeneaDate) {
   };
 }
 
-function mapEvent(event: Event, type: string) {
+function mapEvent(event: Event, type: string): EventDB {
   return {
     type: type,
     place: event.place,

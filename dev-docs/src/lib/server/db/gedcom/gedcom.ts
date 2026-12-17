@@ -6,6 +6,7 @@ import {
   type Address,
   type Person,
   type Family,
+  type Note,
 } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 
 import { getNotes } from "#lib/server/gedcom/notes/notes.ts";
@@ -15,15 +16,13 @@ import type { Scalars } from "@prisma/orm-postgres/components";
 
 type DateDB = Scalars<Models.genealogy_Date>;
 type AddressDB = Scalars<Models.genealogy_Address>;
-
 type PartnerLinkDB = Scalars<Models.genealogy_PartnerLink>;
 type ChildLinkDB = Scalars<Models.genealogy_ChildLink>;
-
 type EventDB = Scalars<Models.genealogy_Event>;
 type EventType = EventDB["type"];
-
 type PersonDB = Scalars<Models.genealogy_Person>;
 type PartnershipDB = Scalars<Models.genealogy_Partnership>;
+type GeneaDB = typeof db.orm.genealogy;
 
 export namespace geneaDB {
   export async function getTreeByGeneration(
@@ -142,7 +141,7 @@ export namespace geneaDB {
   }
 
   export async function getFamilyByPerson(
-    genea: any,
+    genea: GeneaDB,
     partnershipId: string,
   ): Promise<{ family: Family; persons: Person[] } | null> {
     if (!partnershipId) return null;
@@ -152,6 +151,7 @@ export namespace geneaDB {
     })
       .include("partnerLinks")
       .include("childLinks")
+      .include("notes")
       .include("events", (event: EventDB) =>
         event.include("date").include("address"),
       )
@@ -159,7 +159,7 @@ export namespace geneaDB {
 
     if (!partnership) return null;
 
-    const family = getFamily(partnership);
+    const family = await getFamily(genea, partnership.treeId, partnership);
     const persons: Person[] = [];
 
     for (const link of partnership.partnerLinks ?? []) {
@@ -312,7 +312,12 @@ export namespace geneaDB {
     };
   }
 
-  export function getFamily(partnership: PartnershipDB): Family {
+  export async function getFamily(
+    genea: GeneaDB,
+    treeId: string,
+    partnership: PartnershipDB,
+  ): Promise<Family> {
+    const notes: Note = await getNotes(genea, treeId, partnership.notes);
     const family: Family = {
       id: partnership.id,
       gedcomId: partnership.gedcomId,
@@ -323,8 +328,13 @@ export namespace geneaDB {
       marriage: getEvent(partnership.events, "MARR"),
       divorce: getEvent(partnership.events, "DIV"),
 
-      sourceIds: [],
-      notes: [],
+      citations: [],
+
+      notes: notes,
+      noteIds: [],
+
+      media: [],
+      objectIds: [],
     };
 
     for (const link of partnership.partnerLinks ?? []) {

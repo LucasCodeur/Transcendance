@@ -31,7 +31,7 @@ export async function parseFamily(node: ASTNode, families: Family[]) {
 
   for (let node of nodes) {
     let value;
-    if (node.tokens.XREF) value = node.tokens.XREF.value;
+    if (node.tokens.VALUE) value = node.tokens.VALUE.value;
     else value = null;
 
     let tag = node.tokens?.TAG?.value;
@@ -78,6 +78,7 @@ export async function parseFamily(node: ASTNode, families: Family[]) {
       family.marriage = parseEvent(node.children, value);
     } else if (tag === "NOTE") {
       res = parseNote(node.children, value, gedcomId);
+      console.log("res: data : ", res.data);
       if (res?.success) {
         if (typeof res.data === "string") family.noteIds.push(res.data);
         else family.notes.push(res.data);

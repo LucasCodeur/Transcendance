@@ -91,12 +91,15 @@ export function parseEvent(nodes: ASTNode[], value: string | null) {
       event.address = parseAddress(node.children, value);
     } else if (tag === "NOTE") {
       res = parseNote(node.children, value, gedcomId);
+      console.log("res: data : pomme", res.data);
       if (res?.success) {
+        console.log("success: ", res.data);
         if (typeof res.data === "string") event.noteIds.push(res.data);
         else event.notes.push(res.data);
       }
     }
   }
 
+  console.log("PARSE EVENT : EVENT: chocolat: ", event);
   return event;
 }

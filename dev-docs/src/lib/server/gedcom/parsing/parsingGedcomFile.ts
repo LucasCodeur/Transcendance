@@ -180,13 +180,16 @@ async function testDbToZod(persons: Person[], treeId: string) {
     let genea = db.orm.genealogy;
     const person = await genea.Person.where({
       fullName: persons[0].fullname,
+      gedcomId: persons[0].gedcomId,
     })
       .include("partnerLinks")
       .include("childLinks")
       .include("notes")
       .include("events")
       .first();
+    // console.log("persons: ", persons);
     // console.log("ZOD PERSON: ", zodPerson);
+    // console.log("person: ", person);
     const hdr: TreeHeader = await genea.Tree.where({ id: treeId }).first();
     let treeData = await geneaDB.getTreeByGeneration(genea, person.id, 3, hdr);
     // console.log("TREE DATA: ", treeData);
