@@ -66,6 +66,7 @@ export function parseEvent(nodes: ASTNode[], value: string | null) {
     objectIds: [],
   };
 
+  console.log("PARSE EVENT value: ", value);
   for (const node of nodes) {
     let value;
     if (node.tokens.VALUE) value = node.tokens.VALUE.value;

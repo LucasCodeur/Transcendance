@@ -22,6 +22,7 @@ export function parseNote(
 
   if (value === null || value === undefined) value = "";
 
+  console.log("Parse Note: ", value);
   const note: Note = {
     id: undefined,
     gedcomId: gedcomId,
@@ -46,6 +47,7 @@ export function parseNote(
     else if (tag === "LANG") note.language = value;
   }
 
+  console.log("note: ", note);
   return {
     success: true,
     data: note,
@@ -85,10 +87,9 @@ export async function getNote(
   link: NoteLink,
   treeId: string,
 ): Promise<Note> {
-  console.log("GET NOTE: link: ", link, "treeId: ", treeId);
   const note = await genea.Note.where({
     treeId: treeId,
-    id: link.id,
+    id: link.noteId,
   }).first();
 
   return {
@@ -108,13 +109,13 @@ export async function getNotes(
   notes: NoteLink[],
 ): Promise<Note[] | null> {
   if (notes === null) return null;
+
   let notesZod: Note[] = [];
-  console.log("GET NOTE note links: ", notes);
+
   for (let link of notes) {
     notesZod.push(await getNote(genea, link, treeId));
   }
 
-  console.log("GET NOTES: ", notesZod);
   return notesZod;
 }
 
@@ -126,19 +127,8 @@ export async function addRelationsNotes(
   treeId: string,
   personId: string,
 ) {
-  console.log(
-    "ADD RELATIONS NOTES Tree ID: ",
-    treeId,
-    "notes: ",
-    notes,
-    "type: ",
-    type,
-    "personId: ",
-    personId,
-  );
   if (type === "person") {
     for (let note of notes) {
-      console.log("add relations notes: note: ", note);
       const newNote = await genea.Note.create({
         treeId: treeId,
         gedcomId: note.gedcomId,
@@ -147,12 +137,11 @@ export async function addRelationsNotes(
         language: note.language,
         isShared: note.isShared,
       });
-      console.log("ADD RELATIONS: new note: ", newNote);
+
       const noteLink = await genea.NoteLink.create({
         personId: personId,
         noteId: newNote.id,
       });
-      console.log("ADD RELATIONS: new noteLink: ", noteLink);
     }
 
     for (let id of notesIds) {
@@ -160,13 +149,12 @@ export async function addRelationsNotes(
         gedcomId: id,
         treeId: treeId,
       }).first();
-      console.log("ADD RELATIONS: note: ", note);
       if (note === null) return;
+
       const noteLink = await genea.NoteLink.create({
         noteId: note.id,
         personId: personId,
       });
-      console.log("ADD RELATIONS: noteLink: ", noteLink);
     }
   }
 }

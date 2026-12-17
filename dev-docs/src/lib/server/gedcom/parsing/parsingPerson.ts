@@ -9,8 +9,12 @@ import type { ASTNode } from "@domorium/validator";
 
 let genea = db.orm.genealogy;
 
-export function parseIndividual(node: ASTNode, persons: Person[]) {
-  const person: Person = parsePerson(node.children);
+export function parseIndividual(
+  node: ASTNode,
+  persons: Person[],
+  value: string,
+) {
+  const person: Person = parsePerson(node.children, value);
 
   let errors = validateIndividual(persons, person);
   if (errors != undefined && errors.length > 0)
@@ -36,7 +40,7 @@ export function parseIndividual(node: ASTNode, persons: Person[]) {
  * @param
  * @return
  */
-function parsePerson(nodes: ASTNode[]): Person {
+function parsePerson(nodes: ASTNode[], gedcomId: string): Person {
   const person: Person = {
     gender: null,
 
@@ -59,7 +63,7 @@ function parsePerson(nodes: ASTNode[]): Person {
     deceased: null,
 
     id: null,
-    gedcomId: null,
+    gedcomId: gedcomId,
 
     familyAsSpouseIds: [],
     familyAsChildIds: [],
@@ -85,20 +89,21 @@ function parsePerson(nodes: ASTNode[]): Person {
 
     let gedcomId;
     let res;
-    console.log(
-      "PARSE PERSON",
-      "TAG: ",
-      tag,
-      "VALUE: ",
-      value,
-      "GEDCOMID: ",
-      pointer,
-      "test: ",
-      xref,
-    );
 
     if (pointer === undefined && xref) gedcomId = xref;
     else gedcomId = pointer;
+    console.log(
+      "PARSE PERSON: tag: ",
+      tag,
+      "pointer: ",
+      pointer,
+      "xref: ",
+      xref,
+      "gedcomId: ",
+      gedcomId,
+      "value: ",
+      value,
+    );
 
     switch (tag) {
       case "NAME":
@@ -157,7 +162,6 @@ function parsePerson(nodes: ASTNode[]): Person {
         break;
     }
   }
-  console.log("person: ", person);
   return person;
 }
 
@@ -194,7 +198,6 @@ function parseName(nodeName: ASTNode, person: Person) {
 export function validateIndividual(persons: Person[], person: Person) {
   const validPerson = personSchema.safeParse(person);
   if (!validPerson.success) {
-    console.log("validPerson: ", JSON.stringify(validPerson, null, 2));
     return validPerson.error.issues.map((issue) => issue.message);
   }
 

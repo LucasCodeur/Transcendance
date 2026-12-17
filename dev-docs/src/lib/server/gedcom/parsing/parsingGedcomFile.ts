@@ -78,9 +78,21 @@ async function parseAST(
   let notes: Note[] = [];
 
   while (i < max) {
-    let tag = nodes[i].tokens.TAG?.value;
-    let value = nodes[i].tokens.VALUE?.value;
-    let gedcomId = nodes[i].tokens.POINTER?.value;
+    let value;
+    if (nodes[i].tokens.VALUE) value = nodes[i].tokens.VALUE.value;
+    else value = null;
+
+    let tag = nodes[i].tokens?.TAG?.value;
+
+    let pointer = nodes[i].tokens.POINTER?.value;
+    let xref = nodes[i].tokens.XREF?.value;
+
+    let gedcomId;
+    let res;
+
+    if (pointer === undefined && xref) gedcomId = xref;
+    else gedcomId = pointer;
+
     switch (tag) {
       // case "SUBM":
       //   console.log("SUBM CASE tag : ", tag, " VALUE: ", value);
@@ -88,7 +100,7 @@ async function parseAST(
       // treeId = res.data;
       // break;
       case "INDI":
-        res = await parseIndividual(nodes[i], persons); // WARN: Have to put await
+        if (gedcomId) res = await parseIndividual(nodes[i], persons, gedcomId); // WARN: Have to put await
         break;
       case "FAM":
         res = await parseFamily(nodes[i], families);
@@ -97,11 +109,22 @@ async function parseAST(
       //   res = await parseRepository(nodes[i], repositories);
       //   break;
       case "NOTE":
-        console.log("TAG: ", tag, "VALUE: ", value, "GEDCOMID: ", gedcomId);
+        console.log(
+          "PARSING AST: ",
+          "tag: ",
+          tag,
+          "value: ",
+          value,
+          "gedcomId: ",
+          gedcomId,
+          // pointer,
+          // "xref: ",
+          // xref,
+        );
         res = parseNote(nodes[i].children, value, gedcomId);
 
         if (res.success) notes.push(res.data);
-        // console.log("res: ", res.data);
+        console.log("res: ", res.data);
         break;
     }
     if (res && !res.success) {
@@ -110,7 +133,6 @@ async function parseAST(
     i++;
   }
 
-  console.log("NOTES: ", notes);
   let treeId = "";
 
   await db.transaction(async (tx) => {
@@ -171,11 +193,11 @@ async function testDbToZod(persons: Person[], treeId: string) {
     //console.log(JSON.stringify(obj, null, 2));
     console.log(
       "TREE DATA persons: ",
-      JSON.stringify(treeData.persons, null, 10),
+      JSON.stringify(treeData.persons, null, 2),
     );
     console.log(
       "TREE DATA families: ",
-      JSON.stringify(treeData.families, null, 10),
+      JSON.stringify(treeData.families, null, 2),
     );
     // await utilsGedcom.printTrees();
     // for (let family of treeData.families) {

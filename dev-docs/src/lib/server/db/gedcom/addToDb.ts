@@ -36,12 +36,9 @@ export namespace addDB {
     treeId: string,
   ) {
     try {
-      console.log("ADD DB ALL PERSONS: ", persons);
       for (let note of notes) await addNote(genea, note, treeId);
-      console.log("ADD DB ALL after add notes");
 
       for (let person of persons) await addPerson(genea, person, treeId);
-      console.log("ADD DB ALL after add person");
 
       for (let family of families) {
         let partnership = await genea.Partnership.where({
@@ -167,7 +164,7 @@ export async function addPerson(
   try {
     newPerson = await genea.Person.create({
       treeId: treeId,
-      gedcomId: person.id,
+      gedcomId: person.gedcomId,
 
       fullName: person.fullname,
       givenName: person.givenname,
@@ -188,13 +185,6 @@ export async function addPerson(
       treeId,
       newPerson.id,
     );
-    const testPerson = await genea.Person.where({
-      id: newPerson.id,
-      treeId: newPerson.treeId,
-    })
-      .include("notes")
-      .first();
-    console.log("TEST PERSON: ", testPerson);
   } catch (error) {
     console.error(error);
   }

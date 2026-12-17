@@ -49,12 +49,10 @@ export namespace geneaDB {
       .include("notes")
       .first();
 
-    console.log("GET TREE person: ", person);
     if (!person) return null;
 
     const personMapped = await getPerson(genea, person.treeId, person);
 
-    console.log("personMApped: ", personMapped);
     if (!personMapped.id) return null;
 
     currentPersons.push(personMapped);
@@ -173,12 +171,12 @@ export namespace geneaDB {
         )
         .include("partnerLinks")
         .include("childLinks")
-        .include("NoteLink")
+        .include("notes")
         .first();
 
       if (!parent) continue;
 
-      persons.push(getPerson(parent));
+      persons.push(await getPerson(genea, parent.treeId, parent));
 
       if (link.type === "HUSB") {
         family.husbandGedcomId = parent.gedcomId;
@@ -198,12 +196,12 @@ export namespace geneaDB {
         )
         .include("partnerLinks")
         .include("childLinks")
-        .include("NoteLink")
+        .include("notes")
         .first();
 
       if (!child) continue;
 
-      persons.push(getPerson(child));
+      persons.push(await getPerson(genea, child.treeId, child));
 
       if (child.gedcomId) {
         family.childGedcomIds.push(child.gedcomId);
@@ -277,7 +275,6 @@ export namespace geneaDB {
     treeId: string,
     person: PersonDB,
   ): Promise<Person> {
-    console.log("person: ", person);
     let notes: Note[] = await getNotes(genea, treeId, person.notes);
     return {
       id: person.id,
