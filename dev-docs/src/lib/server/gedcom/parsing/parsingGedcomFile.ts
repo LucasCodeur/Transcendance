@@ -68,6 +68,7 @@ async function parseAST(
   parsed: ImportGed,
   fileName: string,
 ) {
+  console.log(JSON.stringify(nodes, null, 2));
   let res: ImportResult;
   let i = 0;
   let max = nodes.length;

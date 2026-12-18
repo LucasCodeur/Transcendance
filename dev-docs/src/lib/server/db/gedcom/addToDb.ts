@@ -159,34 +159,9 @@ export async function addPerson(
   person: Person,
   treeId: string,
 ) {
-  const events: EventDB[] = [];
-  const notes: NoteDB[] = [];
-
-  if (person.birth) events.push(mapEvent(person.birth, "BIRT"));
-  if (person.death) events.push(mapEvent(person.death, "DEAT"));
-  if (person.burial) events.push(mapEvent(person.burial, "BURI"));
-  for (let occu of person.occupations) events.push(mapEvent(occu, "OCCU"));
-  for (let educ of person.educations) events.push(mapEvent(educ, "EDUC"));
-  for (let reli of person.religions) events.push(mapEvent(reli, "RELI"));
-  for (let nati of person.nationalities) events.push(mapEvent(nati, "NATI"));
-  for (let resi of person.residences) events.push(mapEvent(resi, "RESI"));
-
-  console.log("ADD PERSON: events: bleach", events);
-
-  // console.log("ADD PERSON: events: prout: ", events);
   let newPerson;
-  // .include("childLinks", (childLinks) =>
-  //             childLinks.select(
-  //               "id",
-  //               "personId",
-  //               "partnershipId",
-  //               "personGedcomId",
-  //             ),
-  //           ),
   try {
-    newPerson = await genea.Person.include("events", (events) =>
-      events.include("notes"),
-    ).create({
+    newPerson = await genea.Person.create({
       treeId: treeId,
       gedcomId: person.gedcomId,
 
@@ -198,40 +173,42 @@ export async function addPerson(
       gender: person.gender,
 
       deceased: person.deceased,
-
-      events: (event: EventDB) => event.create(events),
     });
-    console.log("ADD RELATIONS NOTES BEFORE: ", newPerson.id);
-
-    await addRelationsNotes(
-      genea,
-      person.notes,
-      person.noteIds,
-      "person",
-      treeId,
-      newPerson.id,
-    );
   } catch (error) {
     console.error(error);
   }
-  const test = await genea.Person.where({
-    id: newPerson.id,
-  })
-    .include("events")
-    .first();
+  type eventSourced = { key: string; value: Event }[];
 
-  console.log("pinguin: ", newPerson);
-  for (let event of newPerson.events) {
-    console.log("event: patate: ", event.id);
-    if (event.notes || event.noteIds)
-      await addRelationsNotes(
-        genea,
-        event.notes,
-        event.noteIds,
-        "event",
-        treeId,
-        event.id,
-      );
+  let events: eventSourced = [];
+  const notes: NoteDB[] = [];
+
+  if (person.birth) events.push({ key: "BIRT", value: person.birth });
+  if (person.death) events.push({ key: "DEAT", value: person.death });
+  if (person.burial) events.push({ key: "BURI", value: person.burial });
+  for (let occu of person.occupations)
+    events.push({ key: "OCCU", value: occu });
+  for (let educ of person.educations) events.push({ key: "EDUC", value: educ });
+  for (let reli of person.religions) events.push({ key: "RELI", value: reli });
+  for (let nati of person.nationalities)
+    events.push({ key: "NATI", value: nati });
+  for (let resi of person.residences) events.push({ key: "RESI", value: resi });
+
+  console.log("events: ", events);
+  for (let event of events) {
+    if (event.value === undefined || event.value === null) continue;
+    const createdEvent = await genea.Event.create({
+      ...mapEvent(event.value, event.key),
+      personId: newPerson.id,
+    });
+
+    addRelationsNotes(
+      genea,
+      event.value.notes,
+      event.value.noteIds,
+      "event",
+      treeId,
+      createdEvent.id,
+    );
   }
 
   return newPerson;
