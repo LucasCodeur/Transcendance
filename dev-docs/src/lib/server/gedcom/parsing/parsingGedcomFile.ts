@@ -51,6 +51,7 @@ export async function importGedcomFile(caller: LocalsUser, parsed: ImportGed) {
         ],
       };
     } else {
+      console.log("here");
       const res: ImportResult = parseAST(
         caller,
         document.getNodes(),
@@ -68,7 +69,6 @@ async function parseAST(
   parsed: ImportGed,
   fileName: string,
 ) {
-  console.log(JSON.stringify(nodes, null, 2));
   let res: ImportResult;
   let i = 0;
   let max = nodes.length;

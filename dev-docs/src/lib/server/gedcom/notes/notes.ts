@@ -123,11 +123,10 @@ export async function getNotes(
   treeId: string,
   notes: NoteLink[],
 ): Promise<Note[] | null> {
-  if (notes === null || notes === undefined) return null;
-
   let notesZod: Note[] = [];
 
   console.log("notes: ", notes);
+  if (notes === null || notes === undefined) return null;
   for (let link of notes) {
     notesZod.push(await getNote(genea, link, treeId));
   }

@@ -41,7 +41,7 @@ export namespace geneaDB {
       id: personId,
     })
       .include("events", (event: EventDB) =>
-        event.include("date").include("address"),
+        event.include("date").include("address").include("notes"),
       )
       .include("partnerLinks")
       .include("childLinks")
@@ -153,7 +153,7 @@ export namespace geneaDB {
       .include("childLinks")
       .include("notes")
       .include("events", (event: EventDB) =>
-        event.include("date").include("address"),
+        event.include("date").include("address").include("notes"),
       )
       .first();
 
@@ -167,7 +167,7 @@ export namespace geneaDB {
         id: link.personId,
       })
         .include("events", (event: EventDB) =>
-          event.include("date").include("address"),
+          event.include("date").include("address").include("notes"),
         )
         .include("partnerLinks")
         .include("childLinks")
@@ -192,7 +192,7 @@ export namespace geneaDB {
         id: link.personId,
       })
         .include("events", (event: EventDB) =>
-          event.include("date").include("address"),
+          event.include("date").include("address").include("notes"),
         )
         .include("partnerLinks")
         .include("childLinks")
@@ -243,31 +243,51 @@ export namespace geneaDB {
     };
   }
 
-  function mapEvent(event: EventDB): Event {
+  async function mapEvent(
+    genea: GeneaDB,
+    treeId: string,
+    event: EventDB,
+  ): Promise<Event> {
+    const notes: Note[] | null = await getNotes(genea, treeId, event.notes);
     return {
       value: event.value,
       place: event.place,
-
       date: getDate(event.date),
       address: getAddress(event.address),
 
-      sourceIds: [],
+      citations: event.citations ?? [],
+
+      notes: notes,
+      noteIds: event.noteIds ?? [],
+
+      media: event.media ?? [],
+      objectIds: event.objectIds ?? [],
     };
   }
 
-  function getEvent(
+  async function getEvent(
+    genea: GeneaDB,
+    treeId: string,
     events: EventDB[] | undefined,
     type: EventType,
-  ): Event | undefined {
+  ): Promise<Event | undefined> {
     const event = events?.find((event) => event.type === type);
 
     if (!event) return undefined;
 
-    return mapEvent(event);
+    return mapEvent(genea, treeId, event);
   }
 
-  function getEvents(events: EventDB[] | undefined, type: EventType): Event[] {
-    return events?.filter((event) => event.type === type).map(mapEvent) ?? [];
+  async function getEvents(
+    genea: GeneaDB,
+    treeId: string,
+    events: EventDB[] | undefined,
+    type: EventType,
+  ): Promise<Event[]> {
+    const filteredEvents = events?.filter((event) => event.type === type) ?? [];
+    return Promise.all(
+      filteredEvents.map((event) => mapEvent(genea, treeId, event)),
+    );
   }
 
   export async function getPerson(
@@ -275,7 +295,8 @@ export namespace geneaDB {
     treeId: string,
     person: PersonDB,
   ): Promise<Person> {
-    let notes: Note[] = await getNotes(genea, treeId, person.notes);
+    let notes: Note[] | null = await getNotes(genea, treeId, person.notes);
+    console.log("Get person : pistache: ", notes);
     return {
       id: person.id,
       gedcomId: person.gedcomId,
@@ -289,15 +310,15 @@ export namespace geneaDB {
       gender: person.gender,
       deceased: person.deceased,
 
-      birth: getEvent(person.events, "BIRT"),
-      death: getEvent(person.events, "DEAT"),
-      burial: getEvent(person.events, "BURI"),
+      birth: await getEvent(genea, treeId, person.events, "BIRT"),
+      death: await getEvent(genea, treeId, person.events, "DEAT"),
+      burial: await getEvent(genea, treeId, person.events, "BURI"),
 
-      occupations: getEvents(person.events, "OCCU"),
-      educations: getEvents(person.events, "EDUC"),
-      nationalities: getEvents(person.events, "NATI"),
-      religions: getEvents(person.events, "RELI"),
-      residences: getEvents(person.events, "RESI"),
+      occupations: await getEvents(genea, treeId, person.events, "OCCU"),
+      educations: await getEvents(genea, treeId, person.events, "EDUC"),
+      nationalities: await getEvents(genea, treeId, person.events, "NATI"),
+      religions: await getEvents(genea, treeId, person.events, "RELI"),
+      residences: await getEvents(genea, treeId, person.events, "RESI"),
 
       familyAsSpouseIds:
         person.partnerLinks?.map((link: PartnerLinkDB) => link.partnershipId) ??
@@ -306,8 +327,10 @@ export namespace geneaDB {
       familyAsChildIds:
         person.childLinks?.map((link: ChildLinkDB) => link.partnershipId) ?? [],
 
+      citations: person.citations ?? [],
+      noteIds: person.noteIds ?? [],
       notes: notes,
-      sources: [],
+      media: person.media ?? [],
       objectIds: [],
     };
   }
@@ -317,7 +340,11 @@ export namespace geneaDB {
     treeId: string,
     partnership: PartnershipDB,
   ): Promise<Family> {
-    const notes: Note = await getNotes(genea, treeId, partnership.notes);
+    const notes: Note[] | null = await getNotes(
+      genea,
+      treeId,
+      partnership.notes,
+    );
     const family: Family = {
       id: partnership.id,
       gedcomId: partnership.gedcomId,
@@ -325,8 +352,8 @@ export namespace geneaDB {
       childIds: [],
       childGedcomIds: [],
 
-      marriage: getEvent(partnership.events, "MARR"),
-      divorce: getEvent(partnership.events, "DIV"),
+      marriage: await getEvent(genea, treeId, partnership.events, "MARR"),
+      divorce: await getEvent(genea, treeId, partnership.events, "DIV"),
 
       citations: [],
 
