@@ -14,9 +14,11 @@ export function parseIndividual(
   persons: Person[],
   value: string,
 ) {
+  console.log("PARSE INDIVIDUAL");
   const person: Person = parsePerson(node.children, value);
 
   let errors = validateIndividual(persons, person);
+  console.log("ERRORS INDIVIDUAL: ", errors);
   if (errors != undefined && errors.length > 0)
     return {
       success: false,
@@ -92,18 +94,6 @@ function parsePerson(nodes: ASTNode[], gedcomId: string): Person {
 
     if (pointer === undefined && xref) gedcomId = xref;
     else gedcomId = pointer;
-    console.log(
-      "PARSE PERSON: tag: ",
-      tag,
-      "pointer: ",
-      pointer,
-      "xref: ",
-      xref,
-      "gedcomId: ",
-      gedcomId,
-      "value: ",
-      value,
-    );
 
     switch (tag) {
       case "NAME":

@@ -10,7 +10,7 @@ export function parseNote(
   value: string | null,
   gedcomId: string | null,
 ) {
-  console.log("PARSE NOTE BEGIN");
+  console.log("PARSING NOTE");
   if (gedcomId && gedcomId[0] === "@" && value === null && nodes.length === 0) {
     return {
       success: true,
@@ -34,8 +34,6 @@ export function parseNote(
     isShared: isShared,
   };
 
-  console.log("Parse Note value: ", value);
-  console.log("Parse Note note: ", note);
   for (const node of nodes) {
     let tag = node.tokens?.TAG?.value;
 
@@ -49,8 +47,6 @@ export function parseNote(
     else if (tag === "LANG") note.language = value;
   }
 
-  console.log("note: ", note);
-  console.log("PARSE NOTE END");
   return {
     success: true,
     data: note,
@@ -62,7 +58,6 @@ export async function addNote(
   note: Note,
   treeId: string,
 ): NoteDB {
-  console.log("ADD NOTE: ", note);
   if (note && (note.text === undefined || note.text === null)) note.text = "";
   let newNote = await genea.Note.create({
     treeId: treeId,
@@ -125,7 +120,6 @@ export async function getNotes(
 ): Promise<Note[] | null> {
   let notesZod: Note[] = [];
 
-  console.log("notes: ", notes);
   if (notes === null || notes === undefined) return null;
   for (let link of notes) {
     notesZod.push(await getNote(genea, link, treeId));
@@ -145,7 +139,6 @@ export async function addRelationsNotes(
   if (type === "person") {
     if (notes) {
       for (let note of notes) {
-        console.log("RELATION ADD NOTE: ", note);
         const newNote = await genea.Note.create({
           treeId: treeId,
           gedcomId: note.gedcomId,
@@ -159,7 +152,6 @@ export async function addRelationsNotes(
           personId: id,
           noteId: newNote.id,
         });
-        console.log("RELATION ADD NOTE LINK: ", noteLink);
       }
     }
     if (notesIds) {
@@ -170,20 +162,14 @@ export async function addRelationsNotes(
         }).first();
         if (note === null) return;
 
-        console.log("RELATION ADD NOTE FIND NOTE : ", note);
-        console.log("RELATION ADD NOTE id: ", id);
         const noteLink = await genea.NoteLink.create({
           noteId: note.id,
           personId: id,
         });
-        console.log("RELATION ADD NOTE LINK: ", noteLink);
       }
     }
   } else if (type === "family") {
-    console.log("RELATION ADD FAMILY");
-    console.log("add relations notes: banane", notes);
     for (let note of notes) {
-      console.log("RELATION ADD NOTE: ", note);
       const newNote = await genea.Note.create({
         treeId: treeId,
         gedcomId: note.gedcomId,
@@ -193,8 +179,6 @@ export async function addRelationsNotes(
         isShared: note.isShared,
       });
 
-      console.log("RELATION ADD NOTE : newnnote", newNote);
-      console.log("ADD RELATION NOTE : PARTNERSHIPID: ", id);
       const noteLink = await genea.NoteLink.create({
         partnershipId: id,
         noteId: newNote.id,
@@ -214,11 +198,8 @@ export async function addRelationsNotes(
       });
     }
   } else if (type === "event") {
-    console.log("RELATION ADD EVENT");
-    console.log("add relations notes: menthe", notes);
     if (notes) {
       for (let note of notes) {
-        console.log("RELATION ADD NOTE: ", note);
         const newNote = await genea.Note.create({
           treeId: treeId,
           gedcomId: note.gedcomId,
@@ -228,8 +209,6 @@ export async function addRelationsNotes(
           isShared: note.isShared,
         });
 
-        console.log("RELATION ADD NOTE : newnnote", newNote);
-        console.log("ADD RELATION NOTE : PARTNERSHIPID: ", id);
         const noteLink = await genea.NoteLink.create({
           eventId: id,
           noteId: newNote.id,
@@ -248,6 +227,39 @@ export async function addRelationsNotes(
         const noteLink = await genea.NoteLink.create({
           noteId: note.id,
           eventId: id,
+        });
+      }
+    }
+  } else if (type === "repo") {
+    if (notes) {
+      for (let note of notes) {
+        const newNote = await genea.Note.create({
+          treeId: treeId,
+          gedcomId: note.gedcomId,
+          text: note.text,
+          mimeType: note.mimeType,
+          language: note.language,
+          isShared: note.isShared,
+        });
+
+        const noteLink = await genea.NoteLink.create({
+          repoId: id,
+          noteId: newNote.id,
+        });
+      }
+    }
+
+    if (notesIds) {
+      for (let noteId of notesIds) {
+        const note = await genea.Note.where({
+          gedcomId: noteId,
+          treeId: treeId,
+        }).first();
+        if (note === null) return;
+
+        const noteLink = await genea.NoteLink.create({
+          noteId: note.id,
+          repoId: id,
         });
       }
     }

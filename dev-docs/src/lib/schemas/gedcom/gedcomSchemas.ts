@@ -196,7 +196,7 @@ const eventSchema = z.object({
   citations: z.array(citationSchema).default([]),
 
   notes: z.array(noteSchema).default([]).nullish(),
-  noteIds: z.array(z.string()).default([]),
+  noteIds: z.array(z.string()).default([]).nullish(),
 
   media: z.array(mediaSchema).default([]),
   objectIds: z.array(z.string()).default([]),

@@ -51,7 +51,6 @@ namespace genealogy {
     partnerLinks    PartnerLink[]
     childLinks      ChildLink[]
     // sources	    Source[]
-    // citations    Citation[]
     notes	    NoteLink[]
   }
 
@@ -81,55 +80,6 @@ namespace genealogy {
     partnershipId   String
     partnerShip     Partnership @relation(fields: [partnershipId], references: [id])
   }
-
-  // Media file attached to a person
-  // model Media {
-  //   id              String @id @default(cuid(2))
-  //
-  //   files	    MediaFile[]
-  //   persons	    Person[]
-  //   partnerships    Partnership[] 
-  //   events	    Event[]
-  //   sources	    Source[]
-  //   citations	    Citation[]
-  //   notes	    Note[]
-  //
-  //   treeId	    String
-  //   tree	    Tree @relation(fields: [treeId], references: [id])
-  // }
-  //
-  // model	MediaFile {
-  //   id              String @id @default(cuid(2))
-  //
-  //   path	    String
-  //   format	    String
-  //   title	    String?
-  //   mediaType	    String?
-  //   mediaPhrase	    String?
-  //
-  //   mediaId	    String
-  //   media	    Media @relation(fields: [mediaId], references: [id])
-  // }
-
-  // model Source {
-  //   id		  String @id @default(cuid(2))
-  //   treeId	  String
-  //   gedcomId	  String
-  //
-  //   title	  String?
-  //   author	  String?
-  //   callNumber	  String?
-  //   abbreviation  String?
-  //   publication	  String?
-  //   text	  String?
-  //   mimeType	  String?
-  //   language	  String?
-  //
-  //   repositories  SourceRepository[]
-  //   citations	  Citation[]
-  //   media	  Media[]
-  //   notes	  Note[]
-  // }
 
   model Date {
     id		String @id @default(cuid(2))
@@ -163,20 +113,42 @@ namespace genealogy {
     event	Event?
   }
 
-  // model Repository {
-  //   id		String @id @default(cuid(2))
-  //   treeId      String
-  //   gedcomId	String
+  // model Source {
+  //     id	  String @id @default(cuid(2))
+  //     treeId	  String
+  //     gedcomId	  String
   //
-  //   name	String?
-  //   address	Address?
-  //   websites	String[]
-  //   phones	String[]
-  //   faxes	String[]
-  //   emails	String[]
-  //   sources	SourceRepository[]
-  //   notes	note[]
+  //     title	  String?
+  //     author	  String?
+  //     callNumber  String?
+  //     abbreviation  String?
+  //     publication   String?
+  //     text	  String?
+  //     mimeType	  String?
+  //     language	  String?
+  //
+  //     repositories  SourceRepository[]
+  //     notes	  NoteLink[]
   // }
+
+  model Repository {
+    id		String @id @default(cuid(2))
+    treeId      String
+    gedcomId	String
+
+    name	String?
+
+    addressId     String? @unique
+    address       Address? @relation(fields: [addressId], references: [id])
+
+    websites	String[]
+    phones	String[]
+    faxes	String[]
+    emails	String[]
+
+    // sources	SourceRepository[]
+    notes	NoteLink[]
+  }
 
   // model SourceRepository {
   //   id		  String @id @default(cuid(2))
@@ -187,19 +159,7 @@ namespace genealogy {
   //   repositoryId  String?
   //   repository	  Repository? @relation(fields: [repositoryId], references: [id])
   //
-  //   callNumbers	  CallNumber[]
   //   notes	  Note[]	
-  // }
-
-  // model CallNumber {
-  //   id			String @id @default(cuid(2))
-  //
-  //   value		String
-  //   mediaType		String?
-  //   mediaPhrase		String?
-  //
-  //   sourceRepositoryId	String
-  //   sourceRepository	SourceRepository
   // }
 
   model Event {
@@ -224,8 +184,8 @@ namespace genealogy {
     partnership   Partnership? @relation(fields: [partnershipId], references: [id])
 
     notes         NoteLink[]
-}
-  
+  } 
+
   model Note {
     id			String @id @default(cuid(2))
 
@@ -256,36 +216,10 @@ namespace genealogy {
 
     eventId		String?
     event		Event? @relation(fields: [eventId], references: [id])
-  }
 
-  // model Citation {
-  //   id		  String @id @default(cuid(2))
-  //
-  //   page	  String?
-  //   quality	  Int?
-  //   texts	  String[]
-  //   eventType	  String?
-  //   role	  String?
-  //   description	  String?
-  //
-  //   dateId	  String? @unique
-  //   date	  Date? @relation(fields: [dateId], references: [id])
-  //
-  //   sourceId	  String?
-  //   source	  Source? @relation(fields: [sourceId], references: [id])
-  //
-  //   eventId	  String?
-  //   event	  Event? @relation(fields: [eventId], references: [id])
-  //
-  //   personId	  String? 
-  //   person	  Person? @relation(fields: [personId], references: [id])
-  //
-  //   partnershipId String?
-  //   partnership	  Partnership? @relation(fields: [personId], references: [id])
-  //
-  //   notes	  Note[]
-  //   media	  Media[]
-  // }
+    repoId		String?
+    repository		Repository? @relation(fields: [repoId], references: [id])
+  }
 }
 
 // Family group chat or direct conversation

@@ -45,6 +45,8 @@ export function parseAddress(
         if (value != null && value != undefined)
           address.value = address.value + value;
         break;
+      default:
+        break;
     }
   }
   return address;
@@ -66,7 +68,6 @@ export function parseEvent(nodes: ASTNode[], value: string | null) {
     objectIds: [],
   };
 
-  console.log("PARSE EVENT value: ", value);
   for (const node of nodes) {
     let value;
     if (node.tokens.VALUE) value = node.tokens.VALUE.value;
@@ -91,15 +92,12 @@ export function parseEvent(nodes: ASTNode[], value: string | null) {
       event.address = parseAddress(node.children, value);
     } else if (tag === "NOTE") {
       res = parseNote(node.children, value, gedcomId);
-      console.log("res: data : pomme", res.data);
       if (res?.success) {
-        console.log("success: ", res.data);
         if (typeof res.data === "string") event.noteIds.push(res.data);
         else event.notes.push(res.data);
       }
     }
   }
 
-  console.log("PARSE EVENT : EVENT: chocolat: ", event);
   return event;
 }

@@ -72,6 +72,10 @@
       "model": "RecoveryCode",
       "namespace": "public"
     },
+    "Repository": {
+      "model": "Repository",
+      "namespace": "genealogy"
+    },
     "Session": {
       "model": "Session",
       "namespace": "public"
@@ -739,6 +743,13 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "repoId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -805,6 +816,22 @@
                   "model": "Person",
                   "namespace": "genealogy"
                 }
+              },
+              "repository": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "repoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Repository",
+                  "namespace": "genealogy"
+                }
               }
             },
             "storage": {
@@ -823,6 +850,9 @@
                 },
                 "personId": {
                   "column": "personId"
+                },
+                "repoId": {
+                  "column": "repoId"
                 }
               },
               "namespaceId": "genealogy",
@@ -1221,6 +1251,151 @@
               },
               "namespaceId": "genealogy",
               "table": "Person"
+            }
+          },
+          "Repository": {
+            "fields": {
+              "addressId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "emails": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "faxes": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "gedcomId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "phones": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "treeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "websites": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "address": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "addressId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Address",
+                  "namespace": "genealogy"
+                }
+              },
+              "notes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "repoId"
+                  ]
+                },
+                "to": {
+                  "model": "NoteLink",
+                  "namespace": "genealogy"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "addressId": {
+                  "column": "addressId"
+                },
+                "emails": {
+                  "column": "emails"
+                },
+                "faxes": {
+                  "column": "faxes"
+                },
+                "gedcomId": {
+                  "column": "gedcomId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "phones": {
+                  "column": "phones"
+                },
+                "treeId": {
+                  "column": "treeId"
+                },
+                "websites": {
+                  "column": "websites"
+                }
+              },
+              "namespaceId": "genealogy",
+              "table": "Repository"
             }
           },
           "Tree": {
@@ -2857,6 +3032,11 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "repoId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -2935,6 +3115,25 @@
                     "namespaceId": "genealogy",
                     "tableName": "Event"
                   }
+                },
+                {
+                  "index": {
+                    "name": "NoteLink_repoId_idx_4524cae4"
+                  },
+                  "source": {
+                    "columns": [
+                      "repoId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "NoteLink"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Repository"
+                  }
                 }
               ],
               "indexes": [
@@ -2968,6 +3167,14 @@
                   ],
                   "name": "NoteLink_personId_idx_e5e06b80",
                   "prefix": "NoteLink_personId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "repoId"
+                  ],
+                  "name": "NoteLink_repoId_idx_4524cae4",
+                  "prefix": "NoteLink_repoId_idx",
                   "unique": false
                 }
               ],
@@ -3193,6 +3400,125 @@
                 ]
               },
               "uniques": []
+            },
+            "Repository": {
+              "checks": [
+                {
+                  "expression": "array_position(\"emails\", NULL) IS NULL",
+                  "name": "Repository_emails_elem_not_null_235cd448",
+                  "prefix": "Repository_emails_elem_not_null"
+                },
+                {
+                  "expression": "array_position(\"faxes\", NULL) IS NULL",
+                  "name": "Repository_faxes_elem_not_null_2ca5fba2",
+                  "prefix": "Repository_faxes_elem_not_null"
+                },
+                {
+                  "expression": "array_position(\"phones\", NULL) IS NULL",
+                  "name": "Repository_phones_elem_not_null_e282be76",
+                  "prefix": "Repository_phones_elem_not_null"
+                },
+                {
+                  "expression": "array_position(\"websites\", NULL) IS NULL",
+                  "name": "Repository_websites_elem_not_null_a6f24cef",
+                  "prefix": "Repository_websites_elem_not_null"
+                }
+              ],
+              "columns": {
+                "addressId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "emails": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
+                },
+                "faxes": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
+                },
+                "gedcomId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "phones": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
+                },
+                "treeId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "websites": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "addressId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "addressId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Repository"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Address"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "addressId"
+                  ]
+                }
+              ]
             },
             "Tree": {
               "columns": {
@@ -4063,10 +4389,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "59bf30f9cf5f925a00377e1c170f2216955723c1b487f5a1acd8f468552caa4d"
+    "storageHash": "1f5c12c6e1f0349396a95b786e6eccedc1a71d74d5aa87ef95904a8eb9e808fd"
   },
   "execution": {
-    "executionHash": "e7fbe076b1851ed4e18810365775f74c86d8cd70bbf24c729c4ede2e96b2ece7",
+    "executionHash": "0911adc53a448742b53297ae0db846b61ecf3ba6c4514498b025f4f8df0b178a",
     "mutations": {
       "defaults": [
         {
@@ -4164,6 +4490,17 @@
           },
           "ref": {
             "entry": "Person",
+            "field": "id",
+            "namespace": "genealogy"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Repository",
             "field": "id",
             "namespace": "genealogy"
           }

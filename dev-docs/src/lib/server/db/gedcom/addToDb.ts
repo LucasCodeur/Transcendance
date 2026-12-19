@@ -11,8 +11,11 @@ import {
   type GeneaDate,
   type Event,
   type Address,
+  type Repository,
   type Note,
 } from "#lib/schemas/gedcom/gedcomSchemas.ts";
+
+import { addRepository } from "#lib/server/gedcom/repositories.ts";
 
 import type { Tree, TreeHeader } from "#lib/server/tree/types.ts";
 import { type Person, type Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
@@ -33,14 +36,17 @@ export namespace addDB {
     genea: GeneaDB,
     persons: Person[],
     families: Family[],
+    repositories: Repository[],
     notes: Note[],
     treeId: string,
   ) {
-    console.log("ADDDB ALL: NOTES: ", notes);
+    console.log("ADDDB ALL");
     try {
       for (let note of notes) await addNote(genea, note, treeId);
 
       for (let person of persons) await addPerson(genea, person, treeId);
+
+      for (let repo of repositories) await addRepository(genea, repo, treeId);
 
       for (let family of families) {
         let partnership = await genea.Partnership.where({
@@ -52,7 +58,6 @@ export namespace addDB {
 
         if (partnership == null) {
           partnership = await addPartnership(genea, treeId, family);
-          console.log("add relations notes: family.notes", family.notes);
           await addRelationsNotes(
             genea,
             family.notes,
@@ -69,6 +74,7 @@ export namespace addDB {
     } catch (error) {
       console.error(error);
     }
+    console.log("ADD DB END");
     return {
       success: true,
       data: undefined,
@@ -82,14 +88,12 @@ export async function addRelations(
   treeId: string,
   partnershipId: string,
 ) {
-  console.log("ADD RELATIONS broly: ", family);
   if (family.husbandGedcomId != undefined) {
     const person = await genea.Person.where({
       treeId: treeId,
       gedcomId: family.husbandGedcomId,
     }).first();
 
-    console.log("person: ", person);
     if (person != null) {
       const partnerLink = await genea.PartnerLink.create({
         personId: person?.id,
@@ -105,8 +109,6 @@ export async function addRelations(
       treeId: treeId,
       gedcomId: family.wifeGedcomId,
     }).first();
-
-    console.log("person: ", person);
 
     if (person != null) {
       const partnerLink = await genea.PartnerLink.create({
@@ -125,7 +127,6 @@ export async function addRelations(
         gedcomId: family.childGedcomIds[i],
       }).first();
 
-      console.log("person: ", person);
       if (person != null) {
         const childLink = await genea.ChildLink.create({
           personId: person?.id,
@@ -144,7 +145,6 @@ export async function addPartnership(
 ): PartnershipDB {
   const events: EventDB[] = [];
 
-  console.log("ADD PARTNERSHIP: FAMILY", family);
   if (family.marriage) events.push(mapEvent(family.marriage, "MARR"));
 
   if (family.divorce) events.push(mapEvent(family.divorce, "DIV"));
@@ -198,7 +198,6 @@ export async function addPerson(
     events.push({ key: "NATI", value: nati });
   for (let resi of person.residences) events.push({ key: "RESI", value: resi });
 
-  console.log("events: ", events);
   for (let event of events) {
     if (event.value === undefined || event.value === null) continue;
     const createdEvent = await genea.Event.create({
@@ -206,7 +205,7 @@ export async function addPerson(
       personId: newPerson.id,
     });
 
-    addRelationsNotes(
+    await addRelationsNotes(
       genea,
       event.value.notes,
       event.value.noteIds,
@@ -253,7 +252,7 @@ function mapEvent(event: Event, type: string): EventDB {
   };
 }
 
-function mapAddress(address: Address) {
+export function mapAddress(address: Address): AddressDB {
   return {
     value: address.value ?? null,
     city: address.city ?? null,

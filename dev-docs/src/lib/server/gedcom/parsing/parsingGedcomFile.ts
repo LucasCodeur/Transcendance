@@ -1,6 +1,6 @@
 import { GedcomDocument } from "@domorium/validator";
 import { parseIndividual } from "#lib/server/gedcom/parsing/parsingPerson.ts";
-import { parseRepository } from "#lib/server/gedcom/parsing/parsingRepository.ts";
+import { parseRepository } from "#lib/server/gedcom/repositories.js";
 import { parseFamily } from "#lib/server/gedcom/parsing/parsingFamily.ts";
 import { parseNote } from "#lib/server/gedcom/notes/notes.ts";
 import { geneaDB } from "#lib/server/db/gedcom/gedcom.ts";
@@ -51,7 +51,6 @@ export async function importGedcomFile(caller: LocalsUser, parsed: ImportGed) {
         ],
       };
     } else {
-      console.log("here");
       const res: ImportResult = parseAST(
         caller,
         document.getNodes(),
@@ -78,6 +77,7 @@ async function parseAST(
   let repositories: Repository[] = [];
   let notes: Note[] = [];
 
+  console.log("PARSING AST");
   while (i < max) {
     let value;
     if (nodes[i].tokens.VALUE) value = nodes[i].tokens.VALUE.value;
@@ -106,29 +106,17 @@ async function parseAST(
       case "FAM":
         res = await parseFamily(nodes[i], families);
         break;
-      // case "REPO":
-      //   res = await parseRepository(nodes[i], repositories);
-      //   break;
+      case "REPO":
+        res = await parseRepository(nodes[i], repositories);
+        break;
       case "NOTE":
-        console.log(
-          "PARSING AST: ",
-          "tag: ",
-          tag,
-          "value: ",
-          value,
-          "gedcomId: ",
-          gedcomId,
-          // pointer,
-          // "xref: ",
-          // xref,
-        );
         res = parseNote(nodes[i].children, value, gedcomId);
 
         if (res.success) notes.push(res.data);
-        console.log("res: ", res.data);
         break;
     }
     if (res && !res.success) {
+      console.log("res: ", res);
       return res;
     }
     i++;
@@ -136,7 +124,9 @@ async function parseAST(
 
   let treeId = "";
 
+  console.log("repositories: ", repositories);
   await db.transaction(async (tx) => {
+    console.log("INSIDE TRANSACTION");
     if (parsed.orgaOption === "new") {
       const respOrga = await tryCreateNewOrga(tx, caller.id, parsed.orgaName);
       if (respOrga.status === false) {
@@ -168,7 +158,14 @@ async function parseAST(
     }
     let genea = tx.orm.genealogy;
 
-    res = await addDB.all(genea, persons, families, notes, treeId);
+    res = await addDB.all(
+      genea,
+      persons,
+      families,
+      repositories,
+      notes,
+      treeId,
+    );
     if (res && !res.success) return res;
   });
 
@@ -177,7 +174,8 @@ async function parseAST(
 
 async function testDbToZod(persons: Person[], treeId: string) {
   try {
-    // console.log("persons: ", persons);
+    console.log("TEST DB TO ZOD BEGIN");
+
     let genea = db.orm.genealogy;
     const person = await genea.Person.where({
       fullName: persons[0].fullname,
@@ -188,6 +186,7 @@ async function testDbToZod(persons: Person[], treeId: string) {
       .include("notes")
       .include("events")
       .first();
+    console.log("TEST DB TO ZOD AFTER PERSON");
     // console.log("persons: ", persons);
     // console.log("ZOD PERSON: ", zodPerson);
     // console.log("person: ", person);

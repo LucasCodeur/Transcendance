@@ -9,6 +9,7 @@ import type { ASTNode } from "@domorium/validator";
 let genea = db.orm.genealogy;
 
 export async function parseFamily(node: ASTNode, families: Family[]) {
+  console.log("PARSING FAMILY");
   let nodes: ASTNode[] = node.children;
 
   const family: Family = {
@@ -32,7 +33,6 @@ export async function parseFamily(node: ASTNode, families: Family[]) {
     media: [],
     objectIds: [],
   };
-  console.log("PARSING FAMILY");
 
   for (let node of nodes) {
     let value;
@@ -49,37 +49,11 @@ export async function parseFamily(node: ASTNode, families: Family[]) {
     else if (pointer) gedcomId = pointer;
 
     let res;
-    console.log("value: ", value);
     if (tag === "HUSB") {
-      console.log(
-        "tag: ",
-        tag,
-        "value: ",
-        value,
-        "pointer: ",
-        pointer,
-        "xref: ",
-        xref,
-        "gedcomId: ",
-        gedcomId,
-      );
       family.husbandGedcomId = gedcomId;
     } else if (tag === "WIFE") {
-      console.log(
-        "tag: ",
-        tag,
-        "value: ",
-        value,
-        "pointer: ",
-        pointer,
-        "xref: ",
-        xref,
-        "gedcomId: ",
-        gedcomId,
-      );
       family.wifeGedcomId = gedcomId;
     } else if (tag === "CHIL") {
-      console.log("INSIDE CHIL");
       family.childGedcomIds.push(gedcomId);
     } else if (tag === "DIV") {
       family.divorce = parseEvent(node.children, value);
@@ -87,7 +61,6 @@ export async function parseFamily(node: ASTNode, families: Family[]) {
       family.marriage = parseEvent(node.children, value);
     } else if (tag === "NOTE") {
       res = parseNote(node.children, value, gedcomId);
-      console.log("res: data : ", res.data);
       if (res?.success) {
         if (typeof res.data === "string") family.noteIds.push(res.data);
         else family.notes.push(res.data);
@@ -95,7 +68,6 @@ export async function parseFamily(node: ASTNode, families: Family[]) {
     }
   }
 
-  console.log("family: vegeta: ", family);
   let errors = validateFamily(family);
   if (errors != undefined && errors.length > 0) {
     return {
