@@ -113,23 +113,23 @@ namespace genealogy {
     event	Event?
   }
 
-  // model Source {
-  //     id	  String @id @default(cuid(2))
-  //     treeId	  String
-  //     gedcomId	  String
-  //
-  //     title	  String?
-  //     author	  String?
-  //     callNumber  String?
-  //     abbreviation  String?
-  //     publication   String?
-  //     text	  String?
-  //     mimeType	  String?
-  //     language	  String?
-  //
-  //     repositories  SourceRepository[]
-  //     notes	  NoteLink[]
-  // }
+  model Source {
+      id	  String @id @default(cuid(2))
+      treeId	  String
+      gedcomId	  String
+
+      title	  String?
+      author	  String?
+      callNumber  String?
+      abbreviation  String?
+      publication   String?
+      text	  String?
+      mimeType	  String?
+      language	  String?
+
+      repositories  SourceRepository[]
+      notes	    NoteLink[]
+  }
 
   model Repository {
     id		String @id @default(cuid(2))
@@ -138,29 +138,33 @@ namespace genealogy {
 
     name	String?
 
-    addressId     String? @unique
-    address       Address? @relation(fields: [addressId], references: [id])
+    addressId   String? @unique
+    address     Address? @relation(fields: [addressId], references: [id])
 
     websites	String[]
     phones	String[]
     faxes	String[]
     emails	String[]
 
-    // sources	SourceRepository[]
+    sources	SourceRepository[]
     notes	NoteLink[]
   }
 
-  // model SourceRepository {
-  //   id		  String @id @default(cuid(2))
-  //
-  //   sourceId	  String
-  //   source	  Source @relation(fields: [sourceId], references: [id])
-  //
-  //   repositoryId  String?
-  //   repository	  Repository? @relation(fields: [repositoryId], references: [id])
-  //
-  //   notes	  Note[]	
-  // }
+  model SourceRepository {
+    id		  String @id @default(cuid(2))
+
+    sourceId	  String
+    source	  Source @relation(fields: [sourceId], references: [id])
+
+    repositoryId  String?
+    repository	  Repository? @relation(fields: [repositoryId], references: [id])
+
+    callNumber	  String?
+    mediaType	  String?
+    mediaPhrase	  String?
+
+    notes	  NoteLink[]	
+  }
 
   model Event {
     id            String @id @default(cuid(2))
@@ -219,6 +223,12 @@ namespace genealogy {
 
     repoId		String?
     repository		Repository? @relation(fields: [repoId], references: [id])
+
+    sourceRepoId	String?
+    sourceRepository	SourceRepository? @relation(fields: [sourceRepoId], references: [id])
+    
+    sourceId	String?
+    source	Source? @relation(fields: [sourceId], references: [id])
   }
 }
 

@@ -1,6 +1,7 @@
 import { GedcomDocument } from "@domorium/validator";
 import { parseIndividual } from "#lib/server/gedcom/parsing/parsingPerson.ts";
 import { parseRepository } from "#lib/server/gedcom/repositories.js";
+import { parseSource } from "#lib/server/gedcom/sources.js";
 import { parseFamily } from "#lib/server/gedcom/parsing/parsingFamily.ts";
 import { parseNote } from "#lib/server/gedcom/notes/notes.ts";
 import { geneaDB } from "#lib/server/db/gedcom/gedcom.ts";
@@ -11,6 +12,7 @@ import type {
   Person,
   Family,
   Note,
+  Source,
   Repository,
 } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode, GedcomError } from "@domorium/validator";
@@ -75,6 +77,7 @@ async function parseAST(
   let persons: Person[] = [];
   let families: Family[] = [];
   let repositories: Repository[] = [];
+  let sources: Source[] = [];
   let notes: Note[] = [];
 
   console.log("PARSING AST");
@@ -109,9 +112,11 @@ async function parseAST(
       case "REPO":
         res = await parseRepository(nodes[i], repositories);
         break;
+      case "SOUR":
+        res = parseSource(nodes[i], sources);
+        break;
       case "NOTE":
         res = parseNote(nodes[i].children, value, gedcomId);
-
         if (res.success) notes.push(res.data);
         break;
     }
@@ -239,101 +244,3 @@ function validateGedcomFile(document: GedcomDocument): string[] {
 
   return filesErrors;
 }
-
-// ----------------------------------------------------------------------------------------------------------------------------------- //
-// WARN: Figure out whether I need this information if yes:
-// TODO: to conform with my prisma schema.
-// 0 HEAD
-// 1 SOUR SIMPLE-APP
-// 2 NAME Simple GEDCOM Test
-// 2 VERS 1.0
-// 1 GEDC
-// 2 VERS 5.5.1
-// 2 FORM LINEAGE-LINKED
-// 1 CHAR UTF-8
-// 1 SUBM @U1@
-/**
- * @brief Parses general information about a GEDCOM file.
- * @param
- * @param
- * @return
- */
-// parseHeader()
-// ----------------------------------------------------------------------------------------------------------------------------------- //
-
-// TODO: to conform with my prisma schema.
-// 0 @F1@ FAM // POINTER //WARN: Maybe to save inside db.
-// 1 HUSB @I1@ // conjoint 1
-// 1 WIFE @I2@ // conjoin 2
-// 1 CHIL @I3@ // children
-// 1 MARR // mariage
-// 2 DATE 12 JUL 2005 // marriage date
-// 2 PLAC Paris, France // marriage place
-/**
- * @brief Parses information about a family and its relations. A family records relations and individuals.
- * @param
- * @param
- * @return
- *
- */
-// parseFamily()
-
-// ----------------------------------------------------------------------------------------------------------------------------------- //
-
-// TODO: to conform with my prisma schema.
-// 0 @S1@ SOUR // GEDCOM IDs source
-// 1 TITL Registre des naissances de Paris // full title's source
-// 1 ABBR Naissances Paris // Short version of the title. (Abrevation)
-// 1 AUTH Archives de Paris // Identifies the author, organization, or authority responsible for the source.
-// 1 REPO @R1@a // Indicate where the source is kept.
-// 2 CALN COTE-1234 // references that indicate where to find the source physically inside the depot.
-// DATA complementary infomration about the source.
-// PAGE usually used when a source is linked at an accurate information.
-// TEXT excerpt from a document
-// NOTE add a remark about a the source
-
-/**
- * @brief Parses information about a source. A source says where information comes from.
- * @param
- * @param
- * @return
- *
- */
-// parseSource()
-
-// ----------------------------------------------------------------------------------------------------------------------------------- //
-
-// TODO: to conform with my prisma schema.
-// 0 @U1@ SUBM
-// 1 NAME Test User
-// 1 ADDR 1 Test Street
-// 2 CITY Paris
-// 2 CTRY France
-// 1 PHON +33 6 12 34 56 78
-// 1 EMAIL test@example.com
-
-// NOTE:
-//  NAME  Nom du déclarant ou de l’organisme
-//  ADDR  Adresse
-//  ADR1  Première ligne de l’adresse
-//  ADR2  Deuxième ligne de l’adresse
-//  CITY  Ville
-//  STAE  Région ou État
-//  POST  Code postal
-//  CTRY  Pays
-//  PHON  Téléphone
-//  EMAIL  Adresse électronique
-//  FAX  Numéro de fax
-//  LANG  Langue
-//  NOTE  Remarque
-
-// ----------------------------------------------------------------------------------------------------------------------------------- //
-//
-/**
- * @brief SUBM the person or organization that created or transmitted the file. Normally you find SUBM in HEAD.
- * @param
- * @param
- * @return
- *
- */
-// parseSubmitter()

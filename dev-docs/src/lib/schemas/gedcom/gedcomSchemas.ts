@@ -61,12 +61,6 @@ export const geneaDateSchema = z.object({
 
 export type GeneaDate = z.infer<typeof geneaDateSchema>;
 
-const sourceReferenceSchema = z.object({
-  gedcomId: z.string().min(1),
-
-  page: optionalText,
-});
-
 export const gedcomFileSchema = z
   .file()
   .min(1)
@@ -74,8 +68,8 @@ export const gedcomFileSchema = z
     error: "Expected a GEDCOM (.ged) file",
   });
 
-const callNumberSchema = z.object({
-  id: z.string().optional(),
+export const callNumberSchema = z.object({
+  id: z.string().nullish(),
 
   value: z.string().min(1),
   mediaType: optionalText.nullish(),
@@ -127,10 +121,10 @@ export const repositorySchema = z.object({
 
 export type Repository = z.infer<typeof repositorySchema>;
 
-const repositoryReferenceSchema = z.object({
-  id: z.string().optional(),
+export const repositoryReferenceSchema = z.object({
+  id: z.string().nullish(),
 
-  repositoryId: z.string().min(1).nullish(),
+  repositoryGedcomId: z.string().min(1).nullish(),
 
   callNumbers: z.array(callNumberSchema).default([]),
 
@@ -140,7 +134,7 @@ const repositoryReferenceSchema = z.object({
 
 export type RepositoryReference = z.infer<typeof repositoryReferenceSchema>;
 
-const sourceSchema = z.object({
+export const sourceSchema = z.object({
   id: z.string().optional(),
   gedcomId: z.string().min(1).nullish(),
 
@@ -154,12 +148,10 @@ const sourceSchema = z.object({
   language: optionalText.nullish(),
 
   repositories: z.array(repositoryReferenceSchema).default([]),
+  repoIds: z.array(z.string()).default([]),
 
   notes: z.array(noteSchema).default([]),
   noteIds: z.array(z.string()).default([]),
-
-  media: z.array(mediaSchema).default([]),
-  objectIds: z.array(z.string()).default([]),
 });
 
 export type Source = z.infer<typeof sourceSchema>;

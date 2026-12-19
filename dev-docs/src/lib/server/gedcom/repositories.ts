@@ -90,6 +90,7 @@ export function parseRepository(nodes: ASTNode, repositories: Repository[]) {
           if (typeof res.data === "string") repository.noteIds.push(res.data);
           else repository.notes.push(res.data);
         }
+        break;
     }
   }
 
