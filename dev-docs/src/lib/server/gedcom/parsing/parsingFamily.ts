@@ -14,8 +14,12 @@ export async function parseFamily(node: ASTNode, families: Family[]) {
   const family: Family = {
     id: "",
     gedcomId: node.tokens.POINTER?.value,
+    husbandGedcomId: null,
     husbandId: null,
+
     wifeId: null,
+    wifeGedcomId: null,
+
     childIds: [],
     childGedcomIds: [],
     marriage: null,
@@ -28,6 +32,7 @@ export async function parseFamily(node: ASTNode, families: Family[]) {
     media: [],
     objectIds: [],
   };
+  console.log("PARSING FAMILY");
 
   for (let node of nodes) {
     let value;
@@ -39,9 +44,9 @@ export async function parseFamily(node: ASTNode, families: Family[]) {
     let pointer = node.tokens.POINTER?.value;
     let xref = node.tokens.XREF?.value;
 
-    let gedcomId: string | undefined = "";
-    if (pointer === undefined && xref) gedcomId = xref;
-    else gedcomId = pointer;
+    let gedcomId: string = "";
+    if (xref) gedcomId = xref;
+    else if (pointer) gedcomId = pointer;
 
     let res;
     console.log("value: ", value);
@@ -55,8 +60,10 @@ export async function parseFamily(node: ASTNode, families: Family[]) {
         pointer,
         "xref: ",
         xref,
+        "gedcomId: ",
+        gedcomId,
       );
-      family.husbandGedcomId = value;
+      family.husbandGedcomId = gedcomId;
     } else if (tag === "WIFE") {
       console.log(
         "tag: ",
@@ -67,11 +74,13 @@ export async function parseFamily(node: ASTNode, families: Family[]) {
         pointer,
         "xref: ",
         xref,
+        "gedcomId: ",
+        gedcomId,
       );
-      family.wifeGedcomId = value;
+      family.wifeGedcomId = gedcomId;
     } else if (tag === "CHIL") {
-      if (value != null && value != undefined)
-        family.childGedcomIds.push(value);
+      console.log("INSIDE CHIL");
+      family.childGedcomIds.push(gedcomId);
     } else if (tag === "DIV") {
       family.divorce = parseEvent(node.children, value);
     } else if (tag === "MARR") {
@@ -86,6 +95,7 @@ export async function parseFamily(node: ASTNode, families: Family[]) {
     }
   }
 
+  console.log("family: vegeta: ", family);
   let errors = validateFamily(family);
   if (errors != undefined && errors.length > 0) {
     return {

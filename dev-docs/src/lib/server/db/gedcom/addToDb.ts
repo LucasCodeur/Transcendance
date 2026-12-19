@@ -82,12 +82,14 @@ export async function addRelations(
   treeId: string,
   partnershipId: string,
 ) {
+  console.log("ADD RELATIONS broly: ", family);
   if (family.husbandGedcomId != undefined) {
     const person = await genea.Person.where({
       treeId: treeId,
       gedcomId: family.husbandGedcomId,
     }).first();
 
+    console.log("person: ", person);
     if (person != null) {
       const partnerLink = await genea.PartnerLink.create({
         personId: person?.id,
@@ -103,6 +105,8 @@ export async function addRelations(
       treeId: treeId,
       gedcomId: family.wifeGedcomId,
     }).first();
+
+    console.log("person: ", person);
 
     if (person != null) {
       const partnerLink = await genea.PartnerLink.create({
@@ -121,6 +125,7 @@ export async function addRelations(
         gedcomId: family.childGedcomIds[i],
       }).first();
 
+      console.log("person: ", person);
       if (person != null) {
         const childLink = await genea.ChildLink.create({
           personId: person?.id,
