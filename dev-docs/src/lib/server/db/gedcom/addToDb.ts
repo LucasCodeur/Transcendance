@@ -13,9 +13,11 @@ import {
   type Address,
   type Repository,
   type Note,
+  type Source,
 } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 
 import { addRepository } from "#lib/server/gedcom/repositories.ts";
+import { addSource } from "#lib/server/gedcom/sources.ts";
 
 import type { Tree, TreeHeader } from "#lib/server/tree/types.ts";
 import { type Person, type Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
@@ -37,6 +39,7 @@ export namespace addDB {
     persons: Person[],
     families: Family[],
     repositories: Repository[],
+    sources: Source[],
     notes: Note[],
     treeId: string,
   ) {
@@ -47,6 +50,8 @@ export namespace addDB {
       for (let person of persons) await addPerson(genea, person, treeId);
 
       for (let repo of repositories) await addRepository(genea, repo, treeId);
+
+      for (let source of sources) await addSource(genea, source, treeId);
 
       for (let family of families) {
         let partnership = await genea.Partnership.where({

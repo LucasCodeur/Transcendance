@@ -263,5 +263,71 @@ export async function addRelationsNotes(
         });
       }
     }
+  } else if (type === "source") {
+    if (notes) {
+      for (let note of notes) {
+        const newNote = await genea.Note.create({
+          treeId: treeId,
+          gedcomId: note.gedcomId,
+          text: note.text,
+          mimeType: note.mimeType,
+          language: note.language,
+          isShared: note.isShared,
+        });
+
+        const noteLink = await genea.NoteLink.create({
+          sourceId: id,
+          noteId: newNote.id,
+        });
+      }
+    }
+
+    if (notesIds) {
+      for (let noteId of notesIds) {
+        const note = await genea.Note.where({
+          gedcomId: noteId,
+          treeId: treeId,
+        }).first();
+        if (note === null) return;
+
+        const noteLink = await genea.NoteLink.create({
+          noteId: note.id,
+          sourceId: id,
+        });
+      }
+    }
+  } else if (type === "sourceRepo") {
+    if (notes) {
+      for (let note of notes) {
+        const newNote = await genea.Note.create({
+          treeId: treeId,
+          gedcomId: note.gedcomId,
+          text: note.text,
+          mimeType: note.mimeType,
+          language: note.language,
+          isShared: note.isShared,
+        });
+
+        const noteLink = await genea.NoteLink.create({
+          sourceRepoId: id,
+          noteId: newNote.id,
+        });
+      }
+    }
+
+    if (notesIds) {
+      for (let noteId of notesIds) {
+        const note = await genea.Note.where({
+          gedcomId: noteId,
+          treeId: treeId,
+        }).first();
+        if (note === null) return;
+
+        const noteLink = await genea.NoteLink.create({
+          noteId: note.id,
+          sourceRepoId: id,
+        });
+      }
+    }
   }
 }

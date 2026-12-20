@@ -8,6 +8,10 @@
       "model": "Address",
       "namespace": "genealogy"
     },
+    "CallNumber": {
+      "model": "CallNumber",
+      "namespace": "genealogy"
+    },
     "ChildLink": {
       "model": "ChildLink",
       "namespace": "genealogy"
@@ -79,6 +83,14 @@
     "Session": {
       "model": "Session",
       "namespace": "public"
+    },
+    "Source": {
+      "model": "Source",
+      "namespace": "genealogy"
+    },
+    "SourceRepository": {
+      "model": "SourceRepository",
+      "namespace": "genealogy"
     },
     "Tree": {
       "model": "Tree",
@@ -183,6 +195,84 @@
               },
               "namespaceId": "genealogy",
               "table": "Address"
+            }
+          },
+          "CallNumber": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "mediaPhrase": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "mediaType": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sourceRepositoryId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "value": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "sourceRepository": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "sourceRepositoryId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "SourceRepository",
+                  "namespace": "genealogy"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "mediaPhrase": {
+                  "column": "mediaPhrase"
+                },
+                "mediaType": {
+                  "column": "mediaType"
+                },
+                "sourceRepositoryId": {
+                  "column": "sourceRepositoryId"
+                },
+                "value": {
+                  "column": "value"
+                }
+              },
+              "namespaceId": "genealogy",
+              "table": "CallNumber"
             }
           },
           "ChildLink": {
@@ -750,6 +840,20 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "sourceId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sourceRepoId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -832,6 +936,38 @@
                   "model": "Repository",
                   "namespace": "genealogy"
                 }
+              },
+              "source": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "sourceId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Source",
+                  "namespace": "genealogy"
+                }
+              },
+              "sourceRepository": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "sourceRepoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "SourceRepository",
+                  "namespace": "genealogy"
+                }
               }
             },
             "storage": {
@@ -853,6 +989,12 @@
                 },
                 "repoId": {
                   "column": "repoId"
+                },
+                "sourceId": {
+                  "column": "sourceId"
+                },
+                "sourceRepoId": {
+                  "column": "sourceRepoId"
                 }
               },
               "namespaceId": "genealogy",
@@ -1362,6 +1504,21 @@
                   "model": "NoteLink",
                   "namespace": "genealogy"
                 }
+              },
+              "sources": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "repositoryId"
+                  ]
+                },
+                "to": {
+                  "model": "SourceRepository",
+                  "namespace": "genealogy"
+                }
               }
             },
             "storage": {
@@ -1396,6 +1553,252 @@
               },
               "namespaceId": "genealogy",
               "table": "Repository"
+            }
+          },
+          "Source": {
+            "fields": {
+              "abbreviation": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "author": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "gedcomId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "language": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "mimeType": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "publication": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "text": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "title": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "treeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "notes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "sourceId"
+                  ]
+                },
+                "to": {
+                  "model": "NoteLink",
+                  "namespace": "genealogy"
+                }
+              },
+              "repositories": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "sourceId"
+                  ]
+                },
+                "to": {
+                  "model": "SourceRepository",
+                  "namespace": "genealogy"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "abbreviation": {
+                  "column": "abbreviation"
+                },
+                "author": {
+                  "column": "author"
+                },
+                "gedcomId": {
+                  "column": "gedcomId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "language": {
+                  "column": "language"
+                },
+                "mimeType": {
+                  "column": "mimeType"
+                },
+                "publication": {
+                  "column": "publication"
+                },
+                "text": {
+                  "column": "text"
+                },
+                "title": {
+                  "column": "title"
+                },
+                "treeId": {
+                  "column": "treeId"
+                }
+              },
+              "namespaceId": "genealogy",
+              "table": "Source"
+            }
+          },
+          "SourceRepository": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "repositoryId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sourceId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "callNumbers": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "sourceRepositoryId"
+                  ]
+                },
+                "to": {
+                  "model": "CallNumber",
+                  "namespace": "genealogy"
+                }
+              },
+              "notes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "sourceRepoId"
+                  ]
+                },
+                "to": {
+                  "model": "NoteLink",
+                  "namespace": "genealogy"
+                }
+              },
+              "repository": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "repositoryId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Repository",
+                  "namespace": "genealogy"
+                }
+              },
+              "source": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "sourceId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Source",
+                  "namespace": "genealogy"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "repositoryId": {
+                  "column": "repositoryId"
+                },
+                "sourceId": {
+                  "column": "sourceId"
+                }
+              },
+              "namespaceId": "genealogy",
+              "table": "SourceRepository"
             }
           },
           "Tree": {
@@ -2592,6 +2995,72 @@
               },
               "uniques": []
             },
+            "CallNumber": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "mediaPhrase": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "mediaType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "sourceRepositoryId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "value": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "CallNumber_sourceRepositoryId_idx_81cda418"
+                  },
+                  "source": {
+                    "columns": [
+                      "sourceRepositoryId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "CallNumber"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "SourceRepository"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "sourceRepositoryId"
+                  ],
+                  "name": "CallNumber_sourceRepositoryId_idx_81cda418",
+                  "prefix": "CallNumber_sourceRepositoryId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "ChildLink": {
               "columns": {
                 "id": {
@@ -3037,6 +3506,16 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "sourceId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "sourceRepoId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -3134,6 +3613,44 @@
                     "namespaceId": "genealogy",
                     "tableName": "Repository"
                   }
+                },
+                {
+                  "index": {
+                    "name": "NoteLink_sourceRepoId_idx_c2aadc95"
+                  },
+                  "source": {
+                    "columns": [
+                      "sourceRepoId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "NoteLink"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "SourceRepository"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "NoteLink_sourceId_idx_d92a2571"
+                  },
+                  "source": {
+                    "columns": [
+                      "sourceId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "NoteLink"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Source"
+                  }
                 }
               ],
               "indexes": [
@@ -3175,6 +3692,22 @@
                   ],
                   "name": "NoteLink_repoId_idx_4524cae4",
                   "prefix": "NoteLink_repoId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "sourceId"
+                  ],
+                  "name": "NoteLink_sourceId_idx_d92a2571",
+                  "prefix": "NoteLink_sourceId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "sourceRepoId"
+                  ],
+                  "name": "NoteLink_sourceRepoId_idx_c2aadc95",
+                  "prefix": "NoteLink_sourceRepoId_idx",
                   "unique": false
                 }
               ],
@@ -3519,6 +4052,151 @@
                   ]
                 }
               ]
+            },
+            "Source": {
+              "columns": {
+                "abbreviation": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "author": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "gedcomId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "language": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "mimeType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "publication": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "text": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "title": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "treeId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "SourceRepository": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "repositoryId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "sourceId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "SourceRepository_sourceId_idx_d92a2571"
+                  },
+                  "source": {
+                    "columns": [
+                      "sourceId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "SourceRepository"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Source"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SourceRepository_repositoryId_idx_dce7a8ba"
+                  },
+                  "source": {
+                    "columns": [
+                      "repositoryId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "SourceRepository"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Repository"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "repositoryId"
+                  ],
+                  "name": "SourceRepository_repositoryId_idx_dce7a8ba",
+                  "prefix": "SourceRepository_repositoryId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "sourceId"
+                  ],
+                  "name": "SourceRepository_sourceId_idx_d92a2571",
+                  "prefix": "SourceRepository_sourceId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
             },
             "Tree": {
               "columns": {
@@ -4389,10 +5067,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "1f5c12c6e1f0349396a95b786e6eccedc1a71d74d5aa87ef95904a8eb9e808fd"
+    "storageHash": "8473e1b886dd3b93a638ce0b9672b6cdbc3bc3d339d94c5a4f3e46834c7774e8"
   },
   "execution": {
-    "executionHash": "0911adc53a448742b53297ae0db846b61ecf3ba6c4514498b025f4f8df0b178a",
+    "executionHash": "b146f14de17750667397e506c3fac8dc1cbaad0788d072f3da72328a0aa0e226",
     "mutations": {
       "defaults": [
         {
@@ -4402,6 +5080,17 @@
           },
           "ref": {
             "entry": "Address",
+            "field": "id",
+            "namespace": "genealogy"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "CallNumber",
             "field": "id",
             "namespace": "genealogy"
           }
@@ -4501,6 +5190,28 @@
           },
           "ref": {
             "entry": "Repository",
+            "field": "id",
+            "namespace": "genealogy"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Source",
+            "field": "id",
+            "namespace": "genealogy"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "SourceRepository",
             "field": "id",
             "namespace": "genealogy"
           }

@@ -36,7 +36,6 @@ namespace genealogy {
     // medias     Media[]
     partnerLinks  PartnerLink[]
     childLinks    ChildLink[]
-    // citations  Citation[]
     notes	  NoteLink[]
   }
 
@@ -120,7 +119,6 @@ namespace genealogy {
 
       title	  String?
       author	  String?
-      callNumber  String?
       abbreviation  String?
       publication   String?
       text	  String?
@@ -159,11 +157,18 @@ namespace genealogy {
     repositoryId  String?
     repository	  Repository? @relation(fields: [repositoryId], references: [id])
 
-    callNumber	  String?
-    mediaType	  String?
-    mediaPhrase	  String?
-
     notes	  NoteLink[]	
+    callNumbers	  CallNumber[]
+  }
+
+  model CallNumber {
+    id          String  @id @default(cuid(2))
+    value       String
+    mediaType   String?
+    mediaPhrase String?
+
+    sourceRepositoryId String
+    sourceRepository SourceRepository @relation(fields: [sourceRepositoryId], references: [id])
   }
 
   model Event {
@@ -227,8 +232,8 @@ namespace genealogy {
     sourceRepoId	String?
     sourceRepository	SourceRepository? @relation(fields: [sourceRepoId], references: [id])
     
-    sourceId	String?
-    source	Source? @relation(fields: [sourceId], references: [id])
+    sourceId		String?
+    source		Source? @relation(fields: [sourceId], references: [id])
   }
 }
 

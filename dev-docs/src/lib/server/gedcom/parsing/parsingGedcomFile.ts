@@ -168,6 +168,7 @@ async function parseAST(
       persons,
       families,
       repositories,
+      sources,
       notes,
       treeId,
     );

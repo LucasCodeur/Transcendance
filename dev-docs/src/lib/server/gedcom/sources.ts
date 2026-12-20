@@ -22,7 +22,7 @@ import {
 
 import type { ImportResult } from "#lib/../routes/(app)/import/+page.server.ts";
 
-type RepoDB = Scalars<Models.genealogy_Source>;
+type SourceDB = Scalars<Models.genealogy_Source>;
 type GeneaDB = typeof db.orm.genealogy;
 
 export function parseSource(
@@ -67,19 +67,19 @@ export function parseSource(
 
     switch (tag) {
       case "TITL":
-        source.title = value;
+        source.title = parseMultiline(node);
         break;
       case "AUTH":
-        source.author = value;
+        source.author = parseMultiline(node);
         break;
       case "ABBR":
-        source.abbreviation = value;
+        source.abbreviation = parseMultiline(node);
         break;
       case "PUBL":
-        source.publication = value;
+        source.publication = parseMultiline(node);
         break;
       case "TEXT":
-        source.text = value;
+        source.text = parseMultiline(node);
         break;
       case "REPO":
         console.log("gedcomId: ", gedcomId, "value: ", value);
@@ -88,13 +88,15 @@ export function parseSource(
           if (res.success) source.repositories.push(res.data);
           else return res;
         }
+
         break;
       case "NOTE":
         res = parseNote(node.children, value, gedcomId);
         if (res?.success) {
           if (typeof res.data === "string") source.noteIds.push(res.data);
           else source.notes.push(res.data);
-        }
+        } else return res;
+
         break;
     }
   }
@@ -114,6 +116,7 @@ export function parseSource(
     };
   } else sources.push(source);
   console.log("final source: ", JSON.stringify(source, null, 2));
+  return { success: true, data: undefined };
 }
 
 function validateSource(source: Source) {
@@ -203,9 +206,9 @@ function parseCallNumber(
   };
 
   console.log("parsecallnumber: begin");
-
   for (const node of nodes) {
     console.log("inside if parse call number");
+    if (node.tokens?.TAG?.value !== "MEDI") continue;
 
     callNumber.mediaType = node.tokens?.VALUE?.value ?? null;
 
@@ -237,6 +240,20 @@ function parseCallNumber(
   return { success: true, data: callNumber };
 }
 
+function parseMultiline(node: ASTNode): string {
+  let text = node.tokens?.VALUE?.value ?? "";
+
+  for (const child of node.children ?? []) {
+    const tag = child.tokens?.TAG?.value;
+    const value = child.tokens?.VALUE?.value ?? "";
+
+    if (tag === "CONT") text += "\n" + value;
+    if (tag === "CONC") text += value;
+  }
+
+  return text;
+}
+
 function validateCallNumber(callNumber: CallNumber) {
   console.log("VALIDATE CALL NUMBER");
   const validCallNumber = callNumberSchema.safeParse(callNumber);
@@ -256,35 +273,78 @@ function validateRepo(repo: RepositoryReference) {
   }
 }
 
-// export async function addSource(
-//   genea: GeneaDB,
-//   repo: Source,
-//   treeId: string,
-// ): Promise<RepoDB> {
-//   let newRepo;
-//   try {
-//     newRepo = await genea.Source.create({
-//       treeId: treeId,
-//       gedcomId: repo.gedcomId,
-//
-//       name: repo.name,
-//       address: (address) => address.create(mapAddress(repo.address!)),
-//       websites: repo.websites,
-//       phones: repo.phones,
-//       faxes: repo.faxes,
-//       emails: repo.emails,
-//     });
-//     await addRelationsNotes(
-//       genea,
-//       repo.notes,
-//       repo.noteIds,
-//       "repo",
-//       treeId,
-//       newRepo.id,
-//     );
-//   } catch (error) {
-//     console.error(error);
-//   }
-//
-//   return newRepo;
-// }
+export async function addSource(
+  genea: GeneaDB,
+  source: Source,
+  treeId: string,
+): Promise<SourceDB> {
+  let newSource;
+  console.log("ADD SOURCE BEGIN: source : ", source);
+  try {
+    newSource = await genea.Source.create({
+      treeId: treeId,
+      gedcomId: source.gedcomId,
+
+      title: source.title,
+      author: source.author,
+      abbreviation: source.abbreviation,
+      publication: source.publication,
+      text: source.text,
+      mimeType: source.mimeType,
+      language: source.language,
+    });
+    await addRelationsNotes(
+      genea,
+      source.notes,
+      source.noteIds,
+      "source",
+      treeId,
+      newSource.id,
+    );
+    source.id = newSource.id;
+    await addRepoRelations(genea, treeId, source);
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+
+  console.log("ADD SOURCE END: new Source: ", newSource);
+  return newSource;
+}
+
+export async function addRepoRelations(
+  genea: GeneaDB,
+  treeId: string,
+  source: Source,
+) {
+  for (let repo of source.repositories) {
+    const repoDB = await genea.Repository.where({
+      treeId: treeId,
+      gedcomId: repo.repositoryGedcomId,
+    }).first();
+
+    if (repoDB === null) continue;
+
+    const sourceRepo = await genea.SourceRepository.create({
+      sourceId: source.id,
+      repositoryId: repoDB.id,
+    });
+
+    for (let callNumber of repo.callNumbers) {
+      const callNumberDB = await genea.CallNumber.create({
+        value: callNumber.value,
+        mediaType: callNumber.mediaType,
+        mediaPhrase: callNumber.mediaPhrase,
+        sourceRepositoryId: sourceRepo.id,
+      });
+    }
+    await addRelationsNotes(
+      genea,
+      repo.notes,
+      repo.noteIds,
+      "sourceRepo",
+      treeId,
+      sourceRepo.id,
+    );
+  }
+}
