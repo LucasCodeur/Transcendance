@@ -33,9 +33,9 @@ namespace genealogy {
     deceased      Boolean?
 
     events	  Event[]
-    // medias     Media[]
     partnerLinks  PartnerLink[]
     childLinks    ChildLink[]
+    citations	  Citation[]
     notes	  NoteLink[]
   }
 
@@ -49,7 +49,7 @@ namespace genealogy {
 
     partnerLinks    PartnerLink[]
     childLinks      ChildLink[]
-    // sources	    Source[]
+    citations	    Citation[]
     notes	    NoteLink[]
   }
 
@@ -113,20 +113,21 @@ namespace genealogy {
   }
 
   model Source {
-      id	  String @id @default(cuid(2))
-      treeId	  String
-      gedcomId	  String
+    id	  String @id @default(cuid(2))
+    treeId	  String
+    gedcomId	  String
 
-      title	  String?
-      author	  String?
-      abbreviation  String?
-      publication   String?
-      text	  String?
-      mimeType	  String?
-      language	  String?
+    title	  String?
+    author	  String?
+    abbreviation  String?
+    publication   String?
+    text	  String?
+    mimeType	  String?
+    language	  String?
 
-      repositories  SourceRepository[]
-      notes	    NoteLink[]
+    repositories  SourceRepository[]
+    notes	  NoteLink[]
+    citations	  Citation[]
   }
 
   model Repository {
@@ -193,6 +194,7 @@ namespace genealogy {
     partnership   Partnership? @relation(fields: [partnershipId], references: [id])
 
     notes         NoteLink[]
+    citations	  Citation[]
   } 
 
   model Note {
@@ -234,7 +236,46 @@ namespace genealogy {
     
     sourceId		String?
     source		Source? @relation(fields: [sourceId], references: [id])
+
+    citationId		String?
+    citation		Citation? @relation(fields: [citationId], references: [id])
   }
+
+  model CitationText {
+      id         String @id @default(cuid(2))
+      citationId String
+      citation   Citation @relation(fields: [citationId], references: [id])
+
+      text       String
+  }
+
+  model Citation {
+    id		  String  @id @default(cuid(2))
+
+    sourceId	  String
+    source	  Source @relation(fields: [sourceId], references: [id])
+
+    eventId	  String?
+    event	  Event? @relation(fields: [eventId], references: [id])
+
+    personId	  String?
+    person	  Person? @relation(fields: [personId], references: [id])
+
+    partnershipId String?
+    partnership	  Partnership? @relation(fields: [partnershipId], references: [id])
+
+    dateId        String? @unique
+    date          Date? @relation(fields: [dateId], references: [id])
+
+    page	  String?
+    quality	  Int?
+    eventType	  String?
+    role	  String?
+
+    texts	  CitationText[]
+    notes         NoteLink[]
+} 
+
 }
 
 // Family group chat or direct conversation

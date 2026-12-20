@@ -1,37 +1,26 @@
-import { db } from "../client.ts";
+import { db } from "../client.js";
+import { addNote, addRelationsNotes } from "#lib/server/gedcom/notes/notes.js";
 import {
-  addNote,
-  mapNote,
-  mapNotes,
-  addRelationsNotes,
-} from "#lib/server/gedcom/notes/notes.ts";
-import {
-  personSchema,
-  familySchema,
   type GeneaDate,
   type Event,
   type Address,
   type Repository,
   type Note,
   type Source,
-} from "#lib/schemas/gedcom/gedcomSchemas.ts";
+} from "#lib/schemas/gedcom/gedcomSchemas.js";
 
-import { addRepository } from "#lib/server/gedcom/repositories.ts";
-import { addSource } from "#lib/server/gedcom/sources.ts";
+import { addRepository } from "#lib/server/gedcom/repositories.js";
+import { addSource, addCitationRelations } from "#lib/server/gedcom/sources.js";
 
-import type { Tree, TreeHeader } from "#lib/server/tree/types.ts";
-import { type Person, type Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import { type Person, type Family } from "#lib/schemas/gedcom/gedcomSchemas.js";
 import type { Scalars } from "@prisma/orm-postgres/components";
 
-type Date = Scalars<Models.genealogy_Date>;
+type DateDB = Scalars<Models.genealogy_Date>;
 type AddressDB = Scalars<Models.genealogy_Address>;
-type PersonDB = Scalars<Models.genealogy_Person>;
 type PartnershipDB = Scalars<Models.genealogy_Partnership>;
 type EventDB = Scalars<Models.genealogy_Event>;
 type NoteDB = Scalars<Models.genealogy_Note>;
 type GeneaDB = typeof db.orm.genealogy;
-
-type EventType = EventDB["type"];
 
 export namespace addDB {
   export async function all(
@@ -47,11 +36,11 @@ export namespace addDB {
     try {
       for (let note of notes) await addNote(genea, note, treeId);
 
-      for (let person of persons) await addPerson(genea, person, treeId);
-
       for (let repo of repositories) await addRepository(genea, repo, treeId);
 
       for (let source of sources) await addSource(genea, source, treeId);
+
+      for (let person of persons) await addPerson(genea, person, treeId);
 
       for (let family of families) {
         let partnership = await genea.Partnership.where({
@@ -71,9 +60,15 @@ export namespace addDB {
             treeId,
             partnership.id,
           );
+
           if (partnership && partnership.id)
             await addRelations(genea, family, treeId, partnership.id);
           else return;
+
+          await addCitationRelations(genea, treeId, family.citations, {
+            kind: "family",
+            id: partnership.id,
+          });
         }
       }
     } catch (error) {
@@ -184,46 +179,67 @@ export async function addPerson(
 
       deceased: person.deceased,
     });
-  } catch (error) {
-    console.error(error);
-  }
-  type eventSourced = { key: string; value: Event }[];
-
-  let events: eventSourced = [];
-  const notes: NoteDB[] = [];
-
-  if (person.birth) events.push({ key: "BIRT", value: person.birth });
-  if (person.death) events.push({ key: "DEAT", value: person.death });
-  if (person.burial) events.push({ key: "BURI", value: person.burial });
-  for (let occu of person.occupations)
-    events.push({ key: "OCCU", value: occu });
-  for (let educ of person.educations) events.push({ key: "EDUC", value: educ });
-  for (let reli of person.religions) events.push({ key: "RELI", value: reli });
-  for (let nati of person.nationalities)
-    events.push({ key: "NATI", value: nati });
-  for (let resi of person.residences) events.push({ key: "RESI", value: resi });
-
-  for (let event of events) {
-    if (event.value === undefined || event.value === null) continue;
-    const createdEvent = await genea.Event.create({
-      ...mapEvent(event.value, event.key),
-      personId: newPerson.id,
-    });
 
     await addRelationsNotes(
       genea,
-      event.value.notes,
-      event.value.noteIds,
-      "event",
+      person.notes ?? [],
+      person.noteIds ?? [],
+      "person",
       treeId,
-      createdEvent.id,
+      newPerson.id,
     );
-  }
+    type eventSourced = { key: string; value: Event }[];
 
+    let events: eventSourced = [];
+    const notes: NoteDB[] = [];
+
+    if (person.birth) events.push({ key: "BIRT", value: person.birth });
+    if (person.death) events.push({ key: "DEAT", value: person.death });
+    if (person.burial) events.push({ key: "BURI", value: person.burial });
+    for (let occu of person.occupations)
+      events.push({ key: "OCCU", value: occu });
+    for (let educ of person.educations)
+      events.push({ key: "EDUC", value: educ });
+    for (let reli of person.religions)
+      events.push({ key: "RELI", value: reli });
+    for (let nati of person.nationalities)
+      events.push({ key: "NATI", value: nati });
+    for (let resi of person.residences)
+      events.push({ key: "RESI", value: resi });
+
+    for (let event of events) {
+      if (event.value === undefined || event.value === null) continue;
+      const createdEvent = await genea.Event.create({
+        ...mapEvent(event.value, event.key),
+        personId: newPerson.id,
+      });
+
+      await addRelationsNotes(
+        genea,
+        event.value.notes ?? [],
+        event.value.noteIds ?? [],
+        "event",
+        treeId,
+        createdEvent.id,
+      );
+
+      await addCitationRelations(genea, treeId, event.value.citations, {
+        kind: "event",
+        id: createdEvent.id,
+      });
+    }
+
+    await addCitationRelations(genea, treeId, person.citations, {
+      kind: "person",
+      id: newPerson.id,
+    });
+  } catch (error) {
+    console.error(error);
+  }
   return newPerson;
 }
 
-function mapDate(date: GeneaDate) {
+export function mapDate(date: GeneaDate): DateDB {
   return {
     raw: date.raw,
     qualifier: date.qualifier,
@@ -241,7 +257,17 @@ function mapDate(date: GeneaDate) {
   };
 }
 
-function mapEvent(event: Event, type: string): EventDB {
+export function mapAddress(address: Address): AddressDB {
+  return {
+    value: address.value ?? null,
+    city: address.city ?? null,
+    state: address.state ?? null,
+    post: address.postalCode ?? null,
+    country: address.country ?? null,
+  };
+}
+
+export function mapEvent(event: Event, type: string): EventDB {
   return {
     type: type,
     place: event.place,
@@ -254,15 +280,5 @@ function mapEvent(event: Event, type: string): EventDB {
     ...(event.address != null && {
       address: (address) => address.create(mapAddress(event.address!)),
     }),
-  };
-}
-
-export function mapAddress(address: Address): AddressDB {
-  return {
-    value: address.value ?? null,
-    city: address.city ?? null,
-    state: address.state ?? null,
-    post: address.postalCode ?? null,
-    country: address.country ?? null,
   };
 }

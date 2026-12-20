@@ -9,12 +9,7 @@ import { parseAddress } from "#lib/server/gedcom/parsing/parsingUtils.js";
 import { parseNote } from "#lib/server/gedcom/notes/notes.ts";
 import { db } from "#lib/server/db/client.js";
 import { mapAddress } from "#lib/server/db/gedcom/addToDb.js";
-import {
-  addNote,
-  mapNote,
-  mapNotes,
-  addRelationsNotes,
-} from "#lib/server/gedcom/notes/notes.ts";
+import { addRelationsNotes, getNotes } from "#lib/server/gedcom/notes/notes.ts";
 
 type RepoDB = Scalars<Models.genealogy_Repository>;
 type GeneaDB = typeof db.orm.genealogy;
@@ -64,7 +59,17 @@ export function parseRepository(nodes: ASTNode, repositories: Repository[]) {
 
     let res;
 
-    if (value === undefined || value === null) continue;
+    console.log(
+      "jolie",
+      "tag: ",
+      tag,
+      "pointer: ",
+      pointer,
+      "xref: ",
+      xref,
+      "gedcomId: ",
+      gedcomId,
+    );
     switch (tag) {
       case "NAME":
         repository.name = value;
@@ -73,16 +78,16 @@ export function parseRepository(nodes: ASTNode, repositories: Repository[]) {
         repository.address = parseAddress(node.children, value);
         break;
       case "WWW":
-        repository.websites.push(value);
+        if (value) repository.websites.push(value);
         break;
       case "PHON":
-        repository.phones.push(value);
+        if (value) repository.phones.push(value);
         break;
       case "EMAIL":
-        repository.emails.push(value);
+        if (value) repository.emails.push(value);
         break;
       case "FAX":
-        repository.faxes.push(value);
+        if (value) repository.faxes.push(value);
         break;
       case "NOTE":
         res = parseNote(node.children, value, gedcomId);
@@ -121,6 +126,15 @@ export async function addRepository(
   repo: Repository,
   treeId: string,
 ): Promise<RepoDB> {
+  if (!repo.gedcomId) {
+    throw new Error("Missing GEDCOM ID for repository");
+  }
+  console.log("REPO NOTES:", {
+    gedcomId: repo.gedcomId,
+    notes: repo.notes,
+    noteIds: repo.noteIds,
+  });
+
   let newRepo;
   try {
     newRepo = await genea.Repository.create({
@@ -134,6 +148,7 @@ export async function addRepository(
       faxes: repo.faxes,
       emails: repo.emails,
     });
+
     await addRelationsNotes(
       genea,
       repo.notes,
@@ -144,7 +159,42 @@ export async function addRepository(
     );
   } catch (error) {
     console.error(error);
+    throw error;
   }
 
   return newRepo;
+}
+
+export async function getRepository(
+  genea: GeneaDB,
+  treeId: string,
+  repository?: RepoDB | null,
+): Promise<Repository | null> {
+  if (!repository) return null;
+
+  const notes = await getNotes(genea, treeId, repository.notes);
+
+  return {
+    id: repository.id,
+    gedcomId: repository.gedcomId,
+    name: repository.name,
+
+    address: repository.address
+      ? {
+          value: repository.address.value,
+          city: repository.address.city,
+          state: repository.address.state,
+          postalCode: repository.address.post,
+          country: repository.address.country,
+        }
+      : null,
+
+    phones: repository.phones ?? [],
+    emails: repository.emails ?? [],
+    websites: repository.websites ?? [],
+    faxes: repository.faxes ?? [],
+
+    notes: notes ?? [],
+    noteIds: [],
+  };
 }

@@ -16,6 +16,14 @@
       "model": "ChildLink",
       "namespace": "genealogy"
     },
+    "Citation": {
+      "model": "Citation",
+      "namespace": "genealogy"
+    },
+    "CitationText": {
+      "model": "CitationText",
+      "namespace": "genealogy"
+    },
     "Conversation": {
       "model": "Conversation",
       "namespace": "public"
@@ -359,6 +367,286 @@
               "table": "ChildLink"
             }
           },
+          "Citation": {
+            "fields": {
+              "dateId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "eventId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "eventType": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "page": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "partnershipId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "personId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "quality": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "role": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sourceId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "date": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "dateId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Date",
+                  "namespace": "genealogy"
+                }
+              },
+              "event": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "eventId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Event",
+                  "namespace": "genealogy"
+                }
+              },
+              "notes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "citationId"
+                  ]
+                },
+                "to": {
+                  "model": "NoteLink",
+                  "namespace": "genealogy"
+                }
+              },
+              "partnership": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "partnershipId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Partnership",
+                  "namespace": "genealogy"
+                }
+              },
+              "person": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "personId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Person",
+                  "namespace": "genealogy"
+                }
+              },
+              "source": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "sourceId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Source",
+                  "namespace": "genealogy"
+                }
+              },
+              "texts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "citationId"
+                  ]
+                },
+                "to": {
+                  "model": "CitationText",
+                  "namespace": "genealogy"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "dateId": {
+                  "column": "dateId"
+                },
+                "eventId": {
+                  "column": "eventId"
+                },
+                "eventType": {
+                  "column": "eventType"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "page": {
+                  "column": "page"
+                },
+                "partnershipId": {
+                  "column": "partnershipId"
+                },
+                "personId": {
+                  "column": "personId"
+                },
+                "quality": {
+                  "column": "quality"
+                },
+                "role": {
+                  "column": "role"
+                },
+                "sourceId": {
+                  "column": "sourceId"
+                }
+              },
+              "namespaceId": "genealogy",
+              "table": "Citation"
+            }
+          },
+          "CitationText": {
+            "fields": {
+              "citationId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "text": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "citation": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "citationId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Citation",
+                  "namespace": "genealogy"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "citationId": {
+                  "column": "citationId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "text": {
+                  "column": "text"
+                }
+              },
+              "namespaceId": "genealogy",
+              "table": "CitationText"
+            }
+          },
           "Date": {
             "fields": {
               "calendar": {
@@ -586,6 +874,21 @@
                   "namespace": "genealogy"
                 }
               },
+              "citations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "eventId"
+                  ]
+                },
+                "to": {
+                  "model": "Citation",
+                  "namespace": "genealogy"
+                }
+              },
               "date": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -799,6 +1102,13 @@
           },
           "NoteLink": {
             "fields": {
+              "citationId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "eventId": {
                 "nullable": true,
                 "type": {
@@ -857,6 +1167,22 @@
               }
             },
             "relations": {
+              "citation": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "citationId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Citation",
+                  "namespace": "genealogy"
+                }
+              },
               "event": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -972,6 +1298,9 @@
             },
             "storage": {
               "fields": {
+                "citationId": {
+                  "column": "citationId"
+                },
                 "eventId": {
                   "column": "eventId"
                 },
@@ -1135,6 +1464,21 @@
                   "namespace": "genealogy"
                 }
               },
+              "citations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "partnershipId"
+                  ]
+                },
+                "to": {
+                  "model": "Citation",
+                  "namespace": "genealogy"
+                }
+              },
               "events": {
                 "cardinality": "1:N",
                 "on": {
@@ -1290,6 +1634,21 @@
                 },
                 "to": {
                   "model": "ChildLink",
+                  "namespace": "genealogy"
+                }
+              },
+              "citations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "personId"
+                  ]
+                },
+                "to": {
+                  "model": "Citation",
                   "namespace": "genealogy"
                 }
               },
@@ -1629,6 +1988,21 @@
               }
             },
             "relations": {
+              "citations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "sourceId"
+                  ]
+                },
+                "to": {
+                  "model": "Citation",
+                  "namespace": "genealogy"
+                }
+              },
               "notes": {
                 "cardinality": "1:N",
                 "on": {
@@ -3149,6 +3523,261 @@
               },
               "uniques": []
             },
+            "Citation": {
+              "columns": {
+                "dateId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "eventId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "eventType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "page": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "partnershipId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "personId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "quality": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "role": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "sourceId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Citation_sourceId_idx_d92a2571"
+                  },
+                  "source": {
+                    "columns": [
+                      "sourceId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Citation"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Source"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Citation_eventId_idx_6a266d47"
+                  },
+                  "source": {
+                    "columns": [
+                      "eventId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Citation"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Event"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Citation_personId_idx_e5e06b80"
+                  },
+                  "source": {
+                    "columns": [
+                      "personId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Citation"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Person"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Citation_partnershipId_idx_23b13417"
+                  },
+                  "source": {
+                    "columns": [
+                      "partnershipId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Citation"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Partnership"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "dateId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "dateId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Citation"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Date"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "eventId"
+                  ],
+                  "name": "Citation_eventId_idx_6a266d47",
+                  "prefix": "Citation_eventId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "partnershipId"
+                  ],
+                  "name": "Citation_partnershipId_idx_23b13417",
+                  "prefix": "Citation_partnershipId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "personId"
+                  ],
+                  "name": "Citation_personId_idx_e5e06b80",
+                  "prefix": "Citation_personId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "sourceId"
+                  ],
+                  "name": "Citation_sourceId_idx_d92a2571",
+                  "prefix": "Citation_sourceId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "dateId"
+                  ]
+                }
+              ]
+            },
+            "CitationText": {
+              "columns": {
+                "citationId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "text": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "CitationText_citationId_idx_9a0f5e2a"
+                  },
+                  "source": {
+                    "columns": [
+                      "citationId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "CitationText"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Citation"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "citationId"
+                  ],
+                  "name": "CitationText_citationId_idx_9a0f5e2a",
+                  "prefix": "CitationText_citationId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Date": {
               "columns": {
                 "calendar": {
@@ -3477,6 +4106,11 @@
             },
             "NoteLink": {
               "columns": {
+                "citationId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "eventId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -3651,9 +4285,36 @@
                     "namespaceId": "genealogy",
                     "tableName": "Source"
                   }
+                },
+                {
+                  "index": {
+                    "name": "NoteLink_citationId_idx_9a0f5e2a"
+                  },
+                  "source": {
+                    "columns": [
+                      "citationId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "NoteLink"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Citation"
+                  }
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "citationId"
+                  ],
+                  "name": "NoteLink_citationId_idx_9a0f5e2a",
+                  "prefix": "NoteLink_citationId_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "eventId"
@@ -5067,10 +5728,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "8473e1b886dd3b93a638ce0b9672b6cdbc3bc3d339d94c5a4f3e46834c7774e8"
+    "storageHash": "a8729f02a179ec0d21b32a45003282c0f3deb54b6350860a9c306214f798dde0"
   },
   "execution": {
-    "executionHash": "b146f14de17750667397e506c3fac8dc1cbaad0788d072f3da72328a0aa0e226",
+    "executionHash": "43f55621385f42f842b4b2642973ded978cc66260554a5772086a77ea775ac4f",
     "mutations": {
       "defaults": [
         {
@@ -5102,6 +5763,28 @@
           },
           "ref": {
             "entry": "ChildLink",
+            "field": "id",
+            "namespace": "genealogy"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Citation",
+            "field": "id",
+            "namespace": "genealogy"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "CitationText",
             "field": "id",
             "namespace": "genealogy"
           }

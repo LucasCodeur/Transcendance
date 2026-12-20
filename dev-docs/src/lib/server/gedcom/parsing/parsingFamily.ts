@@ -1,10 +1,22 @@
 import { db } from "#prisma";
-import { familySchema } from "#lib/schemas/gedcom/gedcomSchemas.ts";
-import { parseEvent } from "#lib/server/gedcom/parsing/parsingUtils.ts";
-import { parseNote } from "#lib/server/gedcom/notes/notes.ts";
+import { familySchema } from "#lib/schemas/gedcom/gedcomSchemas.js";
+import { parseEvent } from "#lib/server/gedcom/parsing/parsingUtils.js";
+import {
+  parseNote,
+  addRelationsNotes,
+} from "#lib/server/gedcom/notes/notes.js";
 
-import type { Family } from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import {
+  parseCitation,
+  addCitationRelations,
+} from "#lib/server/gedcom/sources.js";
+import { mapEvent } from "#lib/server/db/gedcom/addToDb.js";
+
+import type { Family, Event } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode } from "@domorium/validator";
+
+type GeneaDB = typeof db.orm.genealogy;
+type PartnershipDB = Scalars<Models.genealogy_Partnership>;
 
 let genea = db.orm.genealogy;
 
@@ -65,6 +77,10 @@ export async function parseFamily(node: ASTNode, families: Family[]) {
         if (typeof res.data === "string") family.noteIds.push(res.data);
         else family.notes.push(res.data);
       }
+    } else if (tag === "SOUR") {
+      const res = parseCitation(node, gedcomId);
+      if (!res.success) return res;
+      family.citations.push(res.data);
     }
   }
 
@@ -87,4 +103,60 @@ function validateFamily(family: Family) {
   const validFamily = familySchema.safeParse(family);
   if (!validFamily.success)
     return validFamily.error.issues.map((issue) => issue.message);
+}
+
+export async function addPartnership(
+  genea: GeneaDB,
+  treeId: string,
+  family: Family,
+): Promise<PartnershipDB> {
+  const partnership = await genea.Partnership.create({
+    treeId,
+    gedcomId: family.gedcomId,
+  });
+
+  if (family.marriage) {
+    await addFamilyEvent(
+      genea,
+      treeId,
+      partnership.id,
+      family.marriage,
+      "MARR",
+    );
+  }
+
+  if (family.divorce) {
+    await addFamilyEvent(genea, treeId, partnership.id, family.divorce, "DIV");
+  }
+
+  return partnership;
+}
+
+async function addFamilyEvent(
+  genea: GeneaDB,
+  treeId: string,
+  partnershipId: string,
+  event: Event,
+  type: string,
+) {
+  const createdEvent = await genea.Event.create({
+    ...mapEvent(event, type),
+    partnershipId,
+  });
+
+  await addRelationsNotes(
+    genea,
+    event.notes ?? [],
+    event.noteIds ?? [],
+    "event",
+    treeId,
+    createdEvent.id,
+  );
+
+  await addCitationRelations(genea, treeId, event.citations, {
+    kind: "event",
+    id: createdEvent.id,
+  });
+
+  return createdEvent;
 }

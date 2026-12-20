@@ -125,6 +125,7 @@ export const repositoryReferenceSchema = z.object({
   id: z.string().nullish(),
 
   repositoryGedcomId: z.string().min(1).nullish(),
+  repository: repositorySchema.nullish(),
 
   callNumbers: z.array(callNumberSchema).default([]),
 
@@ -148,7 +149,6 @@ export const sourceSchema = z.object({
   language: optionalText.nullish(),
 
   repositories: z.array(repositoryReferenceSchema).default([]),
-  repoIds: z.array(z.string()).default([]),
 
   notes: z.array(noteSchema).default([]),
   noteIds: z.array(z.string()).default([]),
@@ -157,24 +157,20 @@ export const sourceSchema = z.object({
 export type Source = z.infer<typeof sourceSchema>;
 
 export const citationSchema = z.object({
-  id: z.string().optional(),
-  sourceId: z.string().min(1).nullish(),
+  id: z.string().nullish(),
+  sourceGedcomId: z.string().min(1).nullish(),
 
+  source: sourceSchema.nullish(),
   page: optionalText.nullish(),
   quality: z.number().int().min(0).max(3).nullish(),
-
   date: geneaDateSchema.nullish(),
   texts: z.array(z.string()).default([]),
-
   eventType: optionalText.nullish(),
   role: optionalText.nullish(),
   description: optionalText.nullish(),
 
   notes: z.array(noteSchema).default([]),
   noteIds: z.array(z.string()).default([]),
-
-  media: z.array(mediaSchema).default([]),
-  objectIds: z.array(z.string()).default([]),
 });
 
 export type Citation = z.infer<typeof citationSchema>;

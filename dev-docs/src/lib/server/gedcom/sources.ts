@@ -1,28 +1,32 @@
 import {
   sourceSchema,
+  citationSchema,
   callNumberSchema,
   repositoryReferenceSchema,
   type RepositoryReference,
   type CallNumber,
   type Source,
-} from "#lib/schemas/gedcom/gedcomSchemas.ts";
+  type Citation,
+} from "#lib/schemas/gedcom/gedcomSchemas.js";
 
+import { getNotes } from "#lib/server/gedcom/notes/notes.js";
+import { utilsGedcom } from "#lib/server/gedcom/utilsGedcom.js";
 import type { ASTNode } from "@domorium/validator";
 
-import { parseAddress } from "#lib/server/gedcom/parsing/parsingUtils.js";
-import { parseNote } from "#lib/server/gedcom/notes/notes.ts";
+import { mapDate } from "#lib/server/db/gedcom/addToDb.js";
+import { parseNote } from "#lib/server/gedcom/notes/notes.js";
 import { db } from "#lib/server/db/client.js";
-import { mapAddress } from "#lib/server/db/gedcom/addToDb.js";
-import {
-  addNote,
-  mapNote,
-  mapNotes,
-  addRelationsNotes,
-} from "#lib/server/gedcom/notes/notes.ts";
+import { addRelationsNotes } from "#lib/server/gedcom/notes/notes.js";
+import { getRepository } from "#lib/server/gedcom/repositories.js";
+import { geneaDB } from "#lib/server/db/gedcom/gedcom.js";
 
-import type { ImportResult } from "#lib/../routes/(app)/import/+page.server.ts";
+import type { ImportResult } from "#lib/../routes/(app)/import/+page.server.js";
 
 type SourceDB = Scalars<Models.genealogy_Source>;
+type CitationDB = Scalars<Models.genealogy_Citation>;
+type SourceRepoDB = Scalars<Models.genealogy_SourceRepository>;
+type CallNumberDB = Scalars<Models.genealogy_CallNumber>;
+type CitationTextDB = Scalars<Models.genealogy_CitationText>;
 type GeneaDB = typeof db.orm.genealogy;
 
 export function parseSource(
@@ -42,13 +46,11 @@ export function parseSource(
     language: null,
 
     repositories: [],
-    repoIds: [],
 
     notes: [],
     noteIds: [],
   };
 
-  console.log("PARSING source");
   for (let node of nodes.children) {
     let value;
     if (node.tokens.VALUE) value = node.tokens.VALUE.value;
@@ -82,7 +84,6 @@ export function parseSource(
         source.text = parseMultiline(node);
         break;
       case "REPO":
-        console.log("gedcomId: ", gedcomId, "value: ", value);
         if (gedcomId) {
           res = parseRepo(node.children, gedcomId);
           if (res.success) source.repositories.push(res.data);
@@ -102,7 +103,6 @@ export function parseSource(
   }
 
   let errors = validateSource(source);
-  console.log("source errors: ", errors);
   if (errors != undefined && errors.length > 0) {
     return {
       success: false,
@@ -115,13 +115,11 @@ export function parseSource(
       ],
     };
   } else sources.push(source);
-  console.log("final source: ", JSON.stringify(source, null, 2));
   return { success: true, data: undefined };
 }
 
 function validateSource(source: Source) {
   const validSource = sourceSchema.safeParse(source);
-  console.log("validSource: ", validSource);
   if (!validSource.success) {
     return validSource.error.issues.map((issue) => issue.message);
   }
@@ -140,7 +138,6 @@ function parseRepo(
     noteIds: [],
   };
 
-  console.log("Parse repo");
   for (let node of nodes) {
     let value;
     if (node.tokens.VALUE) value = node.tokens.VALUE.value;
@@ -190,7 +187,6 @@ function parseRepo(
     };
   }
 
-  console.log("repo: ", repo);
   return { success: true, data: repo };
 }
 
@@ -205,25 +201,20 @@ function parseCallNumber(
     mediaPhrase: null,
   };
 
-  console.log("parsecallnumber: begin");
   for (const node of nodes) {
-    console.log("inside if parse call number");
     if (node.tokens?.TAG?.value !== "MEDI") continue;
 
     callNumber.mediaType = node.tokens?.VALUE?.value ?? null;
 
     for (const child of node.children ?? []) {
-      console.log("inside if child parse call number");
       if (child.tokens?.TAG?.value === "PHRASE") {
         callNumber.mediaPhrase = child.tokens?.VALUE?.value ?? null;
       }
     }
   }
 
-  console.log("before errors");
   const errors = validateCallNumber(callNumber);
 
-  console.log("errors: ", errors);
   if (errors && errors.length > 0) {
     return {
       success: false,
@@ -255,11 +246,9 @@ function parseMultiline(node: ASTNode): string {
 }
 
 function validateCallNumber(callNumber: CallNumber) {
-  console.log("VALIDATE CALL NUMBER");
   const validCallNumber = callNumberSchema.safeParse(callNumber);
 
   if (!validCallNumber.success) {
-    console.log("not valid call number");
     return validCallNumber.error.issues.map((issue) => issue.message);
   }
   return undefined;
@@ -279,7 +268,6 @@ export async function addSource(
   treeId: string,
 ): Promise<SourceDB> {
   let newSource;
-  console.log("ADD SOURCE BEGIN: source : ", source);
   try {
     newSource = await genea.Source.create({
       treeId: treeId,
@@ -308,7 +296,6 @@ export async function addSource(
     throw error;
   }
 
-  console.log("ADD SOURCE END: new Source: ", newSource);
   return newSource;
 }
 
@@ -347,4 +334,255 @@ export async function addRepoRelations(
       sourceRepo.id,
     );
   }
+}
+
+export function parseCitation(
+  node: ASTNode,
+  gedcomId: string,
+): ImportResult<Citation> {
+  const citation: Citation = {
+    id: null,
+    sourceGedcomId: gedcomId,
+
+    page: null,
+    quality: null,
+    date: null,
+    texts: [],
+    eventType: null,
+    role: null,
+
+    notes: [],
+    noteIds: [],
+  };
+
+  for (const child of node.children ?? []) {
+    const tag = child.tokens?.TAG?.value;
+    const value = child.tokens?.VALUE?.value ?? null;
+
+    switch (tag) {
+      case "PAGE":
+        citation.page = parseMultiline(child);
+        break;
+
+      case "QUAY":
+        if (value !== null) {
+          citation.quality = Number(value);
+        }
+        break;
+
+      case "EVEN":
+        citation.eventType = value;
+
+        for (const detail of child.children ?? []) {
+          if (detail.tokens?.TAG?.value === "ROLE") {
+            citation.role = detail.tokens?.VALUE?.value ?? null;
+          }
+        }
+        break;
+
+      case "DATA":
+        for (const detail of child.children ?? []) {
+          const detailTag = detail.tokens?.TAG?.value;
+          const detailValue = detail.tokens?.VALUE?.value ?? null;
+
+          switch (detailTag) {
+            case "DATE":
+              if (detailValue)
+                citation.date = utilsGedcom.fillDate(detailValue);
+              break;
+
+            case "TEXT":
+              citation.texts.push(parseMultiline(detail));
+              break;
+          }
+        }
+        break;
+
+      case "NOTE": {
+        const gedcomId =
+          child.tokens?.XREF?.value ?? child.tokens?.POINTER?.value ?? "";
+
+        const res = parseNote(child.children, value, gedcomId);
+
+        if (!res.success) return res;
+
+        if (typeof res.data === "string") {
+          citation.noteIds.push(res.data);
+        } else {
+          citation.notes.push(res.data);
+        }
+
+        break;
+      }
+    }
+  }
+
+  const errors = validateCitation(citation);
+
+  if (errors && errors.length > 0) {
+    return {
+      success: false,
+      kind: "Problem in citation",
+      errors: [
+        {
+          code: "ERRORS_CITATION",
+          message: errors,
+        },
+      ],
+    };
+  }
+
+  return { success: true, data: citation };
+}
+
+function validateCitation(citation: Citation) {
+  const validCitation = citationSchema.safeParse(citation);
+
+  if (!validCitation.success) {
+    return validCitation.error.issues.map((issue) => issue.message);
+  }
+
+  return null;
+}
+
+type CitationType = {
+  kind: "event" | "person" | "family";
+  id: string;
+};
+
+export async function addCitation(
+  genea: GeneaDB,
+  treeId: string,
+  citation: Citation,
+  owner: CitationType,
+) {
+  const sourceDB = await genea.Source.where({
+    treeId,
+    gedcomId: citation.sourceGedcomId,
+  }).first();
+
+  if (sourceDB === null) {
+    throw new Error(`Source not found: ${citation.sourceGedcomId}`);
+  }
+
+  const newCitation = await genea.Citation.create({
+    sourceId: sourceDB.id,
+
+    eventId: owner.kind === "event" ? owner.id : null,
+    personId: owner.kind === "person" ? owner.id : null,
+    partnershipId: owner.kind === "family" ? owner.id : null,
+
+    page: citation.page,
+    quality: citation.quality,
+    ...(citation.date
+      ? { date: (date) => date.create(mapDate(citation.date!)) }
+      : {}),
+    eventType: citation.eventType,
+    role: citation.role,
+  });
+
+  for (const text of citation.texts) {
+    await genea.CitationText.create({
+      text,
+      citationId: newCitation.id,
+    });
+  }
+
+  await addRelationsNotes(
+    genea,
+    citation.notes,
+    citation.noteIds,
+    "citation",
+    treeId,
+    newCitation.id,
+  );
+
+  return newCitation;
+}
+
+export async function addCitationRelations(
+  genea: GeneaDB,
+  treeId: string,
+  citations: Citation[],
+  owner: CitationType,
+) {
+  for (const citation of citations ?? []) {
+    await addCitation(genea, treeId, citation, owner);
+  }
+}
+
+export async function getCitations(
+  genea: GeneaDB,
+  treeId: string,
+  citations?: CitationDB[] | null,
+): Promise<Citation[]> {
+  return Promise.all(
+    (citations ?? []).map((citation) => mapCitation(genea, treeId, citation)),
+  );
+}
+
+export async function mapCitation(
+  genea: GeneaDB,
+  treeId: string,
+  citation: CitationDB,
+): Promise<Citation> {
+  const notes = await getNotes(genea, treeId, citation.notes);
+
+  return {
+    id: citation.id,
+    sourceGedcomId: citation.source?.gedcomId ?? null,
+    source: await getSource(genea, treeId, citation.source),
+    page: citation.page,
+    quality: citation.quality,
+    date: geneaDB.getDate(citation.date),
+    eventType: citation.eventType,
+    role: citation.role,
+
+    texts: citation.texts?.map((text: CitationTextDB) => text.text) ?? [],
+
+    notes: notes ?? [],
+    noteIds: citation.noteIds ?? [],
+  };
+}
+
+async function getSource(
+  genea: GeneaDB,
+  treeId: string,
+  source?: SourceDB | null,
+) {
+  if (!source) return null;
+
+  return {
+    id: source.id,
+    gedcomId: source.gedcomId,
+    title: source.title,
+    author: source.author,
+    abbreviation: source.abbreviation,
+    publication: source.publication,
+    text: source.text,
+    mimeType: source.mimeType,
+    language: source.language,
+
+    notes: (await getNotes(genea, treeId, source.notes)) ?? [],
+    noteIds: [],
+
+    repositories: await Promise.all(
+      (source.repositories ?? []).map(async (repo: SourceRepoDB) => ({
+        id: repo.id,
+        repositoryGedcomId: repo.repository?.gedcomId ?? null,
+        repository: await getRepository(genea, treeId, repo.repository),
+        callNumbers:
+          repo.callNumbers?.map((callNumber: CallNumberDB) => ({
+            id: callNumber.id,
+            value: callNumber.value,
+            mediaType: callNumber.mediaType,
+            mediaPhrase: callNumber.mediaPhrase,
+          })) ?? [],
+
+        notes: (await getNotes(genea, treeId, repo.notes)) ?? [],
+        notesIds: [],
+      })),
+    ),
+    repoIds: [],
+  };
 }

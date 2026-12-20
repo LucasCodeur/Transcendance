@@ -1,14 +1,10 @@
-import { utilsGedcom } from "#lib/server/gedcom/utilsGedcom";
-import { parseNote } from "#lib/server/gedcom/notes/notes.ts";
+import { utilsGedcom } from "#lib/server/gedcom/utilsGedcom.js";
+import { parseNote } from "#lib/server/gedcom/notes/notes.js";
+import { parseCitation } from "#lib/server/gedcom/sources.js";
 
 import type { ASTNode } from "@domorium/validator";
 import type { Address, Event } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 
-// 1 ADDR 18 Boulevard Sérurier
-// 2 CITY Paris
-// 2 STAE Île-de-France
-// 2 POST 75019
-// 2 CTRY France
 export function parseAddress(
   nodes: ASTNode[],
   textAddress: string | null,
@@ -96,6 +92,10 @@ export function parseEvent(nodes: ASTNode[], value: string | null) {
         if (typeof res.data === "string") event.noteIds.push(res.data);
         else event.notes.push(res.data);
       }
+    } else if (tag === "SOUR") {
+      const res = parseCitation(node, gedcomId);
+      if (!res.success) return res;
+      event.citations.push(res.data);
     }
   }
 

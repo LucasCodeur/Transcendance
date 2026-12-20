@@ -7,9 +7,12 @@ import {
   type Person,
   type Family,
   type Note,
+  Repository,
 } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 
 import { getNotes } from "#lib/server/gedcom/notes/notes.ts";
+import { getCitations } from "#lib/server/gedcom/sources.js";
+import { db } from "#lib/server/db/client.js";
 
 import type { Tree, TreeHeader } from "#lib/server/tree/types.ts";
 import type { Scalars } from "@prisma/orm-postgres/components";
@@ -22,6 +25,10 @@ type EventDB = Scalars<Models.genealogy_Event>;
 type EventType = EventDB["type"];
 type PersonDB = Scalars<Models.genealogy_Person>;
 type PartnershipDB = Scalars<Models.genealogy_Partnership>;
+type CitationDB = Scalars<Models.genealogy_Citation>;
+type SourceDB = Scalars<Models.genealogy_Source>;
+type SourceRepoDB = Scalars<Models.genealogy_SourceRepository>;
+type RepositoryDB = Scalars<Models.genealogy_Repository>;
 type GeneaDB = typeof db.orm.genealogy;
 
 export namespace geneaDB {
@@ -41,11 +48,50 @@ export namespace geneaDB {
       id: personId,
     })
       .include("events", (event: EventDB) =>
-        event.include("date").include("address").include("notes"),
+        event
+          .include("date")
+          .include("address")
+          .include("notes")
+          .include("citations", (citation: CitationDB) =>
+            citation
+              .include("source", (source: SourceDB) =>
+                source
+                  .include("notes")
+                  .include("repositories", (repo: SourceRepoDB) =>
+                    repo
+                      .include("repository", (repository: RepositoryDB) =>
+                        repository.include("address").include("notes"),
+                      )
+                      .include("callNumbers")
+                      .include("notes"),
+                  ),
+              )
+              .include("date")
+              .include("texts")
+              .include("notes"),
+          ),
       )
       .include("partnerLinks")
       .include("childLinks")
       .include("notes")
+      .include("citations", (citation: CitationDB) =>
+        citation
+          .include("source", (source: SourceDB) =>
+            source
+              .include("notes")
+              .include("repositories", (repo: SourceRepoDB) =>
+                repo
+                  .include("repository", (repository: RepositoryDB) =>
+                    repository.include("address").include("notes"),
+                  )
+                  .include("callNumbers")
+                  .include("notes"),
+              ),
+          )
+          .include("date")
+          .include("texts")
+          .include("notes"),
+      )
       .first();
 
     if (!person) return null;
@@ -157,7 +203,46 @@ export namespace geneaDB {
       .include("childLinks")
       .include("notes")
       .include("events", (event: EventDB) =>
-        event.include("date").include("address").include("notes"),
+        event
+          .include("date")
+          .include("address")
+          .include("notes")
+          .include("citations", (citation: CitationDB) =>
+            citation
+              .include("source", (source: SourceDB) =>
+                source
+                  .include("notes")
+                  .include("repositories", (repo: SourceRepoDB) =>
+                    repo
+                      .include("repository", (repository: RepositoryDB) =>
+                        repository.include("address").include("notes"),
+                      )
+                      .include("callNumbers")
+                      .include("notes"),
+                  ),
+              )
+              .include("date")
+              .include("texts")
+              .include("notes"),
+          ),
+      )
+      .include("citations", (citation: CitationDB) =>
+        citation
+          .include("source", (source: SourceDB) =>
+            source
+              .include("notes")
+              .include("repositories", (repo: SourceRepoDB) =>
+                repo
+                  .include("repository", (repository: RepositoryDB) =>
+                    repository.include("address").include("notes"),
+                  )
+                  .include("callNumbers")
+                  .include("notes"),
+              ),
+          )
+          .include("date")
+          .include("texts")
+          .include("notes"),
       )
       .first();
 
@@ -171,11 +256,50 @@ export namespace geneaDB {
         id: link.personId,
       })
         .include("events", (event: EventDB) =>
-          event.include("date").include("address").include("notes"),
+          event
+            .include("date")
+            .include("address")
+            .include("notes")
+            .include("citations", (citation: CitationDB) =>
+              citation
+                .include("source", (source: SourceDB) =>
+                  source
+                    .include("notes")
+                    .include("repositories", (repo: SourceRepoDB) =>
+                      repo
+                        .include("repository", (repository: RepositoryDB) =>
+                          repository.include("address").include("notes"),
+                        )
+                        .include("callNumbers")
+                        .include("notes"),
+                    ),
+                )
+                .include("date")
+                .include("texts")
+                .include("notes"),
+            ),
         )
         .include("partnerLinks")
         .include("childLinks")
         .include("notes")
+        .include("citations", (citation: CitationDB) =>
+          citation
+            .include("source", (source: SourceDB) =>
+              source
+                .include("notes")
+                .include("repositories", (repo: SourceRepoDB) =>
+                  repo
+                    .include("repository", (repository: RepositoryDB) =>
+                      repository.include("address").include("notes"),
+                    )
+                    .include("callNumbers")
+                    .include("notes"),
+                ),
+            )
+            .include("date")
+            .include("texts")
+            .include("notes"),
+        )
         .first();
 
       if (!parent) continue;
@@ -196,11 +320,50 @@ export namespace geneaDB {
         id: link.personId,
       })
         .include("events", (event: EventDB) =>
-          event.include("date").include("address").include("notes"),
+          event
+            .include("date")
+            .include("address")
+            .include("notes")
+            .include("citations", (citation: CitationDB) =>
+              citation
+                .include("source", (source: SourceDB) =>
+                  source
+                    .include("notes")
+                    .include("repositories", (repo: SourceRepoDB) =>
+                      repo
+                        .include("repository", (repository: RepositoryDB) =>
+                          repository.include("address").include("notes"),
+                        )
+                        .include("callNumbers")
+                        .include("notes"),
+                    ),
+                )
+                .include("date")
+                .include("texts")
+                .include("notes"),
+            ),
         )
         .include("partnerLinks")
         .include("childLinks")
         .include("notes")
+        .include("citations", (citation: CitationDB) =>
+          citation
+            .include("source", (source: SourceDB) =>
+              source
+                .include("notes")
+                .include("repositories", (repo: SourceRepoDB) =>
+                  repo
+                    .include("repository", (repository: RepositoryDB) =>
+                      repository.include("address").include("notes"),
+                    )
+                    .include("callNumbers")
+                    .include("notes"),
+                ),
+            )
+            .include("date")
+            .include("texts")
+            .include("notes"),
+        )
         .first();
 
       if (!child) continue;
@@ -215,7 +378,7 @@ export namespace geneaDB {
     return { family, persons };
   }
 
-  function getDate(date?: DateDB | null): GeneaDate | undefined {
+  export function getDate(date?: DateDB | null): GeneaDate | undefined {
     if (!date) return undefined;
 
     return {
@@ -259,7 +422,7 @@ export namespace geneaDB {
       date: getDate(event.date),
       address: getAddress(event.address),
 
-      citations: event.citations ?? [],
+      citations: await getCitations(genea, treeId, event.citations),
 
       notes: notes,
       noteIds: event.noteIds ?? [],
@@ -295,7 +458,7 @@ export namespace geneaDB {
   }
 
   export async function getPerson(
-    genea: string,
+    genea: GeneaDB,
     treeId: string,
     person: PersonDB,
   ): Promise<Person> {
@@ -331,7 +494,7 @@ export namespace geneaDB {
       familyAsChildIds:
         person.childLinks?.map((link: ChildLinkDB) => link.partnershipId) ?? [],
 
-      citations: person.citations ?? [],
+      citations: await getCitations(genea, treeId, person.citations),
       noteIds: person.noteIds ?? [],
       notes: notes,
       media: person.media ?? [],
@@ -360,7 +523,7 @@ export namespace geneaDB {
       marriage: await getEvent(genea, treeId, partnership.events, "MARR"),
       divorce: await getEvent(genea, treeId, partnership.events, "DIV"),
 
-      citations: [],
+      citations: await getCitations(genea, treeId, partnership.citations),
 
       notes: notes,
       noteIds: [],

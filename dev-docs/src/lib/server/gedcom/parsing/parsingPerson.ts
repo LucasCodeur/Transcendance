@@ -1,11 +1,13 @@
-import { utilsGedcom } from "#lib/server/gedcom/utilsGedcom";
 import { db } from "#prisma";
-import { personSchema } from "#lib/schemas/gedcom/gedcomSchemas.ts";
-import { parseEvent } from "#lib/server/gedcom/parsing/parsingUtils.ts";
-import { parseNote } from "#lib/server/gedcom/notes/notes.ts";
+import { personSchema } from "#lib/schemas/gedcom/gedcomSchemas.js";
+import { parseEvent } from "#lib/server/gedcom/parsing/parsingUtils.js";
+import { parseNote } from "#lib/server/gedcom/notes/notes.js";
+import { parseCitation } from "#lib/server/gedcom/sources.js";
 
 import type { Person } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode } from "@domorium/validator";
+
+type GeneaDB = typeof db.orm.genealogy;
 
 let genea = db.orm.genealogy;
 
@@ -14,11 +16,9 @@ export function parseIndividual(
   persons: Person[],
   value: string,
 ) {
-  console.log("PARSE INDIVIDUAL");
   const person: Person = parsePerson(node.children, value);
 
   let errors = validateIndividual(persons, person);
-  console.log("ERRORS INDIVIDUAL: ", errors);
   if (errors != undefined && errors.length > 0)
     return {
       success: false,
@@ -92,7 +92,7 @@ function parsePerson(nodes: ASTNode[], gedcomId: string): Person {
     let gedcomId;
     let res;
 
-    if (pointer === undefined && xref) gedcomId = xref;
+    if (xref) gedcomId = xref;
     else gedcomId = pointer;
 
     switch (tag) {
@@ -150,6 +150,12 @@ function parsePerson(nodes: ASTNode[], gedcomId: string): Person {
           else person.notes.push(res.data);
         }
         break;
+      case "SOUR": {
+        const res = parseCitation(node, gedcomId);
+        if (!res.success) return res;
+        person.citations.push(res.data);
+        break;
+      }
     }
   }
   return person;
