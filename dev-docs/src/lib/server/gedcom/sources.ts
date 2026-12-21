@@ -456,14 +456,19 @@ export async function addCitation(
   citation: Citation,
   owner: CitationType,
 ) {
+  console.log("BEGIN ADD CITATION", owner);
   const sourceDB = await genea.Source.where({
     treeId,
     gedcomId: citation.sourceGedcomId,
   }).first();
 
+  console.log("SOURCE DB: ", sourceDB);
+
   if (sourceDB === null) {
     throw new Error(`Source not found: ${citation.sourceGedcomId}`);
   }
+
+  console.log("after throw");
 
   const newCitation = await genea.Citation.create({
     sourceId: sourceDB.id,
@@ -480,6 +485,8 @@ export async function addCitation(
     eventType: citation.eventType,
     role: citation.role,
   });
+
+  console.log("NEW CITATION: ", newCitation);
 
   for (const text of citation.texts) {
     await genea.CitationText.create({
@@ -528,6 +535,7 @@ export async function mapCitation(
 ): Promise<Citation> {
   const notes = await getNotes(genea, treeId, citation.notes);
 
+  console.log("MAP CITATION: citation: ", citation);
   return {
     id: citation.id,
     sourceGedcomId: citation.source?.gedcomId ?? null,
@@ -552,6 +560,7 @@ async function getSource(
 ) {
   if (!source) return null;
 
+  console.log("GET SOURCE: ", source);
   return {
     id: source.id,
     gedcomId: source.gedcomId,
@@ -580,7 +589,7 @@ async function getSource(
           })) ?? [],
 
         notes: (await getNotes(genea, treeId, repo.notes)) ?? [],
-        notesIds: [],
+        noteIds: [],
       })),
     ),
     repoIds: [],

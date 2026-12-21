@@ -208,6 +208,11 @@ async function testDbToZod(persons: Person[], treeId: string) {
       "TREE DATA families: ",
       JSON.stringify(treeData.families, null, 2),
     );
+
+    console.log(
+      "TREE DATA families marriage : ",
+      JSON.stringify(treeData.families[0].marriage, null, 2),
+    );
     // await utilsGedcom.printTrees();
     // for (let family of treeData.families) {
     //   console.log("TREE DATA families marriage: ", family.marriage);

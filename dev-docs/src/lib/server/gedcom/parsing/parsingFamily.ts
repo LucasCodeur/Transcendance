@@ -129,7 +129,81 @@ export async function addPartnership(
     await addFamilyEvent(genea, treeId, partnership.id, family.divorce, "DIV");
   }
 
+  await addRelationsNotes(
+    genea,
+    family.notes ?? [],
+    family.noteIds ?? [],
+    "family",
+    treeId,
+    partnership.id,
+  );
+
+  if (partnership && partnership.id)
+    await addRelations(genea, family, treeId, partnership.id);
+  else return;
+
+  await addCitationRelations(genea, treeId, family.citations, {
+    kind: "family",
+    id: partnership.id,
+  });
+
   return partnership;
+}
+
+export async function addRelations(
+  genea: GeneaDB,
+  family: Family,
+  treeId: string,
+  partnershipId: string,
+) {
+  if (family.husbandGedcomId != undefined) {
+    const person = await genea.Person.where({
+      treeId: treeId,
+      gedcomId: family.husbandGedcomId,
+    }).first();
+
+    if (person != null) {
+      const partnerLink = await genea.PartnerLink.create({
+        personId: person?.id,
+        partnershipId: partnershipId,
+        personGedcomId: family.husbandGedcomId,
+        type: "HUSB",
+      });
+    }
+  }
+
+  if (family.wifeGedcomId != undefined) {
+    const person = await genea.Person.where({
+      treeId: treeId,
+      gedcomId: family.wifeGedcomId,
+    }).first();
+
+    if (person != null) {
+      const partnerLink = await genea.PartnerLink.create({
+        personId: person?.id,
+        personGedcomId: family.wifeGedcomId,
+        partnershipId: partnershipId,
+        type: "WIFE",
+      });
+    }
+  }
+
+  for (let i = 0; i < family.childGedcomIds.length; i++) {
+    if (family.childGedcomIds[i] != undefined) {
+      const person = await genea.Person.where({
+        treeId: treeId,
+        gedcomId: family.childGedcomIds[i],
+      }).first();
+
+      if (person != null) {
+        const childLink = await genea.ChildLink.create({
+          personId: person?.id,
+          personGedcomId: family.childGedcomIds[i],
+          partnershipId: partnershipId,
+        });
+      }
+    }
+  }
 }
 
 async function addFamilyEvent(
