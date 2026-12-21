@@ -1,7 +1,6 @@
 // use prisma-8 namespace genealogy
 
-namespace genealogy { 
-// Family tree belonging to an organization
+namespace genealogy { // Family tree belonging to an organization
   model Tree {
     id              String   @id @default(cuid(2))
     name            String
@@ -306,6 +305,8 @@ namespace genealogy {
   model Corporation {
     id			String @id @default(cuid(2))
 
+    name		String?
+
     addressId		String?
     address		Address? @relation(fields: [addressId], references: [id])
 
@@ -341,8 +342,13 @@ namespace genealogy {
     submitterId		String?
     submitter		Submitter? @relation(fields: [submitterId], references: [id])
 
+    addressId		String? @unique
+    address		Address? @relation(fields: [addressId], references: [id])
+
     fillname		String?
     copyright		String?
+
+    restriction		String?
 
     gedcomVersion	String?
     gedcomForm		String?

@@ -1,6 +1,8 @@
 import { db } from "../client.js";
 import { addNote, addRelationsNotes } from "#lib/server/gedcom/notes/notes.js";
 import {
+  submitterSchema,
+  treeHeaderSchema,
   type GeneaDate,
   type Event,
   type Address,
@@ -8,11 +10,14 @@ import {
   type Note,
   type Source,
   type Submitter,
+  type Corporation,
+  type TreeHeaderSource,
+  type TreeHeader,
 } from "#lib/schemas/gedcom/gedcomSchemas.js";
 
 import { addRepository } from "#lib/server/gedcom/repositories.js";
 import { addPartnership } from "#lib/server/gedcom/parsing/parsingFamily.js";
-import { addSubmitter } from "#lib/server/gedcom/header.js";
+import { addSubmitter, addTreeHeader } from "#lib/server/gedcom/header.js";
 import { addSource, addCitationRelations } from "#lib/server/gedcom/sources.js";
 
 import { type Person, type Family } from "#lib/schemas/gedcom/gedcomSchemas.js";
@@ -32,13 +37,28 @@ export namespace addDB {
     families: Family[],
     repositories: Repository[],
     sources: Source[],
-    submitter: Submitter,
+    submitters: Submitter[],
+    treeHeader: TreeHeader,
     notes: Note[],
     treeId: string,
   ) {
     console.log("ADDDB ALL");
     try {
       for (let note of notes) await addNote(genea, note, treeId);
+
+      const submitterIds = new Map<string, string>();
+
+      for (let submitter of submitters) {
+        const newSubmitter = await addSubmitter(genea, submitter, treeId);
+
+        if (submitter.gedcomId) {
+          submitterIds.set(submitter.gedcomId, newSubmitter.id);
+        }
+      }
+
+      if (treeHeader) {
+        await addTreeHeader(genea, treeHeader, treeId, submitterIds);
+      }
 
       for (let repo of repositories) await addRepository(genea, repo, treeId);
 
@@ -59,8 +79,6 @@ export namespace addDB {
           if (!partnership) return;
         }
       }
-
-      await addSubmitter(genea, submitter, treeId);
     } catch (error) {
       console.error(error);
       throw error;

@@ -394,7 +394,7 @@ export namespace geneaDB {
     };
   }
 
-  function getAddress(address?: AddressDB | null): Address | undefined {
+  export function getAddress(address?: AddressDB | null): Address | undefined {
     if (!address) return undefined;
 
     return {

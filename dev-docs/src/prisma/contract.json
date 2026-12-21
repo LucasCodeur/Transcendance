@@ -699,6 +699,13 @@
                   "kind": "scalar"
                 }
               },
+              "name": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "phones": {
                 "many": {
                   "elementNullable": false
@@ -751,6 +758,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "name": {
+                  "column": "name"
                 },
                 "phones": {
                   "column": "phones"
@@ -2614,6 +2624,13 @@
           },
           "TreeHeader": {
             "fields": {
+              "addressId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "charset": {
                 "nullable": true,
                 "type": {
@@ -2691,6 +2708,13 @@
                   "kind": "scalar"
                 }
               },
+              "restriction": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "submitterId": {
                 "nullable": true,
                 "type": {
@@ -2721,6 +2745,22 @@
               }
             },
             "relations": {
+              "address": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "addressId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Address",
+                  "namespace": "genealogy"
+                }
+              },
               "date": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -2803,6 +2843,9 @@
             },
             "storage": {
               "fields": {
+                "addressId": {
+                  "column": "addressId"
+                },
                 "charset": {
                   "column": "charset"
                 },
@@ -2835,6 +2878,9 @@
                 },
                 "place": {
                   "column": "place"
+                },
+                "restriction": {
+                  "column": "restriction"
                 },
                 "submitterId": {
                   "column": "submitterId"
@@ -4486,6 +4532,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "phones": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -5901,6 +5952,11 @@
             },
             "TreeHeader": {
               "columns": {
+                "addressId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "charset": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -5952,6 +6008,11 @@
                   "nullable": true
                 },
                 "place": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "restriction": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
@@ -6039,6 +6100,27 @@
                 },
                 {
                   "index": {
+                    "unique": [
+                      "addressId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "addressId"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "TreeHeader"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "genealogy",
+                    "tableName": "Address"
+                  }
+                },
+                {
+                  "index": {
                     "name": "TreeHeader_treeId_idx_b6ba669b"
                   },
                   "source": {
@@ -6092,6 +6174,11 @@
                 {
                   "columns": [
                     "dateId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "addressId"
                   ]
                 }
               ]
@@ -6970,7 +7057,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "7c35f2cd379101d3358a5107cb8084c11e572b7a42ad5a509dddf119d750f14b"
+    "storageHash": "a374886df30ae39f46cdf42ebf06cddd70eb79c8e4fdf8530ef514ff2b954777"
   },
   "execution": {
     "executionHash": "b6a56bdb51a5833fcadb1544cd6acf8d7565b5b815c0bf6642fdbc2216194c0d",

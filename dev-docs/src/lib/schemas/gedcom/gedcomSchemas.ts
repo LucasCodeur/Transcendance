@@ -285,8 +285,8 @@ export type Submitter = z.infer<typeof submitterSchema>;
 export const corporationSchema = z.object({
   id: z.string().min(1).nullish(),
 
+  name: optionalText.nullish(),
   address: addressSchema.nullish(),
-
   phones: z.array(z.string()).default([]),
   emails: z.array(z.string()).default([]),
   websites: z.array(z.string()).default([]),
@@ -308,7 +308,7 @@ export type TreeHeaderSource = z.infer<typeof treeHeaderSourceSchema>;
 
 export const treeHeaderSchema = z.object({
   id: z.string().min(1).nullish(),
-  gedcomId: z.string().min(1).nullish(),
+  submitterGedcomId: z.string().min(1).nullish(),
 
   address: addressSchema.nullish(),
 

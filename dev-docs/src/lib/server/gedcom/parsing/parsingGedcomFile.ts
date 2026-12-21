@@ -3,7 +3,12 @@ import { parseIndividual } from "#lib/server/gedcom/parsing/parsingPerson.js";
 import { parseRepository } from "#lib/server/gedcom/repositories.js";
 import { parseSource } from "#lib/server/gedcom/sources.js";
 import { parseFamily } from "#lib/server/gedcom/parsing/parsingFamily.js";
-import { parseSubmitter } from "#lib/server/gedcom/header.js";
+import {
+  parseTreeHeader,
+  getTreeHeader,
+  getSubmitters,
+  parseSubmitter,
+} from "#lib/server/gedcom/header.js";
 import { parseNote } from "#lib/server/gedcom/notes/notes.js";
 import { geneaDB } from "#lib/server/db/gedcom/gedcom.js";
 import { addDB } from "#lib/server/db/gedcom/addToDb.js";
@@ -16,6 +21,7 @@ import type {
   Source,
   Repository,
   Submitter,
+  TreeHeader,
 } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode, GedcomError } from "@domorium/validator";
 import type { ImportResult } from "#lib/../routes/import/+page.server.ts";
@@ -81,7 +87,8 @@ async function parseAST(
   let repositories: Repository[] = [];
   let sources: Source[] = [];
   let notes: Note[] = [];
-  let submitter: Submitter;
+  let submitters: Submitter[] = [];
+  let treeHeader: TreeHeader;
 
   console.log("PARSING AST");
   while (i < max) {
@@ -95,15 +102,20 @@ async function parseAST(
     let xref = nodes[i].tokens.XREF?.value;
 
     let gedcomId;
-    let res;
+    let res: ImportResult;
 
-    if (pointer === undefined && xref) gedcomId = xref;
+    if (xref) gedcomId = xref;
     else gedcomId = pointer;
 
     switch (tag) {
+      case "HEAD":
+        res = await parseTreeHeader(nodes[i]);
+        if (res.success) treeHeader = res.data;
+        else return res;
+        break;
       case "SUBM":
         res = await parseSubmitter(nodes[i], gedcomId!);
-        if (res.success) submitter = res.data;
+        if (res.success) submitters.push(res.data);
         else return res;
         break;
       case "INDI":
@@ -172,7 +184,8 @@ async function parseAST(
       families,
       repositories,
       sources,
-      submitter,
+      submitters,
+      treeHeader,
       notes,
       treeId,
     );
@@ -187,21 +200,38 @@ async function testDbToZod(persons: Person[], treeId: string) {
     console.log("TEST DB TO ZOD BEGIN");
 
     let genea = db.orm.genealogy;
-    const person = await genea.Person.where({
-      fullName: persons[0].fullname,
-      gedcomId: persons[0].gedcomId,
-    })
-      .include("partnerLinks")
-      .include("childLinks")
-      .include("notes")
-      .include("events")
-      .first();
+    // const person = await genea.Person.where({
+    //   fullName: persons[0].fullname,
+    //   gedcomId: persons[0].gedcomId,
+    // })
+    //   .include("partnerLinks")
+    //   .include("childLinks")
+    //   .include("notes")
+    //   .include("events")
+    //   .first();
     console.log("TEST DB TO ZOD AFTER PERSON");
     // console.log("persons: ", persons);
     // console.log("ZOD PERSON: ", zodPerson);
     // console.log("person: ", person);
-    const hdr: TreeHeader = await genea.Tree.where({ id: treeId }).first();
-    let treeData = await geneaDB.getTreeByGeneration(genea, person.id, 3, hdr);
+    const treeHeaderDB = await genea.TreeHeader.where({
+      treeId: treeId,
+    })
+      .include("date")
+      .include("submitter")
+      .include("treeHeaderSource", (source) =>
+        source.include("corporation", (corporation) =>
+          corporation.include("address"),
+        ),
+      )
+      .include("notes")
+      .first();
+
+    const treeHeader = await getTreeHeader(genea, treeId, treeHeaderDB);
+    const submitters = await getSubmitters(genea, treeId);
+    console.log("TREE HEADER: ", treeHeader);
+    console.log("TREE SUBMITTER: ", submitters);
+    // const hdr: TreeHeader = await genea.Tree.where({ id: treeId }).first();
+    // let treeData = await geneaDB.getTreeByGeneration(genea, person.id, 3, hdr);
     // console.log("TREE DATA: ", treeData);
     //console.log(JSON.stringify(obj, null, 2));
     // console.log(
