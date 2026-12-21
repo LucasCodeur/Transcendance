@@ -10,55 +10,7 @@ namespace genealogy {
 
     persons	    Person[]
     notes	    Note[]
-  }
-
-  model TreeHeader {
-    id            String @id @default(cuid(2))
-    gedcomId      String?
-
-    treeId        String
-    tree          Tree @relation(fields: [treeId], references: [id])
-
-    addressId	  String? @unique
-    address	  Address? @relation(fields: [addressId], references: [id])
-
-    source	  String?
-    destination	  String?
-    date	  String?
-    time	  String?
-    fillName	  String?
-
-    gedcomVersion String?
-    gedcomForm	  String?
-    charset	  String?
-
-    copyright	  String?
-    restriction	  String?
-
-    notes	  NoteLink[]
-  }
-
-  model Submitter {
-    id          String @id @default(cuid(2))
-    gedcomId    String?
-
-    fullname    String?
-    givenname   String?
-    surname     String?
-
-    addressId	String? @unique
-    address	Address? @relation(fields: [addressId], references: [id])
-
-    treeId      String
-    tree        Tree @relation(fields: [treeId], references: [id])
-
-    websites	String[]
-    phones	String[]
-    faxes	String[]
-    emails	String[]
-
-    notes	NoteLink[]
-  }
+  } 
 
   // Individual in a family tree
   model Person {
@@ -327,6 +279,83 @@ namespace genealogy {
 
     texts	  CitationText[]
     notes         NoteLink[]
+  } 
+
+  model Submitter {
+    id          String @id @default(cuid(2))
+    gedcomId    String?
+
+    fullname    String?
+    givenname   String?
+    surname     String?
+
+    addressId	String? @unique
+    address	Address? @relation(fields: [addressId], references: [id])
+
+    treeId      String
+    tree        Tree @relation(fields: [treeId], references: [id])
+
+    websites	String[]
+    phones	String[]
+    faxes	String[]
+    emails	String[]
+
+    notes	NoteLink[]
+  }
+
+  model Corporation {
+    id			String @id @default(cuid(2))
+
+    addressId		String?
+    address		Address? @relation(fields: [addressId], references: [id])
+
+    emails		String[]?
+    phones		String[]?
+    faxes		String[]?
+    websites		String[]?
+  }
+
+  model TreeHeaderSource {
+    id            String @id @default(cuid(2))
+  
+    version	  String?
+    name	  String?
+
+    corporationId String?
+    corporation	  Corporation? @relation(fields: [corporationId], references: [id])
+  }
+
+  model TreeHeader {
+    id			String @id @default(cuid(2))
+    gedcomId		String?
+
+    treeHeaderSourceId	String?
+    treeHeaderSource	TreeHeaderSource? @relation(fields: [treeHeaderSourceId], references: [id])
+
+    destination		String?
+
+    dateId		String? @unique
+    date		Date? @relation(fields: [dateId], references: [id])
+    time		String?
+
+    submitterId		String?
+    submitter		Submitter? @relation(fields: [submitterId], references: [id])
+
+    fillname		String?
+    copyright		String?
+
+    gedcomVersion	String?
+    gedcomForm		String?
+
+    charset		String?
+    language		String?
+
+    place		String?
+
+    notes		NoteLink[]
+
+    treeId		String
+    tree		Tree @relation(fields: [treeId], references: [id])
   } 
 }
 

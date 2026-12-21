@@ -281,3 +281,58 @@ export const submitterSchema = z.object({
 });
 
 export type Submitter = z.infer<typeof submitterSchema>;
+
+export const corporationSchema = z.object({
+  id: z.string().min(1).nullish(),
+
+  address: addressSchema.nullish(),
+
+  phones: z.array(z.string()).default([]),
+  emails: z.array(z.string()).default([]),
+  websites: z.array(z.string()).default([]),
+  faxes: z.array(z.string()).default([]),
+});
+
+export type Corporation = z.infer<typeof corporationSchema>;
+
+export const treeHeaderSourceSchema = z.object({
+  id: z.string().min(1).nullish(),
+
+  version: optionalText.nullish(),
+  name: optionalText.nullish(),
+
+  corporation: corporationSchema.nullish(),
+});
+
+export type TreeHeaderSource = z.infer<typeof treeHeaderSourceSchema>;
+
+export const treeHeaderSchema = z.object({
+  id: z.string().min(1).nullish(),
+  gedcomId: z.string().min(1).nullish(),
+
+  address: addressSchema.nullish(),
+
+  treeHeaderSource: treeHeaderSourceSchema.nullish(),
+
+  destination: optionalText.nullish(),
+
+  date: geneaDateSchema.nullish(),
+  time: optionalText.nullish(),
+
+  fillname: optionalText.nullish(),
+
+  gedcomVersion: optionalText.nullish(),
+  gedcomForm: optionalText.nullish(),
+  charset: optionalText.nullish(),
+
+  copyright: optionalText.nullish(),
+  restriction: optionalText.nullish(),
+  language: optionalText.nullish(),
+
+  place: optionalText.nullish(),
+
+  notes: z.array(noteSchema).default([]),
+  noteIds: z.array(z.string()).default([]),
+});
+
+export type TreeHeader = z.infer<typeof treeHeaderSchema>;
