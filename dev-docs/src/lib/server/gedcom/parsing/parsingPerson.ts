@@ -1,6 +1,7 @@
 import { db } from "#prisma";
 import { personSchema } from "#lib/schemas/gedcom/gedcomSchemas.js";
 import { parseEvent } from "#lib/server/gedcom/parsing/parsingUtils.js";
+import { parseName } from "#lib/server/gedcom/utilsGedcom.ts";
 import { parseNote } from "#lib/server/gedcom/notes/notes.js";
 import { parseCitation } from "#lib/server/gedcom/sources.js";
 
@@ -46,11 +47,7 @@ function parsePerson(nodes: ASTNode[], gedcomId: string): Person {
   const person: Person = {
     gender: null,
 
-    fullname: null,
-    givenname: null,
-    surname: null,
-    nickname: null,
-    marriedname: null,
+    names: null,
 
     birth: null,
     death: null,
@@ -97,7 +94,7 @@ function parsePerson(nodes: ASTNode[], gedcomId: string): Person {
 
     switch (tag) {
       case "NAME":
-        parseName(node, person);
+        person.names = parseName(node);
         break;
       case "SEX":
         if (value === undefined) person.gender = null;
@@ -161,36 +158,6 @@ function parsePerson(nodes: ASTNode[], gedcomId: string): Person {
   return person;
 }
 
-function parseName(nodeName: ASTNode, person: Person) {
-  const fullName = nodeName.tokens?.VALUE?.value.replaceAll("/", "");
-  if (fullName) {
-    person.fullname = fullName;
-  }
-
-  const children = nodeName.children ?? [];
-
-  for (const node of children) {
-    const tag = node.tokens?.TAG?.value;
-    const value = node.tokens?.VALUE?.value;
-
-    if (!value) continue;
-
-    if (tag === "GIVN") {
-      person.givenname = value;
-    } else if (tag === "SURN") {
-      person.surname = value;
-    } else if (tag === "NICK") {
-      person.nickname = value;
-    }
-
-    if ((!person.givenname || !person.surname) && fullName) {
-      let parts: string[] = fullName.split(" ");
-      person.givenname = parts[0];
-      person.surname = parts[1];
-    }
-  }
-}
-
 export function validateIndividual(persons: Person[], person: Person) {
   const validPerson = personSchema.safeParse(person);
   if (!validPerson.success) {
@@ -198,31 +165,4 @@ export function validateIndividual(persons: Person[], person: Person) {
   }
 
   persons.push(validPerson.data);
-}
-
-export async function parseSubmitter(node: ASTNode) {
-  let surname: string = "";
-
-  for (let record of node.children) {
-    let value = record.tokens?.VALUE?.value;
-    let tag = record.tokens?.TAG?.value;
-
-    if (tag === "NAME") {
-      let parts: string[] = value.split(" ");
-      if (parts.length === 2) surname = parts[1];
-      else if (parts.length === 1) surname = parts[0];
-      break;
-    }
-  }
-
-  const name: string = surname + " Family";
-
-  const tree = await genea.Tree.create({
-    name: name,
-  });
-
-  return {
-    success: true,
-    data: tree.id,
-  };
 }

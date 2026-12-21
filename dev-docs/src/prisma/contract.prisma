@@ -12,6 +12,48 @@ namespace genealogy {
     notes	    Note[]
   }
 
+  model TreeHeader {
+    id            String @id @default(cuid(2))
+    gedcomId      String?
+
+    treeId        String
+    tree          Tree @relation(fields: [treeId], references: [id])
+
+    addressId	  String? @unique
+    address	  Address? @relation(fields: [addressId], references: [id])
+
+    source	  String?
+    destination	  String?
+    date	  String?
+    time	  String?
+    fillName	  String?
+
+    gedcomVersion String?
+    gedcomForm	  String?
+    charset	  String?
+
+    copyright	  String?
+    restriction	  String?
+
+    notes	  NoteLink[]
+  }
+
+  model Submitter {
+    id          String @id @default(cuid(2))
+    gedcomId    String?
+
+    addressId	String? @unique
+    address	Address? @relation(fields: [addressId], references: [id])
+
+    treeId      String
+    tree        Tree @relation(fields: [treeId], references: [id])
+
+    websites	String[]
+    phones	String[]
+    faxes	String[]
+    emails	String[]
+    notes	NoteLink[]
+  }
   // Individual in a family tree
   model Person {
     id            String @id @default(cuid(2))
@@ -238,6 +280,12 @@ namespace genealogy {
 
     citationId		String?
     citation		Citation? @relation(fields: [citationId], references: [id])
+
+    treeHeaderId	String?
+    treeHeader		TreeHeader? @relation(fields: [treeHeaderId], references: [id])
+
+    submitterId		String?
+    submitter		Submitter? @relation(fields: [submitterId], references: [id])
   }
 
   model CitationText {
@@ -273,8 +321,7 @@ namespace genealogy {
 
     texts	  CitationText[]
     notes         NoteLink[]
-} 
-
+  } 
 }
 
 // Family group chat or direct conversation

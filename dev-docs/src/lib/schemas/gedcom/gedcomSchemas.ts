@@ -192,14 +192,21 @@ const eventSchema = z.object({
 
 export type Event = z.infer<typeof eventSchema>;
 
-export const personSchema = z.object({
-  gender: z.enum(["M", "F"]).nullish(),
-
+const nameSchema = z.object({
   fullname: optionalText.nullish(),
   givenname: optionalText.nullish(),
   surname: optionalText.nullish(),
   nickname: optionalText.nullish(),
   marriedname: optionalText.nullish(),
+  maidenname: optionalText.nullish(),
+});
+
+export type Names = z.infer<typeof nameSchema>;
+
+export const personSchema = z.object({
+  gender: z.enum(["M", "F"]).nullish(),
+
+  names: nameSchema.nullish(),
 
   birth: eventSchema.nullish(),
   death: eventSchema.nullish(),

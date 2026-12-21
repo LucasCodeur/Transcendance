@@ -79,10 +79,12 @@ export async function addPerson(
       treeId: treeId,
       gedcomId: person.gedcomId,
 
-      fullName: person.fullname,
-      givenName: person.givenname,
-      surName: person.surname,
-      nickName: person.nickname,
+      fullName: person.names?.fullname,
+      givenName: person.names?.givenname,
+      surName: person.names?.surname,
+      nickName: person.names?.nickname,
+      maidenName: person.names?.maidenname,
+      marriedName: person.names?.marriedname,
 
       gender: person.gender,
 

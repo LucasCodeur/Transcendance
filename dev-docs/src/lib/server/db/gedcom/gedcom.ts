@@ -107,7 +107,6 @@ export namespace geneaDB {
 
     while (i < generation && currentPersons.length > 0) {
       for (const person of currentPersons) {
-        console.log("before get families: goku");
         const res = await getFamiliesByPerson(genea, person.id);
 
         if (res?.persons != null) {
@@ -158,9 +157,7 @@ export namespace geneaDB {
     let resultPersons: Person[] = [];
     let resultFamilies: Family[] = [];
 
-    console.log("partnerLinks: ", person);
     for (const link of person.partnerLinks ?? []) {
-      console.log("Before getFamilyByperson: carotte");
       const res = await getFamilyByPerson(genea, link.partnershipId);
 
       if (!res) continue;
@@ -170,7 +167,6 @@ export namespace geneaDB {
     }
 
     for (const link of person.childLinks ?? []) {
-      console.log("Before getFamilyByperson: kakarot");
       const res = await getFamilyByPerson(genea, link.partnershipId);
 
       if (!res) continue;
@@ -463,16 +459,18 @@ export namespace geneaDB {
     person: PersonDB,
   ): Promise<Person> {
     let notes: Note[] | null = await getNotes(genea, treeId, person.notes);
-    console.log("Get person : pistache: ", notes);
+
     return {
       id: person.id,
       gedcomId: person.gedcomId,
 
-      fullname: person.fullName,
-      surname: person.surName,
-      givenname: person.givenName,
-      nickname: person.nickName,
-      marriedname: person.marriedName,
+      names: {
+        fullname: person.fullName,
+        surname: person.surName,
+        givenname: person.givenName,
+        nickname: person.nickName,
+        marriedname: person.marriedName,
+      },
 
       gender: person.gender,
       deceased: person.deceased,
@@ -507,7 +505,6 @@ export namespace geneaDB {
     treeId: string,
     partnership: PartnershipDB,
   ): Promise<Family> {
-    console.log("FAMILY potiron");
     const notes: Note[] | null = await getNotes(
       genea,
       treeId,
