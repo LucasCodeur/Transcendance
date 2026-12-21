@@ -81,19 +81,19 @@ export function parseEvent(nodes: ASTNode[], value: string | null) {
     let res;
 
     if (tag === "DATE") {
-      event.date = utilsGedcom.fillDate(value);
+      event.date = utilsGedcom.fillDate(value!);
     } else if (tag === "PLAC") {
       event.place = value;
     } else if (tag === "ADDR") {
       event.address = parseAddress(node.children, value);
     } else if (tag === "NOTE") {
-      res = parseNote(node.children, value, gedcomId);
+      res = parseNote(node.children, value, gedcomId!);
       if (res?.success) {
-        if (typeof res.data === "string") event.noteIds.push(res.data);
-        else event.notes.push(res.data);
+        if (typeof res.data === "string") event.noteIds?.push(res.data);
+        else event.notes?.push(res.data);
       }
     } else if (tag === "SOUR") {
-      const res = parseCitation(node, gedcomId);
+      const res = parseCitation(node, gedcomId!);
       if (!res.success) return res;
       event.citations.push(res.data);
     }

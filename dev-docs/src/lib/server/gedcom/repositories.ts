@@ -22,6 +22,7 @@ type GeneaDB = typeof db.orm.genealogy;
  *
  */
 export function parseRepository(nodes: ASTNode, repositories: Repository[]) {
+  console.log("PARSE REPO BEGIN");
   const repository: Repository = {
     id: "",
     gedcomId: nodes.tokens.POINTER?.value,
@@ -42,7 +43,6 @@ export function parseRepository(nodes: ASTNode, repositories: Repository[]) {
     noteIds: [],
   };
 
-  console.log("PARSING REPOSITORY");
   for (let node of nodes.children) {
     let value;
     if (node.tokens.VALUE) value = node.tokens.VALUE.value;
@@ -59,17 +59,6 @@ export function parseRepository(nodes: ASTNode, repositories: Repository[]) {
 
     let res;
 
-    console.log(
-      "jolie",
-      "tag: ",
-      tag,
-      "pointer: ",
-      pointer,
-      "xref: ",
-      xref,
-      "gedcomId: ",
-      gedcomId,
-    );
     switch (tag) {
       case "NAME":
         repository.name = value;
@@ -112,6 +101,8 @@ export function parseRepository(nodes: ASTNode, repositories: Repository[]) {
       ],
     };
   } else repositories.push(repository);
+
+  console.log("PARSE REPO END");
 }
 
 function validateRepository(repository: Repository) {
@@ -129,11 +120,6 @@ export async function addRepository(
   if (!repo.gedcomId) {
     throw new Error("Missing GEDCOM ID for repository");
   }
-  console.log("REPO NOTES:", {
-    gedcomId: repo.gedcomId,
-    notes: repo.notes,
-    noteIds: repo.noteIds,
-  });
 
   let newRepo;
   try {

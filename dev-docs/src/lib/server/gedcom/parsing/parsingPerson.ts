@@ -1,7 +1,7 @@
 import { db } from "#prisma";
 import { personSchema } from "#lib/schemas/gedcom/gedcomSchemas.js";
 import { parseEvent } from "#lib/server/gedcom/parsing/parsingUtils.js";
-import { parseName } from "#lib/server/gedcom/utilsGedcom.ts";
+import { parseName } from "#lib/server/gedcom/utilsGedcom.js";
 import { parseNote } from "#lib/server/gedcom/notes/notes.js";
 import { parseCitation } from "#lib/server/gedcom/sources.js";
 
@@ -17,6 +17,7 @@ export function parseIndividual(
   persons: Person[],
   value: string,
 ) {
+  console.log("PARSE INDIVIDUAL BEGIN");
   const person: Person = parsePerson(node.children, value);
 
   let errors = validateIndividual(persons, person);
@@ -31,6 +32,7 @@ export function parseIndividual(
         },
       ],
     };
+  console.log("PARSE INDIVIDUAL END");
   return {
     success: true,
     data: undefined,
@@ -44,6 +46,7 @@ export function parseIndividual(
  * @return
  */
 function parsePerson(nodes: ASTNode[], gedcomId: string): Person {
+  console.log("parse person begin");
   const person: Person = {
     gender: null,
 
@@ -141,20 +144,21 @@ function parsePerson(nodes: ASTNode[], gedcomId: string): Person {
         }
         break;
       case "NOTE":
-        res = parseNote(node.children, value, gedcomId);
+        res = parseNote(node.children, value, gedcomId!);
         if (res?.success) {
           if (typeof res.data === "string") person.noteIds.push(res.data);
-          else person.notes.push(res.data);
+          else person.notes?.push(res.data);
         }
         break;
       case "SOUR": {
-        const res = parseCitation(node, gedcomId);
+        const res = parseCitation(node, gedcomId!);
         if (!res.success) return res;
         person.citations.push(res.data);
         break;
       }
     }
   }
+  console.log("person: ", person);
   return person;
 }
 

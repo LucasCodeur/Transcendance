@@ -263,3 +263,21 @@ export const familySchema = z.object({
 });
 
 export type Family = z.infer<typeof familySchema>;
+
+export const submitterSchema = z.object({
+  id: z.string().min(1).nullish(),
+  gedcomId: z.string().min(1).nullish(),
+
+  names: nameSchema.nullish(),
+  address: addressSchema.nullish(),
+
+  phones: z.array(z.string()).default([]),
+  emails: z.array(z.string()).default([]),
+  websites: z.array(z.string()).default([]),
+  faxes: z.array(z.string()).default([]),
+
+  notes: z.array(noteSchema).default([]),
+  noteIds: z.array(z.string()).default([]),
+});
+
+export type Submitter = z.infer<typeof submitterSchema>;

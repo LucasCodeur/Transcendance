@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'c87242f01560f24c902e10af22e23d134e55a01f8856a184599df1e5db91e147'>;
+  StorageHashBase<'8ca9528f6772644805d0be0e28f2fdbcb28b7c395a3be63e237f150d0d4d7dfa'>;
 export type ExecutionHash =
   ExecutionHashBase<'3c7688ed25697f243bc13c8396ea63ddaab9235e51505a536ba74db59cc5a268'>;
 export type ProfileHash =
@@ -386,9 +386,12 @@ export type FieldOutputTypes = {
       readonly addressId: CodecTypes['pg/text@1']['output'] | null;
       readonly emails: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
       readonly faxes: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+      readonly fullName: CodecTypes['pg/text@1']['output'] | null;
       readonly gedcomId: CodecTypes['pg/text@1']['output'] | null;
+      readonly givenName: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly phones: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+      readonly surName: CodecTypes['pg/text@1']['output'] | null;
       readonly treeId: CodecTypes['pg/text@1']['output'];
       readonly websites: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
     };
@@ -636,9 +639,12 @@ export type FieldInputTypes = {
       readonly addressId: CodecTypes['pg/text@1']['input'] | null;
       readonly emails: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
       readonly faxes: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
+      readonly fullName: CodecTypes['pg/text@1']['input'] | null;
       readonly gedcomId: CodecTypes['pg/text@1']['input'] | null;
+      readonly givenName: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly phones: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
+      readonly surName: CodecTypes['pg/text@1']['input'] | null;
       readonly treeId: CodecTypes['pg/text@1']['input'];
       readonly websites: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
     };
@@ -886,9 +892,12 @@ export type StorageColumnTypes = {
       readonly addressId: CodecTypes['pg/text@1']['output'] | null;
       readonly emails: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
       readonly faxes: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+      readonly fullName: CodecTypes['pg/text@1']['output'] | null;
       readonly gedcomId: CodecTypes['pg/text@1']['output'] | null;
+      readonly givenName: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly phones: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+      readonly surName: CodecTypes['pg/text@1']['output'] | null;
       readonly treeId: CodecTypes['pg/text@1']['output'];
       readonly websites: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
     };
@@ -1136,9 +1145,12 @@ export type StorageColumnInputTypes = {
       readonly addressId: CodecTypes['pg/text@1']['input'] | null;
       readonly emails: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
       readonly faxes: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
+      readonly fullName: CodecTypes['pg/text@1']['input'] | null;
       readonly gedcomId: CodecTypes['pg/text@1']['input'] | null;
+      readonly givenName: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly phones: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
+      readonly surName: CodecTypes['pg/text@1']['input'] | null;
       readonly treeId: CodecTypes['pg/text@1']['input'];
       readonly websites: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
     };
@@ -1467,9 +1479,12 @@ export namespace Models {
     addressId: CodecTypes['pg/text@1']['output'] | null;
     emails: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
     faxes: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+    fullName: CodecTypes['pg/text@1']['output'] | null;
     gedcomId: CodecTypes['pg/text@1']['output'] | null;
+    givenName: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/text@1']['output'];
     phones: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+    surName: CodecTypes['pg/text@1']['output'] | null;
     treeId: CodecTypes['pg/text@1']['output'];
     websites: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
     address: genealogy_Address | null;
@@ -2996,7 +3011,19 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: { readonly elementNullable: false };
                 };
+                readonly fullName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly gedcomId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly givenName: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -3013,6 +3040,12 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly many: { readonly elementNullable: false };
+                };
+                readonly surName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
                 };
                 readonly treeId: {
                   readonly dataType: 'pg/text';
@@ -5309,7 +5342,15 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
                 readonly many: { readonly elementNullable: false };
               };
+              readonly fullName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly gedcomId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly givenName: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -5321,6 +5362,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
                 readonly many: { readonly elementNullable: false };
+              };
+              readonly surName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly treeId: {
                 readonly nullable: false;
@@ -5376,9 +5421,12 @@ type ContractBase = Omit<
                 readonly addressId: { readonly column: 'addressId' };
                 readonly emails: { readonly column: 'emails' };
                 readonly faxes: { readonly column: 'faxes' };
+                readonly fullName: { readonly column: 'fullName' };
                 readonly gedcomId: { readonly column: 'gedcomId' };
+                readonly givenName: { readonly column: 'givenName' };
                 readonly id: { readonly column: 'id' };
                 readonly phones: { readonly column: 'phones' };
+                readonly surName: { readonly column: 'surName' };
                 readonly treeId: { readonly column: 'treeId' };
                 readonly websites: { readonly column: 'websites' };
               };

@@ -1,11 +1,12 @@
 import { GedcomDocument } from "@domorium/validator";
-import { parseIndividual } from "#lib/server/gedcom/parsing/parsingPerson.ts";
+import { parseIndividual } from "#lib/server/gedcom/parsing/parsingPerson.js";
 import { parseRepository } from "#lib/server/gedcom/repositories.js";
 import { parseSource } from "#lib/server/gedcom/sources.js";
-import { parseFamily } from "#lib/server/gedcom/parsing/parsingFamily.ts";
-import { parseNote } from "#lib/server/gedcom/notes/notes.ts";
-import { geneaDB } from "#lib/server/db/gedcom/gedcom.ts";
-import { addDB } from "#lib/server/db/gedcom/addToDb.ts";
+import { parseFamily } from "#lib/server/gedcom/parsing/parsingFamily.js";
+import { parseSubmitter } from "#lib/server/gedcom/header.js";
+import { parseNote } from "#lib/server/gedcom/notes/notes.js";
+import { geneaDB } from "#lib/server/db/gedcom/gedcom.js";
+import { addDB } from "#lib/server/db/gedcom/addToDb.js";
 import { db } from "#prisma";
 
 import type {
@@ -14,6 +15,7 @@ import type {
   Note,
   Source,
   Repository,
+  Submitter,
 } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode, GedcomError } from "@domorium/validator";
 import type { ImportResult } from "#lib/../routes/import/+page.server.ts";
@@ -79,11 +81,12 @@ async function parseAST(
   let repositories: Repository[] = [];
   let sources: Source[] = [];
   let notes: Note[] = [];
+  let submitter: Submitter;
 
   console.log("PARSING AST");
   while (i < max) {
     let value;
-    if (nodes[i].tokens.VALUE) value = nodes[i].tokens.VALUE.value;
+    if (nodes[i].tokens.VALUE) value = nodes[i]?.tokens?.VALUE?.value;
     else value = null;
 
     let tag = nodes[i].tokens?.TAG?.value;
@@ -98,13 +101,13 @@ async function parseAST(
     else gedcomId = pointer;
 
     switch (tag) {
-      // case "SUBM":
-      //   console.log("SUBM CASE tag : ", tag, " VALUE: ", value);
-      //   res = await parseSubmitter(nodes[i]);
-      // treeId = res.data;
-      // break;
+      case "SUBM":
+        res = await parseSubmitter(nodes[i], gedcomId!);
+        if (res.success) submitter = res.data;
+        else return res;
+        break;
       case "INDI":
-        if (gedcomId) res = await parseIndividual(nodes[i], persons, gedcomId); // WARN: Have to put await
+        res = await parseIndividual(nodes[i], persons, gedcomId!);
         break;
       case "FAM":
         res = await parseFamily(nodes[i], families);
@@ -113,10 +116,10 @@ async function parseAST(
         res = await parseRepository(nodes[i], repositories);
         break;
       case "SOUR":
-        res = parseSource(nodes[i], sources);
+        res = await parseSource(nodes[i], sources);
         break;
       case "NOTE":
-        res = parseNote(nodes[i].children, value, gedcomId);
+        res = await parseNote(nodes[i].children, value!, gedcomId!);
         if (res.success) notes.push(res.data);
         break;
     }
@@ -200,19 +203,19 @@ async function testDbToZod(persons: Person[], treeId: string) {
     let treeData = await geneaDB.getTreeByGeneration(genea, person.id, 3, hdr);
     // console.log("TREE DATA: ", treeData);
     //console.log(JSON.stringify(obj, null, 2));
-    console.log(
-      "TREE DATA persons: ",
-      JSON.stringify(treeData.persons, null, 2),
-    );
-    console.log(
-      "TREE DATA families: ",
-      JSON.stringify(treeData.families, null, 2),
-    );
-
-    console.log(
-      "TREE DATA families marriage : ",
-      JSON.stringify(treeData.families[0].marriage, null, 2),
-    );
+    // console.log(
+    //   "TREE DATA persons: ",
+    //   JSON.stringify(treeData.persons, null, 2),
+    // );
+    // console.log(
+    //   "TREE DATA families: ",
+    //   JSON.stringify(treeData.families, null, 2),
+    // );
+    //
+    // console.log(
+    //   "TREE DATA families marriage : ",
+    //   JSON.stringify(treeData.families[0].marriage, null, 2),
+    // );
     // await utilsGedcom.printTrees();
     // for (let family of treeData.families) {
     //   console.log("TREE DATA families marriage: ", family.marriage);

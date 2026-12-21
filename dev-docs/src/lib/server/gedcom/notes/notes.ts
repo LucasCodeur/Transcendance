@@ -10,7 +10,7 @@ export function parseNote(
   value: string | null,
   gedcomId: string | null,
 ) {
-  console.log("PARSING NOTE");
+  console.log("PARSING NOTE BEGIN");
   if (gedcomId && gedcomId[0] === "@" && value === null && nodes.length === 0) {
     return {
       success: true,
@@ -47,6 +47,7 @@ export function parseNote(
     else if (tag === "LANG") note.language = value;
   }
 
+  console.log("PARSE NOTE END");
   return {
     success: true,
     data: note,

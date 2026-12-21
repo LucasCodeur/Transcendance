@@ -24,6 +24,7 @@ export async function parseFamily(node: ASTNode, families: Family[]) {
   console.log("PARSING FAMILY");
   let nodes: ASTNode[] = node.children;
 
+  console.log("PARSE FAMILY BEGIN");
   const family: Family = {
     id: "",
     gedcomId: node.tokens.POINTER?.value,
@@ -75,7 +76,7 @@ export async function parseFamily(node: ASTNode, families: Family[]) {
       res = parseNote(node.children, value, gedcomId);
       if (res?.success) {
         if (typeof res.data === "string") family.noteIds.push(res.data);
-        else family.notes.push(res.data);
+        else family.notes?.push(res.data);
       }
     } else if (tag === "SOUR") {
       const res = parseCitation(node, gedcomId);
@@ -97,6 +98,8 @@ export async function parseFamily(node: ASTNode, families: Family[]) {
       ],
     };
   } else families.push(family);
+
+  console.log("PARSE FAMILY END");
 }
 
 function validateFamily(family: Family) {

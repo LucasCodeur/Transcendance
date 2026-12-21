@@ -20,7 +20,7 @@ import { addRelationsNotes } from "#lib/server/gedcom/notes/notes.js";
 import { getRepository } from "#lib/server/gedcom/repositories.js";
 import { geneaDB } from "#lib/server/db/gedcom/gedcom.js";
 
-import type { ImportResult } from "#lib/../routes/(app)/import/+page.server.js";
+import { type ImportResult } from "#lib/../routes/(app)/import/+page.server.js";
 
 type SourceDB = Scalars<Models.genealogy_Source>;
 type CitationDB = Scalars<Models.genealogy_Citation>;
@@ -33,6 +33,7 @@ export function parseSource(
   nodes: ASTNode,
   sources: Source[],
 ): ImportResult<void> {
+  console.log("PARSE SOURCE BEGIN");
   const source: Source = {
     id: "",
     gedcomId: nodes.tokens.POINTER?.value,
@@ -109,12 +110,13 @@ export function parseSource(
       kind: "Problem in source",
       errors: [
         {
-          code: "ERRORS_source",
+          code: "ERRORS_SOURCE",
           message: errors,
         },
       ],
     };
   } else sources.push(source);
+  console.log("PARSE SOURCE END");
   return { success: true, data: undefined };
 }
 
@@ -456,19 +458,14 @@ export async function addCitation(
   citation: Citation,
   owner: CitationType,
 ) {
-  console.log("BEGIN ADD CITATION", owner);
   const sourceDB = await genea.Source.where({
     treeId,
     gedcomId: citation.sourceGedcomId,
   }).first();
 
-  console.log("SOURCE DB: ", sourceDB);
-
   if (sourceDB === null) {
     throw new Error(`Source not found: ${citation.sourceGedcomId}`);
   }
-
-  console.log("after throw");
 
   const newCitation = await genea.Citation.create({
     sourceId: sourceDB.id,
@@ -485,8 +482,6 @@ export async function addCitation(
     eventType: citation.eventType,
     role: citation.role,
   });
-
-  console.log("NEW CITATION: ", newCitation);
 
   for (const text of citation.texts) {
     await genea.CitationText.create({
@@ -535,7 +530,6 @@ export async function mapCitation(
 ): Promise<Citation> {
   const notes = await getNotes(genea, treeId, citation.notes);
 
-  console.log("MAP CITATION: citation: ", citation);
   return {
     id: citation.id,
     sourceGedcomId: citation.source?.gedcomId ?? null,
@@ -560,7 +554,6 @@ async function getSource(
 ) {
   if (!source) return null;
 
-  console.log("GET SOURCE: ", source);
   return {
     id: source.id,
     gedcomId: source.gedcomId,
