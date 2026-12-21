@@ -42,9 +42,9 @@ namespace genealogy {
     id          String @id @default(cuid(2))
     gedcomId    String?
 
-    fullName      String?
-    givenName     String?
-    surName       String?
+    fullname    String?
+    givenname   String?
+    surname     String?
 
     addressId	String? @unique
     address	Address? @relation(fields: [addressId], references: [id])
@@ -56,6 +56,7 @@ namespace genealogy {
     phones	String[]
     faxes	String[]
     emails	String[]
+
     notes	NoteLink[]
   }
 

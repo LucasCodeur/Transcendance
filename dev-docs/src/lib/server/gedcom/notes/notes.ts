@@ -363,5 +363,38 @@ export async function addRelationsNotes(
         });
       }
     }
+  } else if (type === "submitter") {
+    if (notes) {
+      for (let note of notes) {
+        const newNote = await genea.Note.create({
+          treeId: treeId,
+          gedcomId: note.gedcomId,
+          text: note.text,
+          mimeType: note.mimeType,
+          language: note.language,
+          isShared: note.isShared,
+        });
+
+        const noteLink = await genea.NoteLink.create({
+          submitterId: id,
+          noteId: newNote.id,
+        });
+      }
+    }
+
+    if (notesIds) {
+      for (let noteId of notesIds) {
+        const note = await genea.Note.where({
+          gedcomId: noteId,
+          treeId: treeId,
+        }).first();
+        if (note === null) return;
+
+        const noteLink = await genea.NoteLink.create({
+          noteId: note.id,
+          submitterId: id,
+        });
+      }
+    }
   }
 }

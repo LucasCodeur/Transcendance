@@ -1,14 +1,20 @@
 import { parseName } from "#lib/server/gedcom/utilsGedcom.js";
 import { parseNote } from "#lib/server/gedcom/notes/notes.js";
 import { parseAddress } from "#lib/server/gedcom/parsing/parsingUtils.js";
-
+import { mapAddress } from "#lib/server/db/gedcom/addToDb.js";
 import type { ASTNode } from "@domorium/validator";
 import {
   submitterSchema,
   type Submitter,
+  type Address,
 } from "#lib/schemas/gedcom/gedcomSchemas.js";
 
+import { addRelationsNotes } from "#lib/server/gedcom/notes/notes.ts";
+
 import type { ImportResult } from "#lib/../routes/(app)/import/+page.server.js";
+
+type AddressDB = Scalars<Models.genealogy_Address>;
+type GeneaDB = typeof db.orm.genealogy;
 
 export async function parseSubmitter(
   nodes: ASTNode,
@@ -104,4 +110,44 @@ function validateSubmitter(submitter: Submitter) {
   if (!validSubmitter.success) {
     return validSubmitter.error.issues.map((issue) => issue.message);
   }
+}
+
+export async function addSubmitter(
+  genea: GeneaDB,
+  submitter: Submitter,
+  treeId: string,
+) {
+  let newSubmitter;
+
+  try {
+    newSubmitter = await genea.Submitter.create({
+      treeId: treeId,
+      gedcomId: submitter.gedcomId,
+
+      fullname: submitter.names?.fullname,
+      givenname: submitter.names?.givenname,
+      surname: submitter.names?.surname,
+      address: (address: AddressDB) =>
+        address.create(mapAddress(submitter.address!)),
+
+      websites: submitter.websites,
+      phones: submitter.phones,
+      faxes: submitter.faxes,
+      emails: submitter.emails,
+    });
+
+    await addRelationsNotes(
+      genea,
+      submitter.notes,
+      submitter.noteIds,
+      "submitter",
+      treeId,
+      newSubmitter.id,
+    );
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+
+  return newSubmitter;
 }

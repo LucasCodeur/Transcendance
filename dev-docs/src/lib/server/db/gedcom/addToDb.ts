@@ -7,17 +7,19 @@ import {
   type Repository,
   type Note,
   type Source,
+  type Submitter,
 } from "#lib/schemas/gedcom/gedcomSchemas.js";
 
 import { addRepository } from "#lib/server/gedcom/repositories.js";
 import { addPartnership } from "#lib/server/gedcom/parsing/parsingFamily.js";
+import { addSubmitter } from "#lib/server/gedcom/header.js";
 import { addSource, addCitationRelations } from "#lib/server/gedcom/sources.js";
 
 import { type Person, type Family } from "#lib/schemas/gedcom/gedcomSchemas.js";
 import type { Scalars } from "@prisma/orm-postgres/components";
 
-type DateDB = Scalars<Models.genealogy_Date>;
 type AddressDB = Scalars<Models.genealogy_Address>;
+type DateDB = Scalars<Models.genealogy_Date>;
 type PartnershipDB = Scalars<Models.genealogy_Partnership>;
 type EventDB = Scalars<Models.genealogy_Event>;
 type NoteDB = Scalars<Models.genealogy_Note>;
@@ -30,6 +32,7 @@ export namespace addDB {
     families: Family[],
     repositories: Repository[],
     sources: Source[],
+    submitter: Submitter,
     notes: Note[],
     treeId: string,
   ) {
@@ -56,6 +59,8 @@ export namespace addDB {
           if (!partnership) return;
         }
       }
+
+      await addSubmitter(genea, submitter, treeId);
     } catch (error) {
       console.error(error);
       throw error;
@@ -185,11 +190,12 @@ export function mapEvent(event: Event, type: string): EventDB {
     value: event.value,
 
     ...(event.date != null && {
-      date: (date) => date.create(mapDate(event.date!)),
+      date: (date: DateDB) => date.create(mapDate(event.date!)),
     }),
 
     ...(event.address != null && {
-      address: (address) => address.create(mapAddress(event.address!)),
+      address: (address: AddressDB) =>
+        address.create(mapAddress(event.address!)),
     }),
   };
 }

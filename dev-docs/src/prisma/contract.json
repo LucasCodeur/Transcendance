@@ -2264,7 +2264,7 @@
                   "kind": "scalar"
                 }
               },
-              "fullName": {
+              "fullname": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -2278,7 +2278,7 @@
                   "kind": "scalar"
                 }
               },
-              "givenName": {
+              "givenname": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -2302,7 +2302,7 @@
                   "kind": "scalar"
                 }
               },
-              "surName": {
+              "surname": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -2387,14 +2387,14 @@
                 "faxes": {
                   "column": "faxes"
                 },
-                "fullName": {
-                  "column": "fullName"
+                "fullname": {
+                  "column": "fullname"
                 },
                 "gedcomId": {
                   "column": "gedcomId"
                 },
-                "givenName": {
-                  "column": "givenName"
+                "givenname": {
+                  "column": "givenname"
                 },
                 "id": {
                   "column": "id"
@@ -2402,8 +2402,8 @@
                 "phones": {
                   "column": "phones"
                 },
-                "surName": {
-                  "column": "surName"
+                "surname": {
+                  "column": "surname"
                 },
                 "treeId": {
                   "column": "treeId"
@@ -5408,7 +5408,7 @@
                   },
                   "nullable": false
                 },
-                "fullName": {
+                "fullname": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
@@ -5418,7 +5418,7 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
-                "givenName": {
+                "givenname": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
@@ -5436,7 +5436,7 @@
                   },
                   "nullable": false
                 },
-                "surName": {
+                "surname": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
@@ -6527,7 +6527,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "8ca9528f6772644805d0be0e28f2fdbcb28b7c395a3be63e237f150d0d4d7dfa"
+    "storageHash": "727bb6f5dcf420912512b490773392bba4c33ab51312ec3f441997c6f760a959"
   },
   "execution": {
     "executionHash": "3c7688ed25697f243bc13c8396ea63ddaab9235e51505a536ba74db59cc5a268",
