@@ -34,9 +34,9 @@ export function parseIndividual(
   node: ASTNode,
   value: string,
 ): ImportResult<Person> {
-  const person: Person = parsePerson(node.children, value);
+  const res: ImportResult<Person> = parsePerson(node.children, value);
 
-  let errors = validateIndividual(person);
+  let errors = validateIndividual(res.data);
   if (errors != undefined && errors.length > 0)
     return {
       success: false,
@@ -48,10 +48,8 @@ export function parseIndividual(
         },
       ],
     };
-  return {
-    success: true,
-    data: person,
-  };
+
+  return res;
 }
 
 function parsePerson(nodes: ASTNode[], gedcomId: string): ImportResult<Person> {
@@ -217,15 +215,15 @@ export async function addPerson(
     if (person.birth) events.push({ key: "BIRT", value: person.birth });
     if (person.death) events.push({ key: "DEAT", value: person.death });
     if (person.burial) events.push({ key: "BURI", value: person.burial });
-    for (let occu of person.occupations)
+    for (let occu of person.occupations ?? [])
       events.push({ key: "OCCU", value: occu });
-    for (let educ of person.educations)
+    for (let educ of person.educations ?? [])
       events.push({ key: "EDUC", value: educ });
-    for (let reli of person.religions)
+    for (let reli of person.religions ?? [])
       events.push({ key: "RELI", value: reli });
-    for (let nati of person.nationalities)
+    for (let nati of person.nationalities ?? [])
       events.push({ key: "NATI", value: nati });
-    for (let resi of person.residences)
+    for (let resi of person.residences ?? [])
       events.push({ key: "RESI", value: resi });
 
     for (let event of events) {

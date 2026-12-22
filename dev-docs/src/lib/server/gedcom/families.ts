@@ -28,7 +28,7 @@ type PartnershipDB = Scalars<Models.genealogy_Partnership>;
 type EventDB = Scalars<Models.genealogy_Event>;
 type EventType = EventDB["type"];
 
-export function parseFamily(node: ASTNode, families: Family[]) {
+export function parseFamily(node: ASTNode) {
   let nodes: ASTNode[] = node.children;
 
   const family: Family = {
@@ -102,13 +102,20 @@ export function parseFamily(node: ASTNode, families: Family[]) {
         },
       ],
     };
-  } else families.push(family);
+  }
+
+  return {
+    success: true,
+    data: family,
+  };
 }
 
 function validateFamily(family: Family) {
   const validFamily = familySchema.safeParse(family);
   if (!validFamily.success)
     return validFamily.error.issues.map((issue) => issue.message);
+
+  return null;
 }
 
 export async function addPartnership(

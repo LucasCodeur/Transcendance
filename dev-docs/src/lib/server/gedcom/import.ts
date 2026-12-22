@@ -57,7 +57,7 @@ export async function importGedcomFile(caller: LocalsUser, parsed: ImportGed) {
         ],
       };
     } else {
-      const res: ImportResult = parseAST(
+      const res: ImportResult = await parseAST(
         caller,
         document.getNodes(),
         parsed,
@@ -119,7 +119,9 @@ async function parseAST(
         else return res;
         break;
       case "FAM":
-        res = parseFamily(nodes[i], families);
+        res = parseFamily(nodes[i]);
+        if (res.success) families.push(res.data);
+        else return res;
         break;
       case "REPO":
         res = parseRepository(nodes[i], repositories);
