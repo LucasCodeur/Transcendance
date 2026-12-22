@@ -113,7 +113,7 @@ namespace genealogy { // Family tree belonging to an organization
   model Source {
     id	  String @id @default(cuid(2))
     treeId	  String
-    gedcomId	  String
+    gedcomId	  String?
 
     title	  String?
     author	  String?

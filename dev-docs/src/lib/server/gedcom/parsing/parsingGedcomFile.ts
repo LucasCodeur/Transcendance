@@ -1,5 +1,5 @@
 import { GedcomDocument } from "@domorium/validator";
-import { parseIndividual } from "#lib/server/gedcom/parsing/parsingPerson.js";
+import { parseIndividual } from "#lib/server/gedcom/persons.ts";
 import { parseRepository } from "#lib/server/gedcom/repositories.js";
 import { parseSource } from "#lib/server/gedcom/sources.js";
 import { parseFamily } from "#lib/server/gedcom/parsing/parsingFamily.js";
@@ -109,32 +109,33 @@ async function parseAST(
 
     switch (tag) {
       case "HEAD":
-        res = await parseTreeHeader(nodes[i]);
+        res = parseTreeHeader(nodes[i]);
         if (res.success) treeHeader = res.data;
         else return res;
         break;
       case "SUBM":
-        res = await parseSubmitter(nodes[i], gedcomId!);
+        res = parseSubmitter(nodes[i], gedcomId!);
         if (res.success) submitters.push(res.data);
         else return res;
         break;
       case "INDI":
-        res = await parseIndividual(nodes[i], persons, gedcomId!);
+        res = parseIndividual(nodes[i], persons, gedcomId!);
         break;
       case "FAM":
-        res = await parseFamily(nodes[i], families);
+        res = parseFamily(nodes[i], families);
         break;
       case "REPO":
-        res = await parseRepository(nodes[i], repositories);
+        res = parseRepository(nodes[i], repositories);
         break;
       case "SOUR":
-        res = await parseSource(nodes[i], sources);
+        res = parseSource(nodes[i], sources);
         break;
       case "NOTE":
-        res = await parseNote(nodes[i].children, value!, gedcomId!);
+        res = parseNote(nodes[i].children, value!, gedcomId!);
         if (res.success) notes.push(res.data);
         break;
     }
+    console.log("tag: ", tag);
     if (res && !res.success) {
       console.log("res: ", res);
       return res;
@@ -144,7 +145,6 @@ async function parseAST(
 
   let treeId = "";
 
-  console.log("repositories: ", repositories);
   await db.transaction(async (tx) => {
     console.log("INSIDE TRANSACTION");
     if (parsed.orgaOption === "new") {
@@ -200,15 +200,15 @@ async function testDbToZod(persons: Person[], treeId: string) {
     console.log("TEST DB TO ZOD BEGIN");
 
     let genea = db.orm.genealogy;
-    // const person = await genea.Person.where({
-    //   fullName: persons[0].fullname,
-    //   gedcomId: persons[0].gedcomId,
-    // })
-    //   .include("partnerLinks")
-    //   .include("childLinks")
-    //   .include("notes")
-    //   .include("events")
-    //   .first();
+    const person = await genea.Person.where({
+      fullName: persons[0].fullname,
+      gedcomId: persons[0].gedcomId,
+    })
+      .include("partnerLinks")
+      .include("childLinks")
+      .include("notes")
+      .include("events")
+      .first();
     console.log("TEST DB TO ZOD AFTER PERSON");
     // console.log("persons: ", persons);
     // console.log("ZOD PERSON: ", zodPerson);
@@ -230,9 +230,9 @@ async function testDbToZod(persons: Person[], treeId: string) {
     const submitters = await getSubmitters(genea, treeId);
     console.log("TREE HEADER: ", treeHeader);
     console.log("TREE SUBMITTER: ", submitters);
-    // const hdr: TreeHeader = await genea.Tree.where({ id: treeId }).first();
-    // let treeData = await geneaDB.getTreeByGeneration(genea, person.id, 3, hdr);
-    // console.log("TREE DATA: ", treeData);
+    const hdr: TreeHeader = await genea.Tree.where({ id: treeId }).first();
+    let treeData = await geneaDB.getTreeByGeneration(genea, person.id, 20, hdr);
+    console.log("TREE DATA: ", JSON.stringify(treeData, null, 2));
     //console.log(JSON.stringify(obj, null, 2));
     // console.log(
     //   "TREE DATA persons: ",

@@ -187,7 +187,6 @@ const eventSchema = z.object({
   noteIds: z.array(z.string()).default([]).nullish(),
 
   media: z.array(mediaSchema).default([]),
-  objectIds: z.array(z.string()).default([]),
 });
 
 export type Event = z.infer<typeof eventSchema>;

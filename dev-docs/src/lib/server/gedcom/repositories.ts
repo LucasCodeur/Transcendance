@@ -1,15 +1,18 @@
 import {
   repositorySchema,
   type Repository,
-} from "#lib/schemas/gedcom/gedcomSchemas.ts";
+} from "#lib/schemas/gedcom/gedcomSchemas.js";
 
 import type { ASTNode } from "@domorium/validator";
 
 import { parseAddress } from "#lib/server/gedcom/parsing/parsingUtils.js";
-import { parseNote } from "#lib/server/gedcom/notes/notes.ts";
+import { parseNote } from "#lib/server/gedcom/notes/notes.js";
 import { db } from "#lib/server/db/client.js";
-import { mapAddress } from "#lib/server/db/gedcom/addToDb.js";
-import { addRelationsNotes, getNotes } from "#lib/server/gedcom/notes/notes.ts";
+import { mapAddress } from "#lib/server/gedcom/utilsGedcom.js";
+import { addRelationsNotes, getNotes } from "#lib/server/gedcom/notes/notes.js";
+
+import type { Models } from "../../../prisma/contract.d.js";
+import type { Scalars } from "@prisma/orm-postgres/components/runtime";
 
 type RepoDB = Scalars<Models.genealogy_Repository>;
 type GeneaDB = typeof db.orm.genealogy;
@@ -22,7 +25,6 @@ type GeneaDB = typeof db.orm.genealogy;
  *
  */
 export function parseRepository(nodes: ASTNode, repositories: Repository[]) {
-  console.log("PARSE REPO BEGIN");
   const repository: Repository = {
     id: "",
     gedcomId: nodes.tokens.POINTER?.value,
@@ -101,8 +103,6 @@ export function parseRepository(nodes: ASTNode, repositories: Repository[]) {
       ],
     };
   } else repositories.push(repository);
-
-  console.log("PARSE REPO END");
 }
 
 function validateRepository(repository: Repository) {
@@ -154,7 +154,7 @@ export async function addRepository(
 export async function getRepository(
   genea: GeneaDB,
   treeId: string,
-  repository?: RepoDB | null,
+  repository?,
 ): Promise<Repository | null> {
   if (!repository) return null;
 

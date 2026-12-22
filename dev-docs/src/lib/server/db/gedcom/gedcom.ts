@@ -1,13 +1,10 @@
 import {
-  personSchema,
-  familySchema,
   type GeneaDate,
   type Event,
   type Address,
   type Person,
   type Family,
   type Note,
-  Repository,
 } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 
 import { getNotes } from "#lib/server/gedcom/notes/notes.ts";
@@ -15,7 +12,9 @@ import { getCitations } from "#lib/server/gedcom/sources.js";
 import { db } from "#lib/server/db/client.js";
 
 import type { Tree, TreeHeader } from "#lib/server/tree/types.ts";
-import type { Scalars } from "@prisma/orm-postgres/components";
+
+// import type { Models } from "../../../prisma/contract.d.js";
+// import type { Scalars } from "@prisma/orm-postgres/components/runtime";
 
 type DateDB = Scalars<Models.genealogy_Date>;
 type AddressDB = Scalars<Models.genealogy_Address>;
@@ -406,7 +405,7 @@ export namespace geneaDB {
     };
   }
 
-  async function mapEvent(
+  async function mapEventFromDB(
     genea: GeneaDB,
     treeId: string,
     event: EventDB,
@@ -424,7 +423,6 @@ export namespace geneaDB {
       noteIds: event.noteIds ?? [],
 
       media: event.media ?? [],
-      objectIds: event.objectIds ?? [],
     };
   }
 
@@ -438,7 +436,7 @@ export namespace geneaDB {
 
     if (!event) return undefined;
 
-    return mapEvent(genea, treeId, event);
+    return mapEventFromDB(genea, treeId, event);
   }
 
   async function getEvents(
@@ -449,7 +447,7 @@ export namespace geneaDB {
   ): Promise<Event[]> {
     const filteredEvents = events?.filter((event) => event.type === type) ?? [];
     return Promise.all(
-      filteredEvents.map((event) => mapEvent(genea, treeId, event)),
+      filteredEvents.map((event) => mapEventFromDB(genea, treeId, event)),
     );
   }
 

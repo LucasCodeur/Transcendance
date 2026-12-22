@@ -1,100 +1,79 @@
-import { GedcomDocument } from "@domorium/validator";
 import { db } from "#prisma";
-import { geneaDateSchema } from "#lib/schemas/gedcom/gedcomSchemas.ts";
-import pkg from "read-gedcom";
-import { parseDate, type ValueDate, type ValuePartDate } from "read-gedcom";
+import { parseDate, type ValuePartDate } from "read-gedcom";
 
 import type { ASTNode } from "@domorium/validator";
-import type {
-  Names,
-  Person,
-  GeneaDate,
-} from "#lib/schemas/gedcom/gedcomSchemas.ts";
-import type { Tree } from "#lib/server/tree/types.ts";
+import {
+  type Names,
+  type GeneaDate,
+  type Event,
+  type Address,
+} from "#lib/schemas/gedcom/gedcomSchemas.js";
 
-export const genea = db.orm.genealogy;
-export namespace utilsGedcom {
-  export function fillDate(value: string): GeneaDate | null {
-    const parsedDate = parseDate(value);
-    if (!parsedDate) return null;
+import type { Models } from "../../../prisma/contract.d.js";
+import type { Scalars } from "@prisma/orm-postgres/components/runtime";
 
-    let calendar;
-    let qualifier: GeneaDate["qualifier"] = "EXACT";
-    let start: ValuePartDate | null = null;
-    let end: ValuePartDate | null = null;
-    let type;
+type AddressDB = Scalars<Models.genealogy_Address>;
+type DateDB = Scalars<Models.genealogy_Date>;
+type EventDB = Scalars<Models.genealogy_Event>;
 
-    if (parsedDate.isDatePunctual) {
-      start = parsedDate.date;
-      if (parsedDate.isDateInterpreted) qualifier = "INT";
-      else if (parsedDate.isDateApproximated) {
-        type = parsedDate.approximationKind;
-        if (type.isAbout) qualifier = "ABT";
-        else if (type.isEstimated) qualifier = "EST";
-        else if (type.isCalculated) qualifier = "CAL";
-      }
-    } else if (parsedDate.isDateRange) {
-      if ("dateAfter" in parsedDate) start = parsedDate.dateAfter;
-      if ("dateBefore" in parsedDate) end = parsedDate.dateBefore;
-      if (start && end) qualifier = "BET";
-      else if (start) qualifier = "AFT";
-      else qualifier = "BEF";
-    } else if (parsedDate.isDatePeriod) {
-      if ("dateFrom" in parsedDate) start = parsedDate.dateFrom;
-      if ("dateTo" in parsedDate) end = parsedDate.dateTo;
-      if (start) qualifier = "FROM";
-      else qualifier = "TO";
-    } else qualifier = undefined;
+type EventType = EventDB["type"];
 
-    if (start) calendar = start.calendar;
-    else if (end) calendar = end.calendar;
-    let typeCalendar: string;
-    if (calendar?.isHebrew) typeCalendar = "HEBREW";
-    else if (calendar?.isJulian) typeCalendar = "JULIAN";
-    else if (calendar?.isFrenchRepublican) typeCalendar = "FRENCH_REPUBLICAN";
-    else if (calendar?.isUnknown) typeCalendar = "UNKNOWN";
-    else typeCalendar = "GREGORIAN";
+export function fillDate(value: string): GeneaDate | null {
+  const parsedDate = parseDate(value);
+  if (!parsedDate) return null;
 
-    return {
-      raw: value,
-      qualifier: qualifier,
-      calendar: typeCalendar,
+  let calendar;
+  let qualifier: GeneaDate["qualifier"] = "EXACT";
+  let start: ValuePartDate | null = null;
+  let end: ValuePartDate | null = null;
+  let type;
 
-      startDay: start && "day" in start ? start.day : null,
-      startMonth: start && "month" in start ? start.month : null,
-      startYear: start ? start.year.value : null,
+  if (parsedDate.isDatePunctual) {
+    start = parsedDate.date;
+    if (parsedDate.isDateInterpreted) qualifier = "INT";
+    else if (parsedDate.isDateApproximated) {
+      type = parsedDate.approximationKind;
+      if (type.isAbout) qualifier = "ABT";
+      else if (type.isEstimated) qualifier = "EST";
+      else if (type.isCalculated) qualifier = "CAL";
+    }
+  } else if (parsedDate.isDateRange) {
+    if ("dateAfter" in parsedDate) start = parsedDate.dateAfter;
+    if ("dateBefore" in parsedDate) end = parsedDate.dateBefore;
+    if (start && end) qualifier = "BET";
+    else if (start) qualifier = "AFT";
+    else qualifier = "BEF";
+  } else if (parsedDate.isDatePeriod) {
+    if ("dateFrom" in parsedDate) start = parsedDate.dateFrom;
+    if ("dateTo" in parsedDate) end = parsedDate.dateTo;
+    if (start) qualifier = "FROM";
+    else qualifier = "TO";
+  } else qualifier = undefined;
 
-      endDay: end && "day" in end ? end.day : null,
-      endMonth: end && "month" in end ? end.month : null,
-      endYear: end ? end.year.value : null,
+  if (start) calendar = start.calendar;
+  else if (end) calendar = end.calendar;
+  let typeCalendar: string;
+  if (calendar?.isHebrew) typeCalendar = "HEBREW";
+  else if (calendar?.isJulian) typeCalendar = "JULIAN";
+  else if (calendar?.isFrenchRepublican) typeCalendar = "FRENCH_REPUBLICAN";
+  else if (calendar?.isUnknown) typeCalendar = "UNKNOWN";
+  else typeCalendar = "GREGORIAN";
 
-      phrase: parsedDate.hasPhrase ? parsedDate.phrase : null,
-    };
-  }
+  return {
+    raw: value,
+    qualifier: qualifier,
+    calendar: typeCalendar,
 
-  export function getPointer(node: ASTNode): string | undefined {
-    return node.tokens.POINTER?.value;
-  }
+    startDay: start && "day" in start ? start.day : null,
+    startMonth: start && "month" in start ? start.month : null,
+    startYear: start ? start.year.value : null,
 
-  export function getNode(node: ASTNode, i: number): ASTNode | undefined {
-    return node.children[i];
-  }
+    endDay: end && "day" in end ? end.day : null,
+    endMonth: end && "month" in end ? end.month : null,
+    endYear: end ? end.year.value : null,
 
-  export function getTag(node: ASTNode): string | undefined {
-    return node.tokens?.TAG?.value;
-  }
-
-  export function getValue(node: ASTNode): string | undefined {
-    return node.tokens?.VALUE?.value;
-  }
-
-  export function getLevel(node: ASTNode): string | undefined {
-    return node.tokens?.LEVEL?.value;
-  }
-
-  export function getXref(node: ASTNode): string | undefined {
-    return node.tokens.XREF?.value;
-  }
+    phrase: parsedDate.hasPhrase ? parsedDate.phrase : null,
+  };
 }
 
 export function parseName(nodeName: ASTNode): Names {
@@ -135,4 +114,48 @@ export function parseName(nodeName: ASTNode): Names {
   }
 
   return names;
+}
+
+export function mapEvent(event: Event, type: EventType) {
+  return {
+    type: type,
+    place: event.place,
+    value: event.value,
+
+    ...(event.date != null && {
+      date: (date) => date.create(mapDate(event.date!)),
+    }),
+
+    ...(event.address != null && {
+      address: (address) => address.create(mapAddress(event.address!)),
+    }),
+  };
+}
+
+export function mapDate(date: GeneaDate) {
+  return {
+    raw: date.raw,
+    qualifier: date.qualifier,
+    calendar: date.calendar,
+
+    startDay: date.startDay ?? null,
+    startMonth: date.startMonth ?? null,
+    startYear: date.startYear ?? null,
+
+    endDay: date.endDay ?? null,
+    endMonth: date.endMonth ?? null,
+    endYear: date.endYear ?? null,
+
+    phrase: date.phrase ?? null,
+  };
+}
+
+export function mapAddress(address: Address) {
+  return {
+    value: address.value ?? null,
+    city: address.city ?? null,
+    state: address.state ?? null,
+    post: address.postalCode ?? null,
+    country: address.country ?? null,
+  };
 }

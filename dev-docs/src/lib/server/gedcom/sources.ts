@@ -10,10 +10,10 @@ import {
 } from "#lib/schemas/gedcom/gedcomSchemas.js";
 
 import { getNotes } from "#lib/server/gedcom/notes/notes.js";
-import { utilsGedcom } from "#lib/server/gedcom/utilsGedcom.js";
+import { fillDate } from "#lib/server/gedcom/utilsGedcom.js";
 import type { ASTNode } from "@domorium/validator";
 
-import { mapDate } from "#lib/server/db/gedcom/addToDb.js";
+import { mapDate } from "#lib/server/gedcom/utilsGedcom.js";
 import { parseNote } from "#lib/server/gedcom/notes/notes.js";
 import { db } from "#lib/server/db/client.js";
 import { addRelationsNotes } from "#lib/server/gedcom/notes/notes.js";
@@ -21,6 +21,9 @@ import { getRepository } from "#lib/server/gedcom/repositories.js";
 import { geneaDB } from "#lib/server/db/gedcom/gedcom.js";
 
 import { type ImportResult } from "#lib/../routes/(app)/import/+page.server.js";
+
+import type { Models } from "../../../prisma/contract.d.js";
+import type { Scalars } from "@prisma/orm-postgres/components/runtime";
 
 type SourceDB = Scalars<Models.genealogy_Source>;
 type CitationDB = Scalars<Models.genealogy_Citation>;
@@ -33,7 +36,6 @@ export function parseSource(
   nodes: ASTNode,
   sources: Source[],
 ): ImportResult<void> {
-  console.log("PARSE SOURCE BEGIN");
   const source: Source = {
     id: "",
     gedcomId: nodes.tokens.POINTER?.value,
@@ -116,7 +118,6 @@ export function parseSource(
       ],
     };
   } else sources.push(source);
-  console.log("PARSE SOURCE END");
   return { success: true, data: undefined };
 }
 
@@ -389,8 +390,7 @@ export function parseCitation(
 
           switch (detailTag) {
             case "DATE":
-              if (detailValue)
-                citation.date = utilsGedcom.fillDate(detailValue);
+              if (detailValue) citation.date = fillDate(detailValue);
               break;
 
             case "TEXT":

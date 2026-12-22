@@ -1,15 +1,17 @@
+import { db } from "#prisma";
 import { parseName } from "#lib/server/gedcom/utilsGedcom.js";
 import { parseNote } from "#lib/server/gedcom/notes/notes.js";
 import { parseAddress } from "#lib/server/gedcom/parsing/parsingUtils.js";
-import { mapAddress } from "#lib/server/db/gedcom/addToDb.js";
-import { mapDate } from "#lib/server/db/gedcom/addToDb.js";
+import {
+  mapDate,
+  mapAddress,
+  fillDate,
+} from "#lib/server/gedcom/utilsGedcom.js";
 import { geneaDB } from "#lib/server/db/gedcom/gedcom.js";
-import { utilsGedcom } from "#lib/server/gedcom/utilsGedcom.js";
 import type { ASTNode } from "@domorium/validator";
 import {
   submitterSchema,
   treeHeaderSchema,
-  corporationSchema,
   type Submitter,
   type Corporation,
   type TreeHeader,
@@ -20,6 +22,9 @@ import { addRelationsNotes, getNotes } from "#lib/server/gedcom/notes/notes.ts";
 
 import type { ImportResult } from "#lib/../routes/(app)/import/+page.server.js";
 
+import type { Models } from "../../../prisma/contract.d.js";
+import type { Scalars } from "@prisma/orm-postgres/components/runtime";
+
 type AddressDB = Scalars<Models.genealogy_Address>;
 type SubmitterDB = Scalars<Models.genealogy_Submitter>;
 type TreeHeaderDB = Scalars<Models.genealogy_TreeHeader>;
@@ -28,12 +33,10 @@ type TreeHeaderSourceDB = Scalars<Models.genealogy_TreeHeaderSource>;
 type DateDB = Scalars<Models.genealogy_Date>;
 type GeneaDB = typeof db.orm.genealogy;
 
-export async function parseSubmitter(
+export function parseSubmitter(
   nodes: ASTNode,
   gedcomId: string,
 ): ImportResult<Submitter> {
-  console.log("SUBMITTER BEGIN");
-
   const submitter: Submitter = {
     id: null,
     gedcomId: gedcomId,
@@ -112,9 +115,6 @@ export async function parseSubmitter(
     };
   }
 
-  console.log("submitter: ", submitter);
-  console.log("SUBMITTER END");
-
   return {
     success: true,
     data: submitter,
@@ -146,7 +146,7 @@ export async function addSubmitter(
       surname: submitter.names?.surname,
 
       address: submitter.address
-        ? (address: AddressDB) => address.create(mapAddress(submitter.address!))
+        ? (address) => address.create(mapAddress(submitter.address!))
         : undefined,
 
       websites: submitter.websites,
@@ -200,10 +200,8 @@ export async function addTreeHeader(
   let newTreeHeader;
 
   try {
-    console.log("treeHeader: ", treeHeader);
     newTreeHeader = await genea.TreeHeader.create({
       treeId: treeId,
-      gedcomId: treeHeader.gedcomId,
 
       treeHeaderSourceId: treeHeaderSourceId,
       submitterId: submitterId,
@@ -211,12 +209,11 @@ export async function addTreeHeader(
       destination: treeHeader.destination,
 
       ...(treeHeader.date != null && {
-        date: (date: DateDB) => date.create(mapDate(treeHeader.date!)),
+        date: (date) => date.create(mapDate(treeHeader.date!)),
       }),
 
       ...(treeHeader.address != null && {
-        address: (address: AddressDB) =>
-          address.create(mapAddress(treeHeader.address!)),
+        address: (address) => address.create(mapAddress(treeHeader.address!)),
       }),
 
       time: treeHeader.time,
@@ -259,8 +256,7 @@ export async function addCorporation(genea: GeneaDB, corporation: Corporation) {
       name: corporation.name,
 
       address: corporation.address
-        ? (address: AddressDB) =>
-            address.create(mapAddress(corporation.address!))
+        ? (address) => address.create(mapAddress(corporation.address!))
         : undefined,
 
       phones: corporation.phones,
@@ -311,11 +307,10 @@ export async function addTreeHeaderSource(
 export async function getSubmitter(
   genea: GeneaDB,
   treeId: string,
-  submitter?: SubmitterDB | null,
+  submitter,
 ): Promise<Submitter | null> {
   const notes = await getNotes(genea, treeId, submitter.notes);
 
-  console.log("submitter: ", submitter);
   return {
     id: submitter.id,
     gedcomId: submitter.gedcomId,
@@ -369,11 +364,7 @@ export async function getSubmitters(
   return resSubmitters;
 }
 
-export async function parseTreeHeader(
-  nodes: ASTNode,
-): ImportResult<TreeHeader> {
-  console.log("TREE HEADER BEGIN");
-
+export function parseTreeHeader(nodes: ASTNode): ImportResult<TreeHeader> {
   const treeHeader: TreeHeader = {
     id: null,
 
@@ -434,7 +425,7 @@ export async function parseTreeHeader(
         break;
 
       case "DATE":
-        treeHeader.date = utilsGedcom.fillDate(value!);
+        treeHeader.date = fillDate(value!);
 
         for (let child of node.children) {
           let value = child.tokens.VALUE?.value ?? null;
@@ -505,7 +496,6 @@ export async function parseTreeHeader(
   let errors = validateTreeHeader(treeHeader);
 
   if (errors != undefined && errors.length > 0) {
-    console.log("ERRORS: ", errors);
     return {
       success: false,
       kind: "Problem in tree header",
@@ -518,9 +508,6 @@ export async function parseTreeHeader(
     };
   }
 
-  console.log("treeHeader: ", treeHeader);
-  console.log("TREE HEADER END");
-
   return {
     success: true,
     data: treeHeader,
@@ -529,8 +516,6 @@ export async function parseTreeHeader(
 
 function validateTreeHeader(treeHeader: TreeHeader) {
   const validTreeHeader = treeHeaderSchema.safeParse(treeHeader);
-
-  console.log("validTreeHeader: ", validTreeHeader);
 
   if (!validTreeHeader.success) {
     return validTreeHeader.error.issues.map((issue) => issue.message);
@@ -621,15 +606,13 @@ export function parseTreeHeaderSource(
 export async function getTreeHeader(
   genea: GeneaDB,
   treeId: string,
-  treeHeader?: TreeHeaderDB | null,
+  treeHeader?,
 ): Promise<TreeHeader | null> {
   if (!treeHeader) return null;
 
   const notes = await getNotes(genea, treeId, treeHeader.notes);
-  console.log("TREE HEADER: ", treeHeader);
   return {
     id: treeHeader.id,
-    gedcomId: treeHeader.gedcomId,
 
     submitterGedcomId: treeHeader.submitter?.gedcomId ?? null,
 
@@ -658,9 +641,7 @@ export async function getTreeHeader(
   };
 }
 
-export function getCorporation(
-  corporation?: CorporationDB | null,
-): Corporation | null {
+export function getCorporation(corporation?): Corporation | null {
   if (!corporation) return null;
 
   return {

@@ -1,14 +1,26 @@
 import { db } from "#prisma";
 import { personSchema } from "#lib/schemas/gedcom/gedcomSchemas.js";
 import { parseEvent } from "#lib/server/gedcom/parsing/parsingUtils.js";
-import { parseName } from "#lib/server/gedcom/utilsGedcom.js";
-import { parseNote } from "#lib/server/gedcom/notes/notes.js";
-import { parseCitation } from "#lib/server/gedcom/sources.js";
+import { parseName, mapEvent } from "#lib/server/gedcom/utilsGedcom.js";
+import {
+  parseNote,
+  addRelationsNotes,
+} from "#lib/server/gedcom/notes/notes.js";
+import {
+  parseCitation,
+  addCitationRelations,
+} from "#lib/server/gedcom/sources.js";
 
-import type { Person } from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import type { Person, Event } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode } from "@domorium/validator";
+import type { Models } from "../../../prisma/contract.d.js";
+import type { Scalars } from "@prisma/orm-postgres/components/runtime";
 
+type NoteDB = Scalars<Models.genealogy_Note>;
+type EventDB = Scalars<Models.genealogy_Event>;
 type GeneaDB = typeof db.orm.genealogy;
+
+type EventType = EventDB["type"];
 
 let genea = db.orm.genealogy;
 
@@ -17,7 +29,7 @@ export function parseIndividual(
   persons: Person[],
   value: string,
 ) {
-  console.log("PARSE INDIVIDUAL BEGIN");
+  console.log("PARSE INDIVIDUAL");
   const person: Person = parsePerson(node.children, value);
 
   let errors = validateIndividual(persons, person);
@@ -32,7 +44,6 @@ export function parseIndividual(
         },
       ],
     };
-  console.log("PARSE INDIVIDUAL END");
   return {
     success: true,
     data: undefined,
@@ -46,7 +57,7 @@ export function parseIndividual(
  * @return
  */
 function parsePerson(nodes: ASTNode[], gedcomId: string): Person {
-  console.log("parse person begin");
+  console.log("PARSE PERSON begin");
   const person: Person = {
     gender: null,
 
@@ -158,6 +169,7 @@ function parsePerson(nodes: ASTNode[], gedcomId: string): Person {
       }
     }
   }
+
   console.log("person: ", person);
   return person;
 }
@@ -169,4 +181,86 @@ export function validateIndividual(persons: Person[], person: Person) {
   }
 
   persons.push(validPerson.data);
+}
+
+export async function addPerson(
+  genea: GeneaDB,
+  person: Person,
+  treeId: string,
+) {
+  let newPerson;
+  try {
+    newPerson = await genea.Person.create({
+      treeId: treeId,
+      gedcomId: person.gedcomId,
+
+      fullName: person.names?.fullname,
+      givenName: person.names?.givenname,
+      surName: person.names?.surname,
+      nickName: person.names?.nickname,
+      maidenName: person.names?.maidenname,
+      marriedName: person.names?.marriedname,
+
+      gender: person.gender,
+
+      deceased: person.deceased,
+    });
+
+    await addRelationsNotes(
+      genea,
+      person.notes ?? [],
+      person.noteIds ?? [],
+      "person",
+      treeId,
+      newPerson.id,
+    );
+    type eventSourced = { key: string; value: Event }[];
+
+    let events: eventSourced = [];
+    const notes: NoteDB[] = [];
+
+    if (person.birth) events.push({ key: "BIRT", value: person.birth });
+    if (person.death) events.push({ key: "DEAT", value: person.death });
+    if (person.burial) events.push({ key: "BURI", value: person.burial });
+    for (let occu of person.occupations)
+      events.push({ key: "OCCU", value: occu });
+    for (let educ of person.educations)
+      events.push({ key: "EDUC", value: educ });
+    for (let reli of person.religions)
+      events.push({ key: "RELI", value: reli });
+    for (let nati of person.nationalities)
+      events.push({ key: "NATI", value: nati });
+    for (let resi of person.residences)
+      events.push({ key: "RESI", value: resi });
+
+    for (let event of events) {
+      if (event.value === undefined || event.value === null) continue;
+      const createdEvent = await genea.Event.create({
+        ...mapEvent(event.value, event.key as EventType),
+        personId: newPerson.id,
+      });
+
+      await addRelationsNotes(
+        genea,
+        event.value.notes ?? [],
+        event.value.noteIds ?? [],
+        "event",
+        treeId,
+        createdEvent.id,
+      );
+
+      await addCitationRelations(genea, treeId, event.value.citations, {
+        kind: "event",
+        id: createdEvent.id,
+      });
+    }
+
+    await addCitationRelations(genea, treeId, person.citations, {
+      kind: "person",
+      id: newPerson.id,
+    });
+  } catch (error) {
+    console.error(error);
+  }
+  return newPerson;
 }

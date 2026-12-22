@@ -10,21 +10,24 @@ import {
   parseCitation,
   addCitationRelations,
 } from "#lib/server/gedcom/sources.js";
-import { mapEvent } from "#lib/server/db/gedcom/addToDb.js";
+import { mapEvent } from "#lib/server/gedcom/utilsGedcom.js";
 
 import type { Family, Event } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode } from "@domorium/validator";
+import type { Models } from "../../../prisma/contract.d.js";
+import type { Scalars } from "@prisma/orm-postgres/components/runtime";
 
 type GeneaDB = typeof db.orm.genealogy;
 type PartnershipDB = Scalars<Models.genealogy_Partnership>;
+type EventDB = Scalars<Models.genealogy_Event>;
+
+type EventType = EventDB["type"];
 
 let genea = db.orm.genealogy;
 
-export async function parseFamily(node: ASTNode, families: Family[]) {
-  console.log("PARSING FAMILY");
+export function parseFamily(node: ASTNode, families: Family[]) {
   let nodes: ASTNode[] = node.children;
 
-  console.log("PARSE FAMILY BEGIN");
   const family: Family = {
     id: "",
     gedcomId: node.tokens.POINTER?.value,
@@ -98,8 +101,6 @@ export async function parseFamily(node: ASTNode, families: Family[]) {
       ],
     };
   } else families.push(family);
-
-  console.log("PARSE FAMILY END");
 }
 
 function validateFamily(family: Family) {
@@ -217,7 +218,7 @@ async function addFamilyEvent(
   type: string,
 ) {
   const createdEvent = await genea.Event.create({
-    ...mapEvent(event, type),
+    ...mapEvent(event, type as EventType),
     partnershipId,
   });
 

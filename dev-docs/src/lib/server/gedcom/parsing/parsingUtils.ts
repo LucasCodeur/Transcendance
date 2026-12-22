@@ -1,4 +1,4 @@
-import { utilsGedcom } from "#lib/server/gedcom/utilsGedcom.js";
+import { fillDate } from "#lib/server/gedcom/utilsGedcom.js";
 import { parseNote } from "#lib/server/gedcom/notes/notes.js";
 import { parseCitation } from "#lib/server/gedcom/sources.js";
 
@@ -61,7 +61,6 @@ export function parseEvent(nodes: ASTNode[], value: string | null) {
     noteIds: [],
 
     media: [],
-    objectIds: [],
   };
 
   for (const node of nodes) {
@@ -81,7 +80,7 @@ export function parseEvent(nodes: ASTNode[], value: string | null) {
     let res;
 
     if (tag === "DATE") {
-      event.date = utilsGedcom.fillDate(value!);
+      event.date = fillDate(value!);
     } else if (tag === "PLAC") {
       event.place = value;
     } else if (tag === "ADDR") {

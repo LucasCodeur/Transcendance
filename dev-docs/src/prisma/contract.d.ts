@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'a374886df30ae39f46cdf42ebf06cddd70eb79c8e4fdf8530ef514ff2b954777'>;
+  StorageHashBase<'9c79a0c4d14e07115a213f96e4a65d3b31f751d6bc2bdb0b9361def2680bbfe2'>;
 export type ExecutionHash =
   ExecutionHashBase<'b6a56bdb51a5833fcadb1544cd6acf8d7565b5b815c0bf6642fdbc2216194c0d'>;
 export type ProfileHash =
@@ -377,7 +377,7 @@ export type FieldOutputTypes = {
     readonly Source: {
       readonly abbreviation: CodecTypes['pg/text@1']['output'] | null;
       readonly author: CodecTypes['pg/text@1']['output'] | null;
-      readonly gedcomId: CodecTypes['pg/text@1']['output'];
+      readonly gedcomId: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly language: CodecTypes['pg/text@1']['output'] | null;
       readonly mimeType: CodecTypes['pg/text@1']['output'] | null;
@@ -648,7 +648,7 @@ export type FieldInputTypes = {
     readonly Source: {
       readonly abbreviation: CodecTypes['pg/text@1']['input'] | null;
       readonly author: CodecTypes['pg/text@1']['input'] | null;
-      readonly gedcomId: CodecTypes['pg/text@1']['input'];
+      readonly gedcomId: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly language: CodecTypes['pg/text@1']['input'] | null;
       readonly mimeType: CodecTypes['pg/text@1']['input'] | null;
@@ -919,7 +919,7 @@ export type StorageColumnTypes = {
     readonly Source: {
       readonly abbreviation: CodecTypes['pg/text@1']['output'] | null;
       readonly author: CodecTypes['pg/text@1']['output'] | null;
-      readonly gedcomId: CodecTypes['pg/text@1']['output'];
+      readonly gedcomId: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly language: CodecTypes['pg/text@1']['output'] | null;
       readonly mimeType: CodecTypes['pg/text@1']['output'] | null;
@@ -1190,7 +1190,7 @@ export type StorageColumnInputTypes = {
     readonly Source: {
       readonly abbreviation: CodecTypes['pg/text@1']['input'] | null;
       readonly author: CodecTypes['pg/text@1']['input'] | null;
-      readonly gedcomId: CodecTypes['pg/text@1']['input'];
+      readonly gedcomId: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly language: CodecTypes['pg/text@1']['input'] | null;
       readonly mimeType: CodecTypes['pg/text@1']['input'] | null;
@@ -1535,7 +1535,7 @@ export namespace Models {
   export type genealogy_Source = {
     abbreviation: CodecTypes['pg/text@1']['output'] | null;
     author: CodecTypes['pg/text@1']['output'] | null;
-    gedcomId: CodecTypes['pg/text@1']['output'];
+    gedcomId: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/text@1']['output'];
     language: CodecTypes['pg/text@1']['output'] | null;
     mimeType: CodecTypes['pg/text@1']['output'] | null;
@@ -3046,7 +3046,7 @@ type ContractBase = Omit<
                 readonly gedcomId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly id: {
@@ -5531,7 +5531,7 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly gedcomId: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly id: {

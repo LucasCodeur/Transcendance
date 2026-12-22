@@ -2109,7 +2109,7 @@
                 }
               },
               "gedcomId": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -5607,7 +5607,7 @@
                 "gedcomId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "id": {
                   "codecId": "pg/text@1",
@@ -7057,7 +7057,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "a374886df30ae39f46cdf42ebf06cddd70eb79c8e4fdf8530ef514ff2b954777"
+    "storageHash": "9c79a0c4d14e07115a213f96e4a65d3b31f751d6bc2bdb0b9361def2680bbfe2"
   },
   "execution": {
     "executionHash": "b6a56bdb51a5833fcadb1544cd6acf8d7565b5b815c0bf6642fdbc2216194c0d",
