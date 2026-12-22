@@ -9,7 +9,7 @@ import {
 } from "#lib/schemas/gedcom/gedcomSchemas.js";
 
 import { addRepository } from "#lib/server/gedcom/repositories.js";
-import { addPartnership } from "#lib/server/gedcom/parsing/parsingFamily.js";
+import { addPartnership } from "#lib/server/gedcom/families.js";
 import { addSubmitter, addTreeHeader } from "#lib/server/gedcom/header.js";
 import { addSource } from "#lib/server/gedcom/sources.js";
 import { addPerson } from "#lib/server/gedcom/persons.js";

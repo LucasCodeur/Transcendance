@@ -1,4 +1,4 @@
-import { importGedcomFile } from "#lib/server/gedcom/parsing/parsingGedcomFile.ts";
+import { importGedcomFile } from "#lib/server/gedcom/import.js";
 import { fail, error } from "@sveltejs/kit";
 import { gedcomFileSchema } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 

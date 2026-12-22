@@ -1,8 +1,8 @@
 import { GedcomDocument } from "@domorium/validator";
-import { parseIndividual } from "#lib/server/gedcom/persons.ts";
+import { parseIndividual } from "#lib/server/gedcom/persons.js";
 import { parseRepository } from "#lib/server/gedcom/repositories.js";
 import { parseSource } from "#lib/server/gedcom/sources.js";
-import { parseFamily } from "#lib/server/gedcom/parsing/parsingFamily.js";
+import { parseFamily } from "#lib/server/gedcom/families.js";
 import {
   parseTreeHeader,
   getTreeHeader,
@@ -24,7 +24,7 @@ import type {
   TreeHeader,
 } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode, GedcomError } from "@domorium/validator";
-import type { ImportResult } from "#lib/../routes/import/+page.server.ts";
+import type { ImportResult } from "#lib/../routes/import/+page.server.js";
 import type { ImportGed } from "#lib/schemas/import.js";
 import type { LocalsUser } from "#lib/localsUser.js";
 import {
@@ -32,10 +32,10 @@ import {
   getUserStatusInOrga,
   tryCreateNewOrga,
   tryCreateTree,
-} from "#lib/server/db/organizations.ts";
+} from "#lib/server/db/organizations.js";
 import type { PostgresClient } from "@prisma/orm-postgres/runtime";
 import type { Contract } from "#prisma/contract.d.ts";
-import { ImportGedErrors } from "../../../../routes/(app)/import/types";
+import { ImportGedErrors } from "../../../routes/(app)/import/types";
 
 export async function importGedcomFile(caller: LocalsUser, parsed: ImportGed) {
   const gedcomFile: FormDataEntryValue | null = parsed.file;
