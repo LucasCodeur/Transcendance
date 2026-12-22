@@ -230,7 +230,6 @@ export const personSchema = z.object({
   noteIds: z.array(z.string()).default([]),
 
   media: z.array(mediaSchema).default([]),
-  objectIds: z.array(z.string()).default([]),
 });
 
 export type Person = z.infer<typeof personSchema>;
@@ -258,7 +257,6 @@ export const familySchema = z.object({
   noteIds: z.array(z.string()).default([]),
 
   media: z.array(mediaSchema).default([]),
-  objectIds: z.array(z.string()).default([]),
 });
 
 export type Family = z.infer<typeof familySchema>;

@@ -50,7 +50,6 @@ export function parseFamily(node: ASTNode, families: Family[]) {
     noteIds: [],
 
     media: [],
-    objectIds: [],
   };
 
   for (let node of nodes) {
@@ -264,7 +263,6 @@ export async function getFamily(
     noteIds: [],
 
     media: [],
-    objectIds: [],
   };
 
   for (const link of partnership.partnerLinks ?? []) {

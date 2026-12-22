@@ -18,6 +18,7 @@ import {
   addCitationRelations,
 } from "#lib/server/gedcom/sources.js";
 
+import type { ImportResult } from "#lib/../routes/import/+page.server.js";
 import type { Person, Event, Note } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode } from "@domorium/validator";
 // import type { Models } from "../../../prisma/contract.d.js";
@@ -31,12 +32,11 @@ type EventType = EventDB["type"];
 
 export function parseIndividual(
   node: ASTNode,
-  persons: Person[],
   value: string,
-) {
+): ImportResult<Person> {
   const person: Person = parsePerson(node.children, value);
 
-  let errors = validateIndividual(persons, person);
+  let errors = validateIndividual(person);
   if (errors != undefined && errors.length > 0)
     return {
       success: false,
@@ -50,17 +50,11 @@ export function parseIndividual(
     };
   return {
     success: true,
-    data: undefined,
+    data: person,
   };
 }
 
-/**
- * @brief Parses information about a person. A person is an individual with information such as first name, last name, birthday, etc.
- * @param
- * @param
- * @return
- */
-function parsePerson(nodes: ASTNode[], gedcomId: string): Person {
+function parsePerson(nodes: ASTNode[], gedcomId: string): ImportResult<Person> {
   const person: Person = {
     gender: null,
 
@@ -90,7 +84,6 @@ function parsePerson(nodes: ASTNode[], gedcomId: string): Person {
     noteIds: [],
 
     media: [],
-    objectIds: [],
   };
 
   for (let node of nodes) {
@@ -173,16 +166,16 @@ function parsePerson(nodes: ASTNode[], gedcomId: string): Person {
     }
   }
 
-  return person;
+  return { success: true, data: person };
 }
 
-export function validateIndividual(persons: Person[], person: Person) {
+export function validateIndividual(person: Person) {
   const validPerson = personSchema.safeParse(person);
   if (!validPerson.success) {
     return validPerson.error.issues.map((issue) => issue.message);
   }
 
-  persons.push(validPerson.data);
+  return null;
 }
 
 export async function addPerson(
@@ -310,6 +303,5 @@ export async function getPerson(
     noteIds: person.noteIds ?? [],
     notes: notes,
     media: person.media ?? [],
-    objectIds: [],
   };
 }

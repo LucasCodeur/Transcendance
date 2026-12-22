@@ -114,7 +114,9 @@ async function parseAST(
         else return res;
         break;
       case "INDI":
-        res = parseIndividual(nodes[i], persons, gedcomId!);
+        res = parseIndividual(nodes[i], gedcomId!);
+        if (res.success) persons.push(res.data);
+        else return res;
         break;
       case "FAM":
         res = parseFamily(nodes[i], families);
