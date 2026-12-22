@@ -28,13 +28,9 @@ import type { ImportResult } from "#lib/../routes/import/+page.server.js";
 import type { ImportGed } from "#lib/schemas/import.js";
 import type { LocalsUser } from "#lib/localsUser.js";
 import {
-  getOrgaIdFrom,
-  getUserStatusInOrga,
   tryCreateNewOrga,
   tryCreateTree,
 } from "#lib/server/db/organizations.js";
-import type { PostgresClient } from "@prisma/orm-postgres/runtime";
-import type { Contract } from "#prisma/contract.d.ts";
 import { ImportGedErrors } from "../../../routes/(app)/import/types";
 
 export async function importGedcomFile(caller: LocalsUser, parsed: ImportGed) {
@@ -90,7 +86,6 @@ async function parseAST(
   let submitters: Submitter[] = [];
   let treeHeader: TreeHeader;
 
-  console.log("PARSING AST");
   while (i < max) {
     let value;
     if (nodes[i].tokens.VALUE) value = nodes[i]?.tokens?.VALUE?.value;
@@ -135,9 +130,7 @@ async function parseAST(
         if (res.success) notes.push(res.data);
         break;
     }
-    console.log("tag: ", tag);
     if (res && !res.success) {
-      console.log("res: ", res);
       return res;
     }
     i++;
@@ -146,7 +139,6 @@ async function parseAST(
   let treeId = "";
 
   await db.transaction(async (tx) => {
-    console.log("INSIDE TRANSACTION");
     if (parsed.orgaOption === "new") {
       const respOrga = await tryCreateNewOrga(tx, caller.id, parsed.orgaName);
       if (respOrga.status === false) {
@@ -178,7 +170,7 @@ async function parseAST(
     }
     let genea = tx.orm.genealogy;
 
-    res = await addDB.all(
+    res = await addDB(
       genea,
       persons,
       families,

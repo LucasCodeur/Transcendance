@@ -1,6 +1,5 @@
 import { db } from "#prisma";
 import { familySchema } from "#lib/schemas/gedcom/gedcomSchemas.js";
-import { parseEvent } from "#lib/server/gedcom/parsing/parsingUtils.js";
 import {
   parseNote,
   addRelationsNotes,
@@ -10,7 +9,7 @@ import {
   parseCitation,
   addCitationRelations,
 } from "#lib/server/gedcom/sources.js";
-import { mapEvent } from "#lib/server/gedcom/utilsGedcom.js";
+import { mapEvent, parseEvent } from "#lib/server/gedcom/utilsGedcom.js";
 
 import type { Family, Event } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode } from "@domorium/validator";
@@ -20,10 +19,7 @@ import type { Scalars } from "@prisma/orm-postgres/components/runtime";
 type GeneaDB = typeof db.orm.genealogy;
 type PartnershipDB = Scalars<Models.genealogy_Partnership>;
 type EventDB = Scalars<Models.genealogy_Event>;
-
 type EventType = EventDB["type"];
-
-let genea = db.orm.genealogy;
 
 export function parseFamily(node: ASTNode, families: Family[]) {
   let nodes: ASTNode[] = node.children;

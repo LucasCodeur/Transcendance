@@ -1,7 +1,10 @@
 import { db } from "#prisma";
 import { personSchema } from "#lib/schemas/gedcom/gedcomSchemas.js";
-import { parseEvent } from "#lib/server/gedcom/parsing/parsingUtils.js";
-import { parseName, mapEvent } from "#lib/server/gedcom/utilsGedcom.js";
+import {
+  parseName,
+  mapEvent,
+  parseEvent,
+} from "#lib/server/gedcom/utilsGedcom.js";
 import {
   parseNote,
   addRelationsNotes,
@@ -22,14 +25,11 @@ type GeneaDB = typeof db.orm.genealogy;
 
 type EventType = EventDB["type"];
 
-let genea = db.orm.genealogy;
-
 export function parseIndividual(
   node: ASTNode,
   persons: Person[],
   value: string,
 ) {
-  console.log("PARSE INDIVIDUAL");
   const person: Person = parsePerson(node.children, value);
 
   let errors = validateIndividual(persons, person);
@@ -57,7 +57,6 @@ export function parseIndividual(
  * @return
  */
 function parsePerson(nodes: ASTNode[], gedcomId: string): Person {
-  console.log("PARSE PERSON begin");
   const person: Person = {
     gender: null,
 
@@ -170,7 +169,6 @@ function parsePerson(nodes: ASTNode[], gedcomId: string): Person {
     }
   }
 
-  console.log("person: ", person);
   return person;
 }
 

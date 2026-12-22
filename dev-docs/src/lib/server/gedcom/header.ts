@@ -1,7 +1,6 @@
 import { db } from "#prisma";
-import { parseName } from "#lib/server/gedcom/utilsGedcom.js";
+import { parseName, parseAddress } from "#lib/server/gedcom/utilsGedcom.js";
 import { parseNote } from "#lib/server/gedcom/notes/notes.js";
-import { parseAddress } from "#lib/server/gedcom/parsing/parsingUtils.js";
 import {
   mapDate,
   mapAddress,
@@ -18,19 +17,14 @@ import {
   type TreeHeaderSource,
 } from "#lib/schemas/gedcom/gedcomSchemas.js";
 
-import { addRelationsNotes, getNotes } from "#lib/server/gedcom/notes/notes.ts";
+import { addRelationsNotes, getNotes } from "#lib/server/gedcom/notes/notes.js";
 
 import type { ImportResult } from "#lib/../routes/(app)/import/+page.server.js";
 
 import type { Models } from "../../../prisma/contract.d.js";
 import type { Scalars } from "@prisma/orm-postgres/components/runtime";
 
-type AddressDB = Scalars<Models.genealogy_Address>;
-type SubmitterDB = Scalars<Models.genealogy_Submitter>;
-type TreeHeaderDB = Scalars<Models.genealogy_TreeHeader>;
-type CorporationDB = Scalars<Models.genealogy_Corporation>;
 type TreeHeaderSourceDB = Scalars<Models.genealogy_TreeHeaderSource>;
-type DateDB = Scalars<Models.genealogy_Date>;
 type GeneaDB = typeof db.orm.genealogy;
 
 export function parseSubmitter(

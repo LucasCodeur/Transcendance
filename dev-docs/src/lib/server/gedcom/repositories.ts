@@ -5,10 +5,9 @@ import {
 
 import type { ASTNode } from "@domorium/validator";
 
-import { parseAddress } from "#lib/server/gedcom/parsing/parsingUtils.js";
 import { parseNote } from "#lib/server/gedcom/notes/notes.js";
 import { db } from "#lib/server/db/client.js";
-import { mapAddress } from "#lib/server/gedcom/utilsGedcom.js";
+import { mapAddress, parseAddress } from "#lib/server/gedcom/utilsGedcom.js";
 import { addRelationsNotes, getNotes } from "#lib/server/gedcom/notes/notes.js";
 
 import type { Models } from "../../../prisma/contract.d.js";
@@ -17,13 +16,6 @@ import type { Scalars } from "@prisma/orm-postgres/components/runtime";
 type RepoDB = Scalars<Models.genealogy_Repository>;
 type GeneaDB = typeof db.orm.genealogy;
 
-/**
- * @brief REPO refers to the repository where a source is stored: archives, library, city hall, court, etc.
- * @param
- * @param
- * @return
- *
- */
 export function parseRepository(nodes: ASTNode, repositories: Repository[]) {
   const repository: Repository = {
     id: "",
