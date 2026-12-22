@@ -2,27 +2,31 @@ import { db } from "#prisma";
 import { personSchema } from "#lib/schemas/gedcom/gedcomSchemas.js";
 import {
   parseName,
+  getEvent,
+  getEvents,
   mapEvent,
   parseEvent,
 } from "#lib/server/gedcom/utilsGedcom.js";
 import {
   parseNote,
   addRelationsNotes,
+  getNotes,
 } from "#lib/server/gedcom/notes/notes.js";
 import {
+  getCitations,
   parseCitation,
   addCitationRelations,
 } from "#lib/server/gedcom/sources.js";
 
-import type { Person, Event } from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import type { Person, Event, Note } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode } from "@domorium/validator";
-import type { Models } from "../../../prisma/contract.d.js";
-import type { Scalars } from "@prisma/orm-postgres/components/runtime";
+// import type { Models } from "../../../prisma/contract.d.js";
+// import type { Scalars } from "@prisma/orm-postgres/components/runtime";
 
 type NoteDB = Scalars<Models.genealogy_Note>;
 type EventDB = Scalars<Models.genealogy_Event>;
+type PersonDB = Scalars<Models.genealogy_Person>;
 type GeneaDB = typeof db.orm.genealogy;
-
 type EventType = EventDB["type"];
 
 export function parseIndividual(
@@ -261,4 +265,51 @@ export async function addPerson(
     console.error(error);
   }
   return newPerson;
+}
+
+export async function getPerson(
+  genea: GeneaDB,
+  treeId: string,
+  person: PersonDB,
+): Promise<Person> {
+  let notes: Note[] | null = await getNotes(genea, treeId, person.notes);
+
+  return {
+    id: person.id,
+    gedcomId: person.gedcomId,
+
+    names: {
+      fullname: person.fullName,
+      surname: person.surName,
+      givenname: person.givenName,
+      nickname: person.nickName,
+      marriedname: person.marriedName,
+    },
+
+    gender: person.gender,
+    deceased: person.deceased,
+
+    birth: await getEvent(genea, treeId, person.events, "BIRT"),
+    death: await getEvent(genea, treeId, person.events, "DEAT"),
+    burial: await getEvent(genea, treeId, person.events, "BURI"),
+
+    occupations: await getEvents(genea, treeId, person.events, "OCCU"),
+    educations: await getEvents(genea, treeId, person.events, "EDUC"),
+    nationalities: await getEvents(genea, treeId, person.events, "NATI"),
+    religions: await getEvents(genea, treeId, person.events, "RELI"),
+    residences: await getEvents(genea, treeId, person.events, "RESI"),
+
+    familyAsSpouseIds:
+      person.partnerLinks?.map((link: PartnerLinkDB) => link.partnershipId) ??
+      [],
+
+    familyAsChildIds:
+      person.childLinks?.map((link: ChildLinkDB) => link.partnershipId) ?? [],
+
+    citations: await getCitations(genea, treeId, person.citations),
+    noteIds: person.noteIds ?? [],
+    notes: notes,
+    media: person.media ?? [],
+    objectIds: [],
+  };
 }

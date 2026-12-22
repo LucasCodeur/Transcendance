@@ -4,9 +4,10 @@ import { parseNote } from "#lib/server/gedcom/notes/notes.js";
 import {
   mapDate,
   mapAddress,
+  getAddress,
   fillDate,
+  getDate,
 } from "#lib/server/gedcom/utilsGedcom.js";
-import { geneaDB } from "#lib/server/db/gedcom/gedcom.js";
 import type { ASTNode } from "@domorium/validator";
 import {
   submitterSchema,
@@ -610,13 +611,13 @@ export async function getTreeHeader(
 
     submitterGedcomId: treeHeader.submitter?.gedcomId ?? null,
 
-    address: geneaDB.getAddress(treeHeader.address),
+    address: getAddress(treeHeader.address),
 
     treeHeaderSource: getTreeHeaderSource(treeHeader.treeHeaderSource),
 
     destination: treeHeader.destination,
 
-    date: geneaDB.getDate(treeHeader.date),
+    date: getDate(treeHeader.date),
     time: treeHeader.time,
 
     fillname: treeHeader.fillname,

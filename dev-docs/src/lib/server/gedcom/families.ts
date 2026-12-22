@@ -3,20 +3,27 @@ import { familySchema } from "#lib/schemas/gedcom/gedcomSchemas.js";
 import {
   parseNote,
   addRelationsNotes,
+  getNotes,
 } from "#lib/server/gedcom/notes/notes.js";
 
 import {
   parseCitation,
   addCitationRelations,
+  getCitations,
 } from "#lib/server/gedcom/sources.js";
-import { mapEvent, parseEvent } from "#lib/server/gedcom/utilsGedcom.js";
+import {
+  mapEvent,
+  parseEvent,
+  getEvent,
+} from "#lib/server/gedcom/utilsGedcom.js";
 
-import type { Family, Event } from "#lib/schemas/gedcom/gedcomSchemas.ts";
+import type { Family, Event, Note } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode } from "@domorium/validator";
-import type { Models } from "../../../prisma/contract.d.js";
-import type { Scalars } from "@prisma/orm-postgres/components/runtime";
+// import type { Models } from "../../../prisma/contract.d.js";
+// import type { Scalars } from "@prisma/orm-postgres/components/runtime";
 
 type GeneaDB = typeof db.orm.genealogy;
+
 type PartnershipDB = Scalars<Models.genealogy_Partnership>;
 type EventDB = Scalars<Models.genealogy_Event>;
 type EventType = EventDB["type"];
@@ -233,4 +240,46 @@ async function addFamilyEvent(
   });
 
   return createdEvent;
+}
+
+export async function getFamily(
+  genea: GeneaDB,
+  treeId: string,
+  partnership: PartnershipDB,
+): Promise<Family> {
+  const notes: Note[] | null = await getNotes(genea, treeId, partnership.notes);
+  const family: Family = {
+    id: partnership.id,
+    gedcomId: partnership.gedcomId,
+
+    childIds: [],
+    childGedcomIds: [],
+
+    marriage: await getEvent(genea, treeId, partnership.events, "MARR"),
+    divorce: await getEvent(genea, treeId, partnership.events, "DIV"),
+
+    citations: await getCitations(genea, treeId, partnership.citations),
+
+    notes: notes,
+    noteIds: [],
+
+    media: [],
+    objectIds: [],
+  };
+
+  for (const link of partnership.partnerLinks ?? []) {
+    if (link.type === "HUSB") {
+      family.husbandId = link.personId;
+    }
+
+    if (link.type === "WIFE") {
+      family.wifeId = link.personId;
+    }
+  }
+
+  for (const link of partnership.childLinks ?? []) {
+    family.childIds.push(link.personId);
+  }
+
+  return family;
 }

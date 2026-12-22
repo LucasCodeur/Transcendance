@@ -10,7 +10,7 @@ import {
   parseSubmitter,
 } from "#lib/server/gedcom/header.js";
 import { parseNote } from "#lib/server/gedcom/notes/notes.js";
-import { geneaDB } from "#lib/server/db/gedcom/gedcom.js";
+import { getTreeByGeneration } from "#lib/server/db/gedcom/gedcom.js";
 import { addDB } from "#lib/server/db/gedcom/addToDb.js";
 import { db } from "#prisma";
 
@@ -223,7 +223,7 @@ async function testDbToZod(persons: Person[], treeId: string) {
     console.log("TREE HEADER: ", treeHeader);
     console.log("TREE SUBMITTER: ", submitters);
     const hdr: TreeHeader = await genea.Tree.where({ id: treeId }).first();
-    let treeData = await geneaDB.getTreeByGeneration(genea, person.id, 20, hdr);
+    let treeData = await getTreeByGeneration(genea, person.id, 20, hdr);
     console.log("TREE DATA: ", JSON.stringify(treeData, null, 2));
     //console.log(JSON.stringify(obj, null, 2));
     // console.log(

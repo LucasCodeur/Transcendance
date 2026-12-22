@@ -1,21 +1,243 @@
+import { db } from "#lib/server/db/client.js";
 import { parseDate, type ValuePartDate } from "read-gedcom";
-import { parseNote } from "#lib/server/gedcom/notes/notes.js";
-import { parseCitation } from "#lib/server/gedcom/sources.js";
+import { parseNote, getNotes } from "#lib/server/gedcom/notes/notes.js";
+import { parseCitation, getCitations } from "#lib/server/gedcom/sources.js";
 
 import type { ASTNode } from "@domorium/validator";
 import {
   type Names,
   type GeneaDate,
   type Event,
+  type Note,
   type Address,
 } from "#lib/schemas/gedcom/gedcomSchemas.js";
 
-import type { Models } from "../../../prisma/contract.d.js";
-import type { Scalars } from "@prisma/orm-postgres/components/runtime";
+// import type { Models } from "../../../prisma/contract.d.js";
+// import type { Scalars } from "@prisma/orm-postgres/components/runtime";
 
+type GeneaDB = typeof db.orm.genealogy;
 type EventDB = Scalars<Models.genealogy_Event>;
 
 type EventType = EventDB["type"];
+
+export function parseName(nodeName: ASTNode): Names {
+  const names: Names = {
+    fullname: null,
+    givenname: null,
+    surname: null,
+    nickname: null,
+    marriedname: null,
+  };
+
+  const fullName = nodeName.tokens?.VALUE?.value.replaceAll("/", "");
+  if (fullName) {
+    names.fullname = fullName;
+  }
+
+  const children = nodeName.children ?? [];
+
+  for (const node of children) {
+    const tag = node.tokens?.TAG?.value;
+    const value = node.tokens?.VALUE?.value;
+
+    if (!value) continue;
+
+    if (tag === "GIVN") {
+      names.givenname = value;
+    } else if (tag === "SURN") {
+      names.surname = value;
+    } else if (tag === "NICK") {
+      names.nickname = value;
+    }
+
+    if ((!names.givenname || !names.surname) && fullName) {
+      let parts: string[] = fullName.split(" ");
+      names.givenname = parts[0];
+      names.surname = parts[1];
+    }
+  }
+
+  return names;
+}
+
+export function parseEvent(nodes: ASTNode[], value: string | null) {
+  const event: Event = {
+    value: value,
+    place: null,
+    date: null,
+    address: null,
+
+    citations: [],
+
+    notes: [],
+    noteIds: [],
+
+    media: [],
+  };
+
+  for (const node of nodes) {
+    let value;
+    if (node.tokens.VALUE) value = node.tokens.VALUE.value;
+    else value = null;
+
+    let tag = node.tokens?.TAG?.value;
+
+    let pointer = node.tokens.POINTER?.value;
+    let xref = node.tokens.XREF?.value;
+
+    let gedcomId;
+    if (pointer === undefined && xref) gedcomId = xref;
+    else gedcomId = pointer;
+
+    let res;
+
+    if (tag === "DATE") {
+      event.date = fillDate(value!);
+    } else if (tag === "PLAC") {
+      event.place = value;
+    } else if (tag === "ADDR") {
+      event.address = parseAddress(node.children, value);
+    } else if (tag === "NOTE") {
+      res = parseNote(node.children, value, gedcomId!);
+      if (res?.success) {
+        if (typeof res.data === "string") event.noteIds?.push(res.data);
+        else event.notes?.push(res.data);
+      }
+    } else if (tag === "SOUR") {
+      const res = parseCitation(node, gedcomId!);
+      if (!res.success) return res;
+      event.citations.push(res.data);
+    }
+  }
+
+  return event;
+}
+
+export async function getEvents(
+  genea: GeneaDB,
+  treeId: string,
+  events: EventDB[] | undefined,
+  type: EventType,
+): Promise<Event[]> {
+  const filteredEvents = events?.filter((event) => event.type === type) ?? [];
+  return Promise.all(
+    filteredEvents.map((event) => mapEventFromDB(genea, treeId, event)),
+  );
+}
+export async function getEvent(
+  genea: GeneaDB,
+  treeId: string,
+  events: EventDB[] | undefined,
+  type: EventType,
+): Promise<Event | undefined> {
+  const event = events?.find((event) => event.type === type);
+
+  if (!event) return undefined;
+
+  return mapEventFromDB(genea, treeId, event);
+}
+
+async function mapEventFromDB(
+  genea: GeneaDB,
+  treeId: string,
+  event: EventDB,
+): Promise<Event> {
+  const notes: Note[] = await getNotes(genea, treeId, event.notes);
+  return {
+    value: event.value,
+    place: event.place,
+    date: getDate(event.date),
+    address: getAddress(event.address),
+
+    citations: await getCitations(genea, treeId, event.citations),
+
+    notes: notes,
+    noteIds: event.noteIds ?? [],
+
+    media: event.media ?? [],
+  };
+}
+
+export function mapEvent(event: Event, type: EventType) {
+  return {
+    type: type,
+    place: event.place,
+    value: event.value,
+
+    ...(event.date != null && {
+      date: (date) => date.create(mapDate(event.date!)),
+    }),
+
+    ...(event.address != null && {
+      address: (address) => address.create(mapAddress(event.address!)),
+    }),
+  };
+}
+
+export function parseAddress(
+  nodes: ASTNode[],
+  textAddress: string | null,
+): Address {
+  const address: Address = {
+    value: textAddress,
+    city: "",
+    state: "",
+    postalCode: "",
+    country: "",
+  };
+
+  for (const node of nodes) {
+    const tag = node.tokens?.TAG?.value;
+    const value = node.tokens?.VALUE?.value;
+
+    switch (tag) {
+      case "CITY":
+        address.city = value;
+        break;
+      case "STAE":
+        address.state = value;
+        break;
+      case "POST":
+        address.postalCode = value;
+        break;
+      case "CTRY":
+        address.country = value;
+        break;
+      case "CONT":
+        address.value = address.value + "\n" + value;
+        break;
+      case "CONC":
+        if (value != null && value != undefined)
+          address.value = address.value + value;
+        break;
+      default:
+        break;
+    }
+  }
+  return address;
+}
+
+export function mapAddress(address: Address) {
+  return {
+    value: address.value ?? null,
+    city: address.city ?? null,
+    state: address.state ?? null,
+    post: address.postalCode ?? null,
+    country: address.country ?? null,
+  };
+}
+
+export function getAddress(address): Address | null {
+  if (!address) return null;
+
+  return {
+    value: address.value,
+    city: address.city,
+    state: address.state,
+    postalCode: address.post,
+    country: address.country,
+  };
+}
 
 export function fillDate(value: string): GeneaDate | null {
   const parsedDate = parseDate(value);
@@ -75,62 +297,6 @@ export function fillDate(value: string): GeneaDate | null {
   };
 }
 
-export function parseName(nodeName: ASTNode): Names {
-  const names: Names = {
-    fullname: null,
-    givenname: null,
-    surname: null,
-    nickname: null,
-    marriedname: null,
-  };
-
-  const fullName = nodeName.tokens?.VALUE?.value.replaceAll("/", "");
-  if (fullName) {
-    names.fullname = fullName;
-  }
-
-  const children = nodeName.children ?? [];
-
-  for (const node of children) {
-    const tag = node.tokens?.TAG?.value;
-    const value = node.tokens?.VALUE?.value;
-
-    if (!value) continue;
-
-    if (tag === "GIVN") {
-      names.givenname = value;
-    } else if (tag === "SURN") {
-      names.surname = value;
-    } else if (tag === "NICK") {
-      names.nickname = value;
-    }
-
-    if ((!names.givenname || !names.surname) && fullName) {
-      let parts: string[] = fullName.split(" ");
-      names.givenname = parts[0];
-      names.surname = parts[1];
-    }
-  }
-
-  return names;
-}
-
-export function mapEvent(event: Event, type: EventType) {
-  return {
-    type: type,
-    place: event.place,
-    value: event.value,
-
-    ...(event.date != null && {
-      date: (date) => date.create(mapDate(event.date!)),
-    }),
-
-    ...(event.address != null && {
-      address: (address) => address.create(mapAddress(event.address!)),
-    }),
-  };
-}
-
 export function mapDate(date: GeneaDate) {
   return {
     raw: date.raw,
@@ -149,108 +315,46 @@ export function mapDate(date: GeneaDate) {
   };
 }
 
-export function mapAddress(address: Address) {
+export function getDate(date): GeneaDate | null {
+  if (!date) return null;
+
   return {
-    value: address.value ?? null,
-    city: address.city ?? null,
-    state: address.state ?? null,
-    post: address.postalCode ?? null,
-    country: address.country ?? null,
+    raw: date.raw,
+    qualifier: date.qualifier,
+    calendar: date.calendar,
+
+    startDay: date.startDay ?? null,
+    startMonth: date.startMonth ?? null,
+    startYear: date.startYear ?? null,
+
+    endDay: date.endDay ?? null,
+    endMonth: date.endMonth ?? null,
+    endYear: date.endYear ?? null,
+
+    phrase: date.phrase ?? null,
   };
 }
 
-export function parseAddress(
-  nodes: ASTNode[],
-  textAddress: string | null,
-): Address {
-  const address: Address = {
-    value: textAddress,
-    city: "",
-    state: "",
-    postalCode: "",
-    country: "",
-  };
+export function dateOrNull(value?: string): Date | null {
+  if (!value) return null;
 
-  for (const node of nodes) {
-    const tag = node.tokens?.TAG?.value;
-    const value = node.tokens?.VALUE?.value;
+  const date = new Date(value);
 
-    switch (tag) {
-      case "CITY":
-        address.city = value;
-        break;
-      case "STAE":
-        address.state = value;
-        break;
-      case "POST":
-        address.postalCode = value;
-        break;
-      case "CTRY":
-        address.country = value;
-        break;
-      case "CONT":
-        address.value = address.value + "\n" + value;
-        break;
-      case "CONC":
-        if (value != null && value != undefined)
-          address.value = address.value + value;
-        break;
-      default:
-        break;
-    }
-  }
-  return address;
+  if (Number.isNaN(date.getTime())) return null;
+
+  return date;
 }
 
-export function parseEvent(nodes: ASTNode[], value: string | null) {
-  const event: Event = {
-    value: value,
-    place: null,
-    date: null,
-    address: null,
+export function parseMultiline(node: ASTNode): string {
+  let text = node.tokens?.VALUE?.value ?? "";
 
-    citations: [],
+  for (const child of node.children ?? []) {
+    const tag = child.tokens?.TAG?.value;
+    const value = child.tokens?.VALUE?.value ?? "";
 
-    notes: [],
-    noteIds: [],
-
-    media: [],
-  };
-
-  for (const node of nodes) {
-    let value;
-    if (node.tokens.VALUE) value = node.tokens.VALUE.value;
-    else value = null;
-
-    let tag = node.tokens?.TAG?.value;
-
-    let pointer = node.tokens.POINTER?.value;
-    let xref = node.tokens.XREF?.value;
-
-    let gedcomId;
-    if (pointer === undefined && xref) gedcomId = xref;
-    else gedcomId = pointer;
-
-    let res;
-
-    if (tag === "DATE") {
-      event.date = fillDate(value!);
-    } else if (tag === "PLAC") {
-      event.place = value;
-    } else if (tag === "ADDR") {
-      event.address = parseAddress(node.children, value);
-    } else if (tag === "NOTE") {
-      res = parseNote(node.children, value, gedcomId!);
-      if (res?.success) {
-        if (typeof res.data === "string") event.noteIds?.push(res.data);
-        else event.notes?.push(res.data);
-      }
-    } else if (tag === "SOUR") {
-      const res = parseCitation(node, gedcomId!);
-      if (!res.success) return res;
-      event.citations.push(res.data);
-    }
+    if (tag === "CONT") text += "\n" + value;
+    if (tag === "CONC") text += value;
   }
 
-  return event;
+  return text;
 }

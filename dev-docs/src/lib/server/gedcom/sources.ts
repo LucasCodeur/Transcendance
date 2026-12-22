@@ -10,7 +10,11 @@ import {
 } from "#lib/schemas/gedcom/gedcomSchemas.js";
 
 import { getNotes } from "#lib/server/gedcom/notes/notes.js";
-import { fillDate } from "#lib/server/gedcom/utilsGedcom.js";
+import {
+  fillDate,
+  getDate,
+  parseMultiline,
+} from "#lib/server/gedcom/utilsGedcom.js";
 import type { ASTNode } from "@domorium/validator";
 
 import { mapDate } from "#lib/server/gedcom/utilsGedcom.js";
@@ -18,12 +22,11 @@ import { parseNote } from "#lib/server/gedcom/notes/notes.js";
 import { db } from "#lib/server/db/client.js";
 import { addRelationsNotes } from "#lib/server/gedcom/notes/notes.js";
 import { getRepository } from "#lib/server/gedcom/repositories.js";
-import { geneaDB } from "#lib/server/db/gedcom/gedcom.js";
 
 import { type ImportResult } from "#lib/../routes/(app)/import/+page.server.js";
 
-import type { Models } from "../../../prisma/contract.d.js";
-import type { Scalars } from "@prisma/orm-postgres/components/runtime";
+// import type { Models } from "../../../prisma/contract.d.js";
+// import type { Scalars } from "@prisma/orm-postgres/components/runtime";
 
 type SourceDB = Scalars<Models.genealogy_Source>;
 type CitationDB = Scalars<Models.genealogy_Citation>;
@@ -232,20 +235,6 @@ function parseCallNumber(
   }
 
   return { success: true, data: callNumber };
-}
-
-function parseMultiline(node: ASTNode): string {
-  let text = node.tokens?.VALUE?.value ?? "";
-
-  for (const child of node.children ?? []) {
-    const tag = child.tokens?.TAG?.value;
-    const value = child.tokens?.VALUE?.value ?? "";
-
-    if (tag === "CONT") text += "\n" + value;
-    if (tag === "CONC") text += value;
-  }
-
-  return text;
 }
 
 function validateCallNumber(callNumber: CallNumber) {
@@ -536,7 +525,7 @@ export async function mapCitation(
     source: await getSource(genea, treeId, citation.source),
     page: citation.page,
     quality: citation.quality,
-    date: geneaDB.getDate(citation.date),
+    date: getDate(citation.date),
     eventType: citation.eventType,
     role: citation.role,
 
