@@ -267,8 +267,9 @@ export function fillDate(value: string): GeneaDate | null {
   } else if (parsedDate.isDatePeriod) {
     if ("dateFrom" in parsedDate) start = parsedDate.dateFrom;
     if ("dateTo" in parsedDate) end = parsedDate.dateTo;
-    if (start) qualifier = "FROM";
-    else qualifier = "TO";
+    if (start && end) qualifier = "FROM_TO";
+    else if (start) qualifier = "FROM";
+    else if (end) qualifier = "TO";
   } else qualifier = undefined;
 
   if (start) calendar = start.calendar;

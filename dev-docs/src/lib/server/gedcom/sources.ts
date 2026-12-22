@@ -120,8 +120,9 @@ export function parseSource(
         },
       ],
     };
-  } else sources.push(source);
-  return { success: true, data: undefined };
+  }
+
+  return { success: true, data: source };
 }
 
 function validateSource(source: Source) {

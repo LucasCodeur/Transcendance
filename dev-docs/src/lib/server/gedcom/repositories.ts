@@ -16,7 +16,7 @@ import type { Scalars } from "@prisma/orm-postgres/components/runtime";
 type RepoDB = Scalars<Models.genealogy_Repository>;
 type GeneaDB = typeof db.orm.genealogy;
 
-export function parseRepository(nodes: ASTNode, repositories: Repository[]) {
+export function parseRepository(nodes: ASTNode) {
   const repository: Repository = {
     id: "",
     gedcomId: nodes.tokens.POINTER?.value,
@@ -94,7 +94,9 @@ export function parseRepository(nodes: ASTNode, repositories: Repository[]) {
         },
       ],
     };
-  } else repositories.push(repository);
+  }
+
+  return { success: true, data: repository };
 }
 
 function validateRepository(repository: Repository) {

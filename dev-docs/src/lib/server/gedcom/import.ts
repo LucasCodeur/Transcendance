@@ -124,14 +124,19 @@ async function parseAST(
         else return res;
         break;
       case "REPO":
-        res = parseRepository(nodes[i], repositories);
+        res = parseRepository(nodes[i]);
+        if (res.success) repositories.push(res.data);
+        else return res;
         break;
       case "SOUR":
         res = parseSource(nodes[i], sources);
+        if (res.success) sources.push(res.data);
+        else return res;
         break;
       case "NOTE":
         res = parseNote(nodes[i].children, value!, gedcomId!);
         if (res.success) notes.push(res.data);
+        else return res;
         break;
     }
     if (res && !res.success) {
