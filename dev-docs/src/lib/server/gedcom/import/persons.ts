@@ -6,17 +6,17 @@ import {
   getEvents,
   mapEvent,
   parseEvent,
-} from "#lib/server/gedcom/utilsGedcom.js";
+} from "#lib/server/gedcom/import/utilsGedcom.js";
 import {
   parseNote,
   addRelationsNotes,
   getNotes,
-} from "#lib/server/gedcom/notes/notes.js";
+} from "#lib/server/gedcom/import/notes.js";
 import {
   getCitations,
   parseCitation,
   addCitationRelations,
-} from "#lib/server/gedcom/sources.js";
+} from "#lib/server/gedcom/import/sources.js";
 
 import type { ImportResult } from "#lib/../routes/import/+page.server.js";
 import type { Person, Event, Note } from "#lib/schemas/gedcom/gedcomSchemas.ts";

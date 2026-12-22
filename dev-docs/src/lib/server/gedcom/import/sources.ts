@@ -1,3 +1,5 @@
+import { db } from "#lib/server/db/client.js";
+
 import {
   sourceSchema,
   citationSchema,
@@ -9,19 +11,20 @@ import {
   type Citation,
 } from "#lib/schemas/gedcom/gedcomSchemas.js";
 
-import { getNotes } from "#lib/server/gedcom/notes/notes.js";
 import {
   fillDate,
   getDate,
+  mapDate,
   parseMultiline,
-} from "#lib/server/gedcom/utilsGedcom.js";
+} from "#lib/server/gedcom/import/utilsGedcom.js";
 import type { ASTNode } from "@domorium/validator";
 
-import { mapDate } from "#lib/server/gedcom/utilsGedcom.js";
-import { parseNote } from "#lib/server/gedcom/notes/notes.js";
-import { db } from "#lib/server/db/client.js";
-import { addRelationsNotes } from "#lib/server/gedcom/notes/notes.js";
-import { getRepository } from "#lib/server/gedcom/repositories.js";
+import {
+  addRelationsNotes,
+  parseNote,
+  getNotes,
+} from "#lib/server/gedcom/import/notes.js";
+import { getRepository } from "#lib/server/gedcom/import/repositories.js";
 
 import { type ImportResult } from "#lib/../routes/(app)/import/+page.server.js";
 

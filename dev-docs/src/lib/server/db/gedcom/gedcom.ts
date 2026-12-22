@@ -1,7 +1,7 @@
 import { db } from "#lib/server/db/client.js";
 
-import { getPerson } from "#lib/server/gedcom/persons.js";
-import { getFamily } from "#lib/server/gedcom/families.js";
+import { getPerson } from "#lib/server/gedcom/import/persons.js";
+import { getFamily } from "#lib/server/gedcom/import/families.js";
 
 import type { Tree, TreeHeader } from "#lib/server/tree/types.ts";
 

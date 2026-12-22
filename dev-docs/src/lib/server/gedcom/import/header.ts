@@ -1,13 +1,16 @@
 import { db } from "#prisma";
-import { parseName, parseAddress } from "#lib/server/gedcom/utilsGedcom.js";
-import { parseNote } from "#lib/server/gedcom/notes/notes.js";
+import {
+  parseName,
+  parseAddress,
+} from "#lib/server/gedcom/import/utilsGedcom.js";
+import { parseNote } from "#lib/server/gedcom/import/notes.js";
 import {
   mapDate,
   mapAddress,
   getAddress,
   fillDate,
   getDate,
-} from "#lib/server/gedcom/utilsGedcom.js";
+} from "#lib/server/gedcom/import/utilsGedcom.js";
 import type { ASTNode } from "@domorium/validator";
 import {
   submitterSchema,
@@ -18,7 +21,10 @@ import {
   type TreeHeaderSource,
 } from "#lib/schemas/gedcom/gedcomSchemas.js";
 
-import { addRelationsNotes, getNotes } from "#lib/server/gedcom/notes/notes.js";
+import {
+  addRelationsNotes,
+  getNotes,
+} from "#lib/server/gedcom/import/notes.js";
 
 import type { ImportResult } from "#lib/../routes/(app)/import/+page.server.js";
 

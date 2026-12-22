@@ -1,7 +1,10 @@
 import { db } from "#lib/server/db/client.js";
 import { parseDate, type ValuePartDate } from "read-gedcom";
-import { parseNote, getNotes } from "#lib/server/gedcom/notes/notes.js";
-import { parseCitation, getCitations } from "#lib/server/gedcom/sources.js";
+import { parseNote, getNotes } from "#lib/server/gedcom/import/notes.js";
+import {
+  parseCitation,
+  getCitations,
+} from "#lib/server/gedcom/import/sources.js";
 
 import type { ASTNode } from "@domorium/validator";
 import {

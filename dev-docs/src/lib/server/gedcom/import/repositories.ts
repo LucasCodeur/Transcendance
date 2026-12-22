@@ -5,10 +5,16 @@ import {
 
 import type { ASTNode } from "@domorium/validator";
 
-import { parseNote } from "#lib/server/gedcom/notes/notes.js";
+import { parseNote } from "#lib/server/gedcom/import/notes.js";
 import { db } from "#lib/server/db/client.js";
-import { mapAddress, parseAddress } from "#lib/server/gedcom/utilsGedcom.js";
-import { addRelationsNotes, getNotes } from "#lib/server/gedcom/notes/notes.js";
+import {
+  mapAddress,
+  parseAddress,
+} from "#lib/server/gedcom/import/utilsGedcom.js";
+import {
+  addRelationsNotes,
+  getNotes,
+} from "#lib/server/gedcom/import/notes.js";
 
 import type { Models } from "../../../prisma/contract.d.js";
 import type { Scalars } from "@prisma/orm-postgres/components/runtime";

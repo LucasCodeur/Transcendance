@@ -4,18 +4,18 @@ import {
   parseNote,
   addRelationsNotes,
   getNotes,
-} from "#lib/server/gedcom/notes/notes.js";
+} from "#lib/server/gedcom/import/notes.js";
 
 import {
   parseCitation,
   addCitationRelations,
   getCitations,
-} from "#lib/server/gedcom/sources.js";
+} from "#lib/server/gedcom/import/sources.js";
 import {
   mapEvent,
   parseEvent,
   getEvent,
-} from "#lib/server/gedcom/utilsGedcom.js";
+} from "#lib/server/gedcom/import/utilsGedcom.js";
 
 import type { Family, Event, Note } from "#lib/schemas/gedcom/gedcomSchemas.ts";
 import type { ASTNode } from "@domorium/validator";

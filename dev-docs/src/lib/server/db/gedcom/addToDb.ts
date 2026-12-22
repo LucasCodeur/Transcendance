@@ -1,5 +1,5 @@
 import { db } from "../client.js";
-import { addNote } from "#lib/server/gedcom/notes/notes.js";
+import { addNote } from "#lib/server/gedcom/import/notes.js";
 import {
   type Repository,
   type Note,
@@ -8,11 +8,14 @@ import {
   type TreeHeader,
 } from "#lib/schemas/gedcom/gedcomSchemas.js";
 
-import { addRepository } from "#lib/server/gedcom/repositories.js";
-import { addPartnership } from "#lib/server/gedcom/families.js";
-import { addSubmitter, addTreeHeader } from "#lib/server/gedcom/header.js";
-import { addSource } from "#lib/server/gedcom/sources.js";
-import { addPerson } from "#lib/server/gedcom/persons.js";
+import { addRepository } from "#lib/server/gedcom/import/repositories.js";
+import { addPartnership } from "#lib/server/gedcom/import/families.js";
+import {
+  addSubmitter,
+  addTreeHeader,
+} from "#lib/server/gedcom/import/header.js";
+import { addSource } from "#lib/server/gedcom/import/sources.js";
+import { addPerson } from "#lib/server/gedcom/import/persons.js";
 
 import { type Person, type Family } from "#lib/schemas/gedcom/gedcomSchemas.js";
 
